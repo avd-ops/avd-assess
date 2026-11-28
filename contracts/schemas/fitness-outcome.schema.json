@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-fitness-outcome/v1.json",
+  "title": "avd-fitness-outcome/v1: redacted estate fitness vector and RSI action outcome record",
+  "description": "Foundation contract (C35) for pre-change, Digital Twin simulated, and post-change estate fitness scoring, ring promotion gating, and rollback tracking.",
+  "type": "object",
+  "required": [
+    "schema",
+    "planId",
+    "sourceContract",
+    "ring",
+    "changeVariable",
+    "generatedUtc",
+    "preFitness",
+    "postFitness",
+    "verdict",
+    "rollbackTriggered"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "fitnessVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logonDurationP95Sec": { "type": "number", "minimum": 0 },
+        "userInputDelayP95Ms": { "type": "number", "minimum": 0 },
+        "linecheckScore": { "type": "number", "minimum": 0, "maximum": 100 },
+        "fslogixErrorRate": { "type": "number", "minimum": 0 },
+        "c21PassRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "idleHostHours": { "type": "number", "minimum": 0 },
+        "securityPostureScore": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "avd-fitness-outcome/v1"
+    },
+    "planId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "sourceContract": {
+      "enum": ["C9", "C24"]
+    },
+    "ring": {
+      "enum": ["ring-0", "ring-1", "ring-2"]
+    },
+    "changeVariable": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9._-]{2,79}$"
+    },
+    "generatedUtc": {
+      "$ref": "#/$defs/utc"
+    },
+    "soakStage": {
+      "enum": ["t-plus-1h", "t-plus-24h", "t-plus-72h", "final"]
+    },
+    "digitalTwinVerdict": {
+      "enum": ["provable-pass", "requires-ephemeral-twin", "rejected", "skipped"]
+    },
+    "externalHealthDegraded": {
+      "type": "boolean"
+    },
+    "preFitness": {
+      "$ref": "#/$defs/fitnessVector"
+    },
+    "simulatedFitness": {
+      "$ref": "#/$defs/fitnessVector"
+    },
+    "postFitness": {
+      "$ref": "#/$defs/fitnessVector"
+    },
+    "verdict": {
+      "enum": ["improved", "neutral", "regressed"]
+    },
+    "rollbackTriggered": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  }
+}
