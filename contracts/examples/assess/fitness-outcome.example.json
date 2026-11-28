@@ -1,0 +1,37 @@
+{
+  "schema": "avd-fitness-outcome/v1",
+  "planId": "ring0-fslogix-20261128-01",
+  "sourceContract": "C9",
+  "ring": "ring-0",
+  "changeVariable": "fslogix.vhdCompactPolicy",
+  "generatedUtc": "2026-11-28T18:00:00Z",
+  "soakStage": "t-plus-24h",
+  "digitalTwinVerdict": "provable-pass",
+  "externalHealthDegraded": false,
+  "preFitness": {
+    "logonDurationP95Sec": 42,
+    "userInputDelayP95Ms": 95,
+    "linecheckScore": 92,
+    "fslogixErrorRate": 3.4,
+    "c21PassRate": 0.86,
+    "idleHostHours": 4.5,
+    "securityPostureScore": 88
+  },
+  "simulatedFitness": {
+    "logonDurationP95Sec": 30,
+    "fslogixErrorRate": 0.6,
+    "c21PassRate": 0.91
+  },
+  "postFitness": {
+    "logonDurationP95Sec": 29,
+    "userInputDelayP95Ms": 88,
+    "linecheckScore": 92,
+    "fslogixErrorRate": 0.5,
+    "c21PassRate": 0.91,
+    "idleHostHours": 4.2,
+    "securityPostureScore": 88
+  },
+  "verdict": "improved",
+  "rollbackTriggered": false,
+  "notes": "Ring 0 soak passed T+24h with no secondary metric regression; eligible for Ring 1 promotion PR."
+}

@@ -23,6 +23,7 @@ This folder is the authority for the formats the foundation repos exchange: avd-
 | C32 `avd-gcp-outputs/v1` | `schemas/gcp-outputs.schema.json`, `examples/assess/gcp-outputs.example.json` | avd-gcp (GCP Hybrid session-host plane) | avd-azure, avd-landing-zone, avd-current-state |
 | C33 `avd-security-outputs/v1` | `schemas/security-outputs.schema.json`, `examples/assess/security-outputs.example.json` | avd-security | avd-current-state |
 | C34 `avd-security-posture/v1` | `schemas/security-posture.schema.json`, `examples/assess/security-posture.example.json` | avd-security | avd-assess, avd-current-state |
+| C35 `avd-fitness-outcome/v1` | `schemas/fitness-outcome.schema.json`, `examples/assess/fitness-outcome.example.json` | avd-remediate, avd-swarm (Digital Twin pre-flight) | avd-second-brain, avd-swarm, avd-servicenow |
 
 The release manifest, `datapackage.json` with profile `avd-assess-bundle/v1` (`schemas/assess-bundle.schema.json`), is how all of the above ship together; it carries no contract number and is never committed ([distribution spec](../docs/distribution-spec.md)).
 

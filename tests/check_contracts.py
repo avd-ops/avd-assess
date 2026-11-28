@@ -32,6 +32,7 @@ EXAMPLES = {
     "examples/assess/verify-report.example.json": "verify-report.schema.json",
     "examples/assess/networking-outputs.example.json": "networking-outputs.schema.json",
     "examples/assess/gcp-outputs.example.json": "gcp-outputs.schema.json",
+    "examples/assess/fitness-outcome.example.json": "fitness-outcome.schema.json",
     "examples/assess/security-outputs.example.json": "security-outputs.schema.json",
     "examples/assess/security-posture.example.json": "security-posture.schema.json",
     "examples/checks/catalog.example.json": "check-catalog.schema.json",
