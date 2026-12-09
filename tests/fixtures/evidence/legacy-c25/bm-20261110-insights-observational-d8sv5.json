@@ -2,7 +2,7 @@
   "schema": "avd-benchmark-result/v1",
   "id": "bm-20261110-insights-observational-d8sv5",
   "date": "2026-11-10",
-  "source": "sandbox",
+  "source": "fixture",
   "tier": "observational",
   "profile": {
     "id": "insights-observational",

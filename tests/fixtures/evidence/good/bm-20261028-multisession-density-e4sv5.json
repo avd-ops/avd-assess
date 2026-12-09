@@ -4,6 +4,11 @@
   "date": "2026-10-28",
   "source": "sandbox",
   "tier": "synthetic",
+  "experiment": {
+    "role": "baseline",
+    "rawArtifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "runRecordRef": "avd-landing-zone@150331e37d66370438bdd7867398693eaa0935aa#run-example-01"
+  },
   "profile": {
     "id": "multisession-density",
     "version": "1.0.0",

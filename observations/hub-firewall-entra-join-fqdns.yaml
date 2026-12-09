@@ -1,6 +1,8 @@
 id: hub-firewall-entra-join-fqdns
 claim: ref:arch-hub-spoke#hub-shared-services
 verdict: extends
+evidenceKind: design
+replication: none
 observed: When spoke default-route egress routes through a hub Azure Firewall, Entra ID Join on session
   hosts (AADLoginForWindows) fails unless the firewall allows enterpriseregistration.windows.net, login.microsoftonline.com,
   device.login.microsoftonline.com, pas.windows.net, autologon.microsoftazuread-sso.com, *.msauth.net,

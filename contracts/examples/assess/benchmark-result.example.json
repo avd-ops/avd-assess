@@ -4,6 +4,14 @@
   "date": "2026-10-28",
   "source": "sandbox",
   "tier": "synthetic",
+  "experiment": {
+    "maturity": "replicated",
+    "replications": 5,
+    "role": "baseline",
+    "factor": "vmSku-memory-ratio",
+    "rawArtifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "runRecordRef": "avd-landing-zone@150331e37d66370438bdd7867398693eaa0935aa#run-example-01"
+  },
   "profile": {
     "id": "multisession-density",
     "version": "1.0.0",
@@ -33,11 +41,11 @@
   },
   "metrics": {
     "sessionsPerVcpuTested": 4.0,
-    "cpuPct": { "p50": 58.2, "p90": 74.1, "p95": 78.6, "max": 86.0 },
-    "pqlPerCore": { "p50": 0.4, "p90": 1.1, "p95": 1.4 },
-    "availableMemoryMiB": { "p50": 11240, "p10": 8420, "min": 7680 },
-    "memoryPerSessionMiB": { "p50": 1180, "p90": 1420, "p95": 1510 },
-    "inputDelayMs": { "p50": 24, "p90": 52, "p95": 68, "p99": 94 }
+    "cpuPct": { "n": 240, "p25": 51.0, "p50": 58.2, "p75": 66.5, "p90": 74.1, "p95": 78.6, "max": 86.0, "iqr": 15.5, "mean": 59.1, "stddev": 9.4, "ci95": { "low": 57.9, "high": 60.3 } },
+    "pqlPerCore": { "n": 240, "p50": 0.4, "p90": 1.1, "p95": 1.4, "stddev": 0.35 },
+    "availableMemoryMiB": { "n": 240, "min": 7680, "p10": 8420, "p50": 11240, "stddev": 1450 },
+    "memoryPerSessionMiB": { "n": 240, "p50": 1180, "p90": 1420, "p95": 1510, "stddev": 135 },
+    "inputDelayMs": { "n": 240, "p50": 24, "p90": 52, "p95": 68, "p99": 94, "stddev": 18.2 }
   },
   "verdict": {
     "experienceGate": "pass",

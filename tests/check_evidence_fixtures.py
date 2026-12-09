@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
         errors.append("a GUID in a note should be refused")
 
     # Verify IPv6, generic domain, and extensions.generator (euc-score-byo) checks on C25
-    c25_sample = next((ROOT / "evidence").rglob("bm-*.json"))
+    c25_sample = ROOT / "tests" / "fixtures" / "evidence" / "good" / "bm-20261028-multisession-density-e4sv5.json"
     base_c25 = json.loads(c25_sample.read_text(encoding="utf-8"))
 
     good_euc = json.loads(json.dumps(base_c25))
@@ -75,6 +75,81 @@ with tempfile.TemporaryDirectory() as tmp:
     bad.append(dom_path)
     if not any("domain" in p for p in check_evidence.check(dom_path)):
         errors.append("a generic domain should be refused")
+
+    # Verify replicated C25 statistical rules: valid replicated passes; missing n/dispersion/replications or non-monotonic fails
+    good_rep = json.loads(json.dumps(base_c25))
+    good_rep["experiment"] = {
+        "maturity": "replicated",
+        "replications": 5,
+        "role": "baseline",
+        "rawArtifactSha256": "b" * 64,
+        "runRecordRef": "avd-landing-zone@" + ("c" * 40) + "#run-20261110-01",
+    }
+    for mname, mval in good_rep["metrics"].items():
+        if isinstance(mval, dict):
+            mval["n"] = 120
+            mval["mean"] = mval["p50"]
+            mval["stddev"] = 4.5
+            mval["ci95"] = {"low": mval["p50"] - 1.0, "high": mval["p50"] + 1.0}
+    rep_path = Path(tmp) / f"{good_rep['id']}.json"
+    rep_path.write_text(json.dumps(good_rep), encoding="utf-8")
+    for p in check_evidence.check(rep_path):
+        errors.append(f"valid replicated C25 should pass: {p}")
+
+    bad_rep = json.loads(json.dumps(good_rep))
+    bad_rep["experiment"]["replications"] = 2
+    bad_rep_path = Path(tmp) / f"{bad_rep['id']}.json"
+    bad_rep_path.write_text(json.dumps(bad_rep), encoding="utf-8")
+    bad.append(bad_rep_path)
+    if not any("replications >= 5" in p for p in check_evidence.check(bad_rep_path)):
+        errors.append("replicated C25 with replications < 5 should be refused")
+
+    bad_mono = json.loads(json.dumps(good_rep))
+    bad_mono["metrics"]["cpuPct"]["p95"] = bad_mono["metrics"]["cpuPct"]["p50"] - 1.0
+    bad_mono_path = Path(tmp) / f"{bad_mono['id']}.json"
+    bad_mono_path.write_text(json.dumps(bad_mono), encoding="utf-8")
+    bad.append(bad_mono_path)
+    if not any("non-monotonic" in p for p in check_evidence.check(bad_mono_path)):
+        errors.append("non-monotonic quantiles should be refused")
+
+    bad_treat = json.loads(json.dumps(good_rep))
+    bad_treat["experiment"]["role"] = "treatment"
+    bad_treat_path = Path(tmp) / f"{bad_treat['id']}.json"
+    bad_treat_path.write_text(json.dumps(bad_treat), encoding="utf-8")
+    bad.append(bad_treat_path)
+    if not any("pairedBaselineId" in p for p in check_evidence.check(bad_treat_path)):
+        errors.append("treatment C25 without pairedBaselineId should be refused")
+
+    bad_noref = json.loads(json.dumps(base_c25))
+    del bad_noref["experiment"]["runRecordRef"]
+    noref_path = Path(tmp) / f"{bad_noref['id']}.json"
+    noref_path.write_text(json.dumps(bad_noref), encoding="utf-8")
+    bad.append(noref_path)
+    if not any("runRecordRef" in p for p in check_evidence.check(noref_path)):
+        errors.append("sandbox/lab C25 without experiment.runRecordRef should be refused")
+
+    for legacy in sorted((FIXTURES / "legacy-c25").glob("bm-*.json")):
+        bad.append(legacy)
+        if not any("fixture" in p for p in check_evidence.check(legacy)):
+            errors.append(f"legacy-c25/{legacy.name} should be refused as fixture")
+
+    bad_estate_small = json.loads(json.dumps(base_c25))
+    bad_estate_small["source"] = "estate"
+    bad_estate_small["consent"] = True
+    bad_estate_small["environment"]["sampleHostsBand"] = "1-2"
+    bad_estate_small["environment"]["sampleSessionsBand"] = "10-25"
+    estate_small_path = Path(tmp) / f"{bad_estate_small['id']}.json"
+    estate_small_path.write_text(json.dumps(bad_estate_small), encoding="utf-8")
+    bad.append(estate_small_path)
+    if not any("small-cell privacy floor" in p for p in check_evidence.check(estate_small_path)):
+        errors.append("estate C25 with sampleHostsBand 1-2 should be refused")
+
+    good_estate = json.loads(json.dumps(bad_estate_small))
+    good_estate["environment"]["sampleHostsBand"] = "3-9"
+    good_estate_path = Path(tmp) / f"{good_estate['id']}.json"
+    good_estate_path.write_text(json.dumps(good_estate), encoding="utf-8")
+    for p in check_evidence.check(good_estate_path):
+        errors.append(f"valid estate C25 with >= 3-9 band should pass: {p}")
 
 if errors:
     print("\n".join(errors))
