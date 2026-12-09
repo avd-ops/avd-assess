@@ -9,5 +9,7 @@ notes: Well-Architected rules for Azure resources, run on templates and on expor
 claims:
   - id: AZR-000437
     says: Azure.AVD.ScheduleAgentUpdate, define a maintenance window for host pool agent updates (Reliability, important).
+    kind: published
   - id: AZR-000195
     says: Azure.Storage.UseReplication, a storage account on locally redundant storage lives in one zone; use zone or geo replication (Reliability, important).
+    kind: published

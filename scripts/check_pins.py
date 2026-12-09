@@ -19,6 +19,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -28,6 +29,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 LEARN_PIN = re.compile(r"^Learn git_commit_id ([0-9a-f]{40}), updated_at (\d{4}-\d{2}-\d{2})$")
 GITHUB_PIN = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/(blob|tree)/[0-9a-f]{40}(?:/(.*))?$")
+ARCHIVE_URL = re.compile(r"^https://web\.archive\.org/web/\d{14}/https?://\S+$")
+WAYBACK_SNAP = re.compile(r"https?://web\.archive\.org/web/\d{14}/[^\s\"'<>]+")
 META = re.compile(r'<meta name="(git_commit_id|updated_at)" content="([^"]+)"')
 CHECKLIST = "https://raw.githubusercontent.com/Azure/review-checklists/main/checklists/avd_checklist.en.json"
 UA = {"User-Agent": "avd-assess pin check (https://github.com/avd-ops/avd-assess)"}
@@ -128,6 +131,54 @@ def github_one(ref):
     return ("ok", "")
 
 
+def missing_archives(refs):
+    """Non-deprecated references whose pin is not an immutable GitHub commit and that lack an archive snapshot."""
+    return [
+        r for r in refs
+        if not r.get("deprecated")
+        and not GITHUB_PIN.match(str(r.get("pin", "")))
+        and not r.get("archive")
+    ]
+
+
+def _normalize_wayback(url):
+    if not url:
+        return None
+    if url.startswith("http://web.archive.org/"):
+        url = "https://" + url[len("http://") :]
+    return url if ARCHIVE_URL.match(url) else None
+
+
+def wayback_available(url):
+    """Checks Wayback Machine availability API for an existing snapshot URL, or None."""
+    api = "https://archive.org/wayback/available?url=" + urllib.parse.quote(url, safe="")
+    data = json.loads(fetch(api))
+    closest = ((data.get("archived_snapshots") or {}).get("closest")) or {}
+    if not closest.get("available"):
+        return None
+    return _normalize_wayback(closest.get("url"))
+
+
+def wayback_save(url):
+    """Submits a Save Page Now request to Wayback Machine and returns the snapshot URL, or None."""
+    body = fetch(f"https://web.archive.org/save/{url}")
+    m = WAYBACK_SNAP.search(body or "")
+    if m:
+        snap = _normalize_wayback(m.group(0))
+        if snap:
+            return snap
+    return wayback_available(url)
+
+
+def archive_one(ref, save=False):
+    """Resolves a suggested Wayback archive URL for one unarchived reference."""
+    try:
+        snap = wayback_save(ref["url"]) if save else wayback_available(ref["url"])
+        return ("found", f"| `{ref['id']}` | `{snap or 'none-found'}` | {ref['url']} |")
+    except Exception as e:
+        return ("fail", f"archive {ref['id']}: {e}")
+
+
 def run(fn, refs):
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -200,6 +251,19 @@ def main():
         out.append(f"- Pinned items no longer at head: {', '.join(f'`{i}`' for i in removed) or 'none'}")
     except Exception as e:
         failures.append(f"checklist: {e}")
+    out.append("")
+
+    unarchived = missing_archives(refs)
+    out += [f"## Non-GitHub pins without an archive snapshot ({len(unarchived)})", ""]
+    if "--archive" in sys.argv or "--archive-save" in sys.argv:
+        save_mode = "--archive-save" in sys.argv
+        arch_rows, arch_failed = run(lambda r: archive_one(r, save=save_mode), unarchived)
+        failures += arch_failed
+        out += (["| Reference | Suggested archive | URL |", "|---|---|---|"] + arch_rows) if arch_rows else ["None."]
+    elif unarchived:
+        out.append(f"{len(unarchived)} non-GitHub reference(s) lack `archive:` (run with `--archive` to query Wayback Machine or `--archive-save` to capture).")
+    else:
+        out.append("None.")
     out.append("")
 
     if failures:
