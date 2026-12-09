@@ -9,9 +9,13 @@ notes: Each pillar's checklist numbers its items (RE, SE, CO, OE, PE). The sourc
 claims:
   - id: RE:04
     says: Define reliability and recovery targets and use them as the base of the health model.
+    kind: published
   - id: RE:05
     says: Add redundancy at several levels, especially for critical flows.
+    kind: published
   - id: RE:06
     says: Scale on actual or predicted usage with little manual intervention.
+    kind: published
   - id: RE:10
     says: Measure and track health continuously with uptime and reliability indicators.
+    kind: published

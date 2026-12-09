@@ -70,8 +70,33 @@ result, calls, sleeps = run([http(404)])
 if not isinstance(result, urllib.error.HTTPError) or calls != 1 or sleeps:
     errors.append(f"a 404 should fail at once, got {result!r} after {calls} calls")
 
+# Archive-on-read checks: missing_archives filters out GitHub commit pins, deprecated refs, and archived refs;
+# wayback_available normalizes http -> https and rejects malformed snapshot URLs.
+sample_refs = [
+    {"id": "gh", "url": "https://github.com/a/b", "pin": "https://github.com/a/b/blob/" + ("a" * 40) + "/x.md"},
+    {"id": "learn-unarchived", "url": "https://learn.microsoft.com/x", "pin": "Learn git_commit_id " + ("b" * 40) + ", updated_at 2026-10-20"},
+    {"id": "learn-archived", "url": "https://learn.microsoft.com/y", "pin": "Learn git_commit_id " + ("c" * 40) + ", updated_at 2026-10-20", "archive": "https://web.archive.org/web/20261020000000/https://learn.microsoft.com/y"},
+    {"id": "learn-deprecated", "url": "https://learn.microsoft.com/z", "pin": "Learn git_commit_id " + ("d" * 40) + ", updated_at 2026-10-20", "deprecated": {"since": "1.0.0", "replacedBy": None}},
+]
+got_missing = [r["id"] for r in check_pins.missing_archives(sample_refs)]
+if got_missing != ["learn-unarchived"]:
+    errors.append(f"missing_archives returned {got_missing}, want ['learn-unarchived']")
+
+real_fetch = check_pins.fetch
+try:
+    check_pins.fetch = lambda url, method="GET": '{"archived_snapshots":{"closest":{"available":true,"url":"http://web.archive.org/web/20261209010203/https://learn.microsoft.com/x"}}}'
+    snap = check_pins.wayback_available("https://learn.microsoft.com/x")
+    if snap != "https://web.archive.org/web/20261209010203/https://learn.microsoft.com/x":
+        errors.append(f"wayback_available returned {snap!r}")
+    check_pins.fetch = lambda url, method="GET": "<html><a href=\"https://web.archive.org/web/20261209040506/https://learn.microsoft.com/x\">saved</a></html>"
+    saved = check_pins.wayback_save("https://learn.microsoft.com/x")
+    if saved != "https://web.archive.org/web/20261209040506/https://learn.microsoft.com/x":
+        errors.append(f"wayback_save returned {saved!r}")
+finally:
+    check_pins.fetch = real_fetch
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
     sys.exit(1)
-print("RESULT PASS (pin check retries: 9 errors classified, 3 fetch sequences)")
+print("RESULT PASS (pin check retries: 9 errors classified, 3 fetch sequences, archive checks passed)")

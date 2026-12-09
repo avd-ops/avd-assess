@@ -496,23 +496,28 @@
       "claims": [
         {
           "id": "499769ae-67c9-492e-9ca5-cfd4cece5209",
-          "says": "Create scaling plans per region (scaling plans, medium)."
+          "says": "Create scaling plans per region (scaling plans, medium).",
+          "kind": "published"
         },
         {
           "id": "013ac34e-7c4b-425f-9e0c-216f0cc06181",
-          "says": "Create a validation host pool (host pools, medium)."
+          "says": "Create a validation host pool (host pools, medium).",
+          "kind": "published"
         },
         {
           "id": "979ff8be-5f3a-4d8e-9aa3-407ecdd6d6f7",
-          "says": "Configure scheduled agent updates for host pools (host pools, medium)."
+          "says": "Configure scheduled agent updates for host pools (host pools, medium).",
+          "kind": "published"
         },
         {
           "id": "939cb85c-102a-4e0a-ab82-5c92116d3778",
-          "says": "Use a unique OU when deploying host pools with domain-joined session hosts (host pools, medium)."
+          "says": "Use a unique OU when deploying host pools with domain-joined session hosts (host pools, medium).",
+          "kind": "published"
         },
         {
           "id": "38721758-2cc2-4d6b-b7b7-8b47dadbf7df",
-          "says": "Protect stateful session hosts with Azure Site Recovery (host pools, medium)."
+          "says": "Protect stateful session hosts with Azure Site Recovery (host pools, medium).",
+          "kind": "published"
         }
       ]
     },
@@ -2536,7 +2541,8 @@
         },
         {
           "id": "supported-clients",
-          "says": "Users connect with Windows App or the Remote Desktop client; AVD doesn't support the RemoteApp and Desktop Connections or Remote Desktop Connection (MSTSC) clients."
+          "says": "Users connect with Windows App or the Remote Desktop client; AVD doesn't support the RemoteApp and Desktop Connections or Remote Desktop Connection (MSTSC) clients.",
+          "kind": "published"
         },
         {
           "id": "supported-os",
@@ -3668,23 +3674,28 @@
       "claims": [
         {
           "id": "unit-of-assessment",
-          "says": "Each assessment covers one combination of persona, host pool, applications and data, and user profiles, and answers its questions from data."
+          "says": "Each assessment covers one combination of persona, host pool, applications and data, and user profiles, and answers its questions from data.",
+          "kind": "guidance"
         },
         {
           "id": "persona-criteria",
-          "says": "Personas come from bucketing users by pooled or personal need, density, performance, GPU, region, business function, user count and peak concurrent sessions."
+          "says": "Personas come from bucketing users by pooled or personal need, density, performance, GPU, region, business function, user count and peak concurrent sessions.",
+          "kind": "guidance"
         },
         {
           "id": "density-defaults",
-          "says": "Its worked example assumes six light users per vCPU, two heavy users per vCPU and 4 GB of RAM per vCPU."
+          "says": "Its worked example assumes six light users per vCPU, two heavy users per vCPU and 4 GB of RAM per vCPU.",
+          "kind": "prior"
         },
         {
           "id": "application-questions",
-          "says": "For each persona, list the required apps and ask whether they need a custom image, Microsoft 365 Apps, a personal pool for multi-session incompatibility, or a back end moved closer for latency."
+          "says": "For each persona, list the required apps and ask whether they need a custom image, Microsoft 365 Apps, a personal pool for multi-session incompatibility, or a back end moved closer for latency.",
+          "kind": "guidance"
         },
         {
           "id": "poc-default-sizes",
-          "says": "The proof of concept uses default VM sizes; assessment data then replaces those defaults before production."
+          "says": "The proof of concept uses default VM sizes; assessment data then replaces those defaults before production.",
+          "kind": "guidance"
         },
         {
           "id": "deprecated",
@@ -6799,11 +6810,13 @@
       "claims": [
         {
           "id": "AZR-000437",
-          "says": "Azure.AVD.ScheduleAgentUpdate, define a maintenance window for host pool agent updates (Reliability, important)."
+          "says": "Azure.AVD.ScheduleAgentUpdate, define a maintenance window for host pool agent updates (Reliability, important).",
+          "kind": "published"
         },
         {
           "id": "AZR-000195",
-          "says": "Azure.Storage.UseReplication, a storage account on locally redundant storage lives in one zone; use zone or geo replication (Reliability, important)."
+          "says": "Azure.Storage.UseReplication, a storage account on locally redundant storage lives in one zone; use zone or geo replication (Reliability, important).",
+          "kind": "published"
         }
       ]
     },
@@ -7280,523 +7293,653 @@
       "claims": [
         {
           "id": "A01.06",
-          "says": "Prepare a local disaster recovery strategy for personal host pool session hosts (Reliability, medium)."
+          "says": "Prepare a local disaster recovery strategy for personal host pool session hosts (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A03.05",
-          "says": "Use zone-redundant storage for Azure Files to maximize resiliency (Reliability, high)."
+          "says": "Use zone-redundant storage for Azure Files to maximize resiliency (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "C01.05",
-          "says": "Session host VMs in pooled host pools shouldn't have more than 32 cores (Performance, medium)."
+          "says": "Session host VMs in pooled host pools shouldn't have more than 32 cores (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "C01.06",
-          "says": "Don't offer both full desktops and RemoteApps to the same users from the same host pool (Security, high)."
+          "says": "Don't offer both full desktops and RemoteApps to the same users from the same host pool (Security, high).",
+          "kind": "published"
         },
         {
           "id": "E01.05",
-          "says": "Consider Start VM on Connect for personal host pools (Cost, low)."
+          "says": "Consider Start VM on Connect for personal host pools (Cost, low).",
+          "kind": "published"
         },
         {
           "id": "E01.10",
-          "says": "Configure scheduled agent updates (Reliability, low)."
+          "says": "Configure scheduled agent updates (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "E01.11",
-          "says": "Create a validation (canary) host pool (Operations, medium)."
+          "says": "Create a validation (canary) host pool (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "E01.13",
-          "says": "Turn session host VMs on at least every 90 days so their tokens refresh (Operations, medium)."
+          "says": "Turn session host VMs on at least every 90 days so their tokens refresh (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "E02.01",
-          "says": "Enable monitoring for Azure Virtual Desktop (Reliability, high)."
+          "says": "Enable monitoring for Azure Virtual Desktop (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "E02.02",
-          "says": "Send diagnostic settings for workspaces, host pools, application groups and host VMs to a Log Analytics workspace (Reliability, medium)."
+          "says": "Send diagnostic settings for workspaces, host pools, application groups and host VMs to a Log Analytics workspace (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.10",
-          "says": "Evaluate a private endpoint for the Azure Files share (Security, medium)."
+          "says": "Evaluate a private endpoint for the Azure Files share (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.11",
-          "says": "Evaluate RDP Shortpath for clients on managed internal networks (Performance, medium)."
+          "says": "Evaluate RDP Shortpath for clients on managed internal networks (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "H03.05",
-          "says": "Keep the FSLogix profile storage in the same Azure region as the session hosts (Performance, high)."
+          "says": "Keep the FSLogix profile storage in the same Azure region as the session hosts (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "H04.03",
-          "says": "Review and confirm the configured maximum FSLogix profile size (Cost, high)."
+          "says": "Review and confirm the configured maximum FSLogix profile size (Cost, high).",
+          "kind": "published"
         },
         {
           "id": "A01.04",
-          "says": "Plan the best resiliency option for the host pool deployment (Reliability, high)."
+          "says": "Plan the best resiliency option for the host pool deployment (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "A03.02",
-          "says": "Build a backup protection strategy for profile and Office containers (Reliability, medium)."
+          "says": "Build a backup protection strategy for profile and Office containers (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "B01.03",
-          "says": "Determine which OS images to use for host pool deployment (Reliability, medium)."
+          "says": "Determine which OS images to use for host pool deployment (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "B01.07",
-          "says": "Include the latest FSLogix version in the golden image update process (Reliability, high)."
+          "says": "Include the latest FSLogix version in the golden image update process (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "B01.08",
-          "says": "Evaluate the desktop optimization tool for the image (Performance, low)."
+          "says": "Evaluate the desktop optimization tool for the image (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "B01.10",
-          "says": "Determine whether Microsoft Teams will be part of the deployment (Performance, low)."
+          "says": "Determine whether Microsoft Teams will be part of the deployment (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "B03.01",
-          "says": "Evaluate Gen2 VMs for host pool deployment (Performance, medium)."
+          "says": "Evaluate Gen2 VMs for host pool deployment (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "B03.02",
-          "says": "Consider multimedia redirection for better browser video performance (Performance, low)."
+          "says": "Consider multimedia redirection for better browser video performance (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "C01.04",
-          "says": "For pooled host pools, select the best load balancing method (Performance, low)."
+          "says": "For pooled host pools, select the best load balancing method (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "C01.10",
-          "says": "Run a workload performance test to determine the best VM SKU and size (Performance, high)."
+          "says": "Run a workload performance test to determine the best VM SKU and size (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "C01.12",
-          "says": "Determine whether session hosts need a GPU (Performance, low)."
+          "says": "Determine whether session hosts need a GPU (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "C01.13",
-          "says": "Use VM SKUs that support Accelerated Networking (Performance, low)."
+          "says": "Use VM SKUs that support Accelerated Networking (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "C03.03",
-          "says": "Check quotas and availability for the VM sizes and types in the chosen regions (Reliability, low)."
+          "says": "Check quotas and availability for the VM sizes and types in the chosen regions (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "E01.03",
-          "says": "Evaluate Intune for session host management (Operations, medium)."
+          "says": "Evaluate Intune for session host management (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "E01.09",
-          "says": "Plan an emergency patching and update strategy for session hosts (Operations, medium)."
+          "says": "Plan an emergency patching and update strategy for session hosts (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "E02.03",
-          "says": "Alert on profile storage high usage and throttling (Reliability, medium)."
+          "says": "Alert on profile storage high usage and throttling (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.09",
-          "says": "Check the network bandwidth needed per user and in total for the VM SKU (Performance, low)."
+          "says": "Check the network bandwidth needed per user and in total for the VM SKU (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "H01.02",
-          "says": "Enable SMB multichannel on premium file shares that hold FSLogix profiles (Performance, low)."
+          "says": "Enable SMB multichannel on premium file shares that hold FSLogix profiles (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "H03.01",
-          "says": "Determine which managed disk type session hosts will use (Performance, medium)."
+          "says": "Determine which managed disk type session hosts will use (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "H03.02",
-          "says": "Determine the storage backend for FSLogix profiles (Performance, high)."
+          "says": "Determine the storage backend for FSLogix profiles (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "H03.04",
-          "says": "Verify storage scalability limits against host pool requirements (Reliability, high)."
+          "says": "Verify storage scalability limits against host pool requirements (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "H04.06",
-          "says": "With FSLogix Cloud Cache, consider putting the cache on the VM's temporary drive (Performance, low)."
+          "says": "With FSLogix Cloud Cache, consider putting the cache on the VM's temporary drive (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "C01.01",
-          "says": "Determine the host pool type to use (Cost, high)."
+          "says": "Determine the host pool type to use (Cost, high).",
+          "kind": "published"
         },
         {
           "id": "E01.04",
-          "says": "Assess the requirements for host pool autoscaling (Reliability, medium)."
+          "says": "Assess the requirements for host pool autoscaling (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "E01.06",
-          "says": "Evaluate an ad-hoc mechanism to shut down personal session hosts (Cost, low)."
+          "says": "Evaluate an ad-hoc mechanism to shut down personal session hosts (Cost, low).",
+          "kind": "published"
         },
         {
           "id": "E01.07",
-          "says": "Review and adopt the suggested tags for Azure Virtual Desktop (Cost, low)."
+          "says": "Review and adopt the suggested tags for Azure Virtual Desktop (Cost, low).",
+          "kind": "published"
         },
         {
           "id": "H04.07",
-          "says": "Review the use of FSLogix redirections (Cost, medium)."
+          "says": "Review the use of FSLogix redirections (Cost, medium).",
+          "kind": "published"
         },
         {
           "id": "D02.01",
-          "says": "Configure the Azure Files share for Entra Kerberos authentication on Entra joined hosts (Security, medium)."
+          "says": "Configure the Azure Files share for Entra Kerberos authentication on Entra joined hosts (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.04",
-          "says": "Decide whether to control or restrict internet outbound traffic from session hosts (Security, medium)."
+          "says": "Decide whether to control or restrict internet outbound traffic from session hosts (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G01.01",
-          "says": "Secure RDP sessions with policy (idle and disconnect limits, screen lock) (Security, medium)."
+          "says": "Secure RDP sessions with policy (idle and disconnect limits, screen lock) (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G02.01",
-          "says": "Run anti-virus and anti-malware on session hosts (Security, high)."
+          "says": "Run anti-virus and anti-malware on session hosts (Security, high).",
+          "kind": "published"
         },
         {
           "id": "G02.02",
-          "says": "Assess disk encryption requirements for session hosts (Security, low)."
+          "says": "Assess disk encryption requirements for session hosts (Security, low).",
+          "kind": "published"
         },
         {
           "id": "G02.03",
-          "says": "Enable Trusted launch on Gen2 session hosts (Security, medium)."
+          "says": "Enable Trusted launch on Gen2 session hosts (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G02.04",
-          "says": "Trusted launch and a Gen2 image are requirements for Windows 11 (Security, high)."
+          "says": "Trusted launch and a Gen2 image are requirements for Windows 11 (Security, high).",
+          "kind": "published"
         },
         {
           "id": "G02.05",
-          "says": "Consider screen capture protection for sensitive information (Security, low)."
+          "says": "Consider screen capture protection for sensitive information (Security, low).",
+          "kind": "published"
         },
         {
           "id": "G02.06",
-          "says": "Restrict device redirection and drive mapping (Security, medium)."
+          "says": "Restrict device redirection and drive mapping (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G03.01",
-          "says": "Prefer RemoteApps over full desktops where possible (Security, medium)."
+          "says": "Prefer RemoteApps over full desktops where possible (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G03.02",
-          "says": "Decide whether to control or restrict users' internet browsing from session hosts (Security, medium)."
+          "says": "Decide whether to control or restrict users' internet browsing from session hosts (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G03.03",
-          "says": "Users have no local administrator rights on session hosts (Security, high)."
+          "says": "Users have no local administrator rights on session hosts (Security, high).",
+          "kind": "published"
         },
         {
           "id": "G03.04",
-          "says": "Enable Defender for Cloud for session host security posture (Security, medium)."
+          "says": "Enable Defender for Cloud for session host security posture (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G03.05",
-          "says": "Enable diagnostic and audit logging (Security, medium)."
+          "says": "Enable diagnostic and audit logging (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G03.06",
-          "says": "Assess whether custom RBAC roles are needed for AVD management (Security, low)."
+          "says": "Assess whether custom RBAC roles are needed for AVD management (Security, low).",
+          "kind": "published"
         },
         {
           "id": "G03.07",
-          "says": "Restrict users from installing unauthorized applications (Security, medium)."
+          "says": "Restrict users from installing unauthorized applications (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G04.01",
-          "says": "Evaluate MFA and Conditional Access for AVD users (Security, medium)."
+          "says": "Evaluate MFA and Conditional Access for AVD users (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "G05.01",
-          "says": "Review and apply Zero Trust principles (Security, medium)."
+          "says": "Review and apply Zero Trust principles (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "H04.02",
-          "says": "Configure the recommended antivirus exclusions for FSLogix (Security, medium)."
+          "says": "Configure the recommended antivirus exclusions for FSLogix (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "C02.05",
-          "says": "Assess and document the RDP settings for every user group (Security, low)."
+          "says": "Assess and document the RDP settings for every user group (Security, low).",
+          "kind": "published"
         },
         {
           "id": "F01.01",
-          "says": "Decide whether host pools need hybrid connectivity to on-premises (Reliability, medium)."
+          "says": "Decide whether host pools need hybrid connectivity to on-premises (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.02",
-          "says": "Decide which virtual network each host pool goes in (Performance, medium)."
+          "says": "Decide which virtual network each host pool goes in (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.03",
-          "says": "List the on-premises resources host pools need to reach (Reliability, medium)."
+          "says": "List the on-premises resources host pools need to reach (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.05",
-          "says": "Make sure session hosts can reach the AVD control plane endpoints (Reliability, high)."
+          "says": "Make sure session hosts can reach the AVD control plane endpoints (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "F01.06",
-          "says": "Decide whether to control internet outbound traffic only for users on the hosts (Security, medium)."
+          "says": "Decide whether to control internet outbound traffic only for users on the hosts (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "F01.07",
-          "says": "Review custom routes and NSGs on host pool subnets (Security, low)."
+          "says": "Review custom routes and NSGs on host pool subnets (Security, low).",
+          "kind": "published"
         },
         {
           "id": "F01.08",
-          "says": "No proxy, SSL termination or deep packet inspection for AVD control plane traffic (Reliability, high)."
+          "says": "No proxy, SSL termination or deep packet inspection for AVD control plane traffic (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "C02.04",
-          "says": "Run a proof of concept to validate end-to-end user experience and the effect of network latency (Performance, high)."
+          "says": "Run a proof of concept to validate end-to-end user experience and the effect of network latency (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "B01.01",
-          "says": "Determine how applications will be deployed to host pools (Operations, high)."
+          "says": "Determine how applications will be deployed to host pools (Operations, high).",
+          "kind": "published"
         },
         {
           "id": "B01.02",
-          "says": "Estimate the number of golden images needed (Operations, medium)."
+          "says": "Estimate the number of golden images needed (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "B01.04",
-          "says": "Select the store for custom images (Reliability, low)."
+          "says": "Select the store for custom images (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "B01.05",
-          "says": "Design the build process for custom images (Operations, low)."
+          "says": "Design the build process for custom images (Operations, low).",
+          "kind": "published"
         },
         {
           "id": "B01.06",
-          "says": "If a custom image is used, follow the recommended practices for building it (Operations, medium)."
+          "says": "If a custom image is used, follow the recommended practices for building it (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "B01.09",
-          "says": "Determine whether OneDrive will be part of the deployment (Operations, low)."
+          "says": "Determine whether OneDrive will be part of the deployment (Operations, low).",
+          "kind": "published"
         },
         {
           "id": "B01.11",
-          "says": "Assess the need to support multiple languages (Reliability, low)."
+          "says": "Assess the need to support multiple languages (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "C01.02",
-          "says": "Estimate the number of different host pools to deploy (Performance, high)."
+          "says": "Estimate the number of different host pools to deploy (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "C01.03",
-          "says": "For personal host pools, select the assignment type (Operations, low)."
+          "says": "For personal host pools, select the assignment type (Operations, low).",
+          "kind": "published"
         },
         {
           "id": "C01.07",
-          "says": "Estimate the number of application groups needed across all host pools in the tenant (Reliability, medium)."
+          "says": "Estimate the number of application groups needed across all host pools in the tenant (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "C01.08",
-          "says": "Estimate the number of applications in each application group (Reliability, low)."
+          "says": "Estimate the number of applications in each application group (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "C01.09",
-          "says": "Evaluate FSLogix for personal host pools (Reliability, low)."
+          "says": "Evaluate FSLogix for personal host pools (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "C01.11",
-          "says": "Verify the environment against AVD scalability limits (Reliability, high)."
+          "says": "Verify the environment against AVD scalability limits (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "C03.01",
-          "says": "Determine which Azure regions host pools will be deployed in (Performance, high)."
+          "says": "Determine which Azure regions host pools will be deployed in (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "C03.02",
-          "says": "Determine the metadata location for the AVD service (Reliability, medium)."
+          "says": "Determine the metadata location for the AVD service (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "B02.01",
-          "says": "Don't put App Attach packages on the storage account or share that holds FSLogix profiles (Performance, medium)."
+          "says": "Don't put App Attach packages on the storage account or share that holds FSLogix profiles (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "B02.02",
-          "says": "Review the performance considerations for App Attach packages (Performance, medium)."
+          "says": "Review the performance considerations for App Attach packages (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "B02.03",
-          "says": "Give session hosts the right permissions on the App Attach share (Security, medium)."
+          "says": "Give session hosts the right permissions on the App Attach share (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "B02.04",
-          "says": "Consider vendor MSIX packages for third-party applications (Cost, low)."
+          "says": "Consider vendor MSIX packages for third-party applications (Cost, low).",
+          "kind": "published"
         },
         {
           "id": "B02.05",
-          "says": "Turn off automatic updates for MSIX packages (Operations, low)."
+          "says": "Turn off automatic updates for MSIX packages (Operations, low).",
+          "kind": "published"
         },
         {
           "id": "B02.06",
-          "says": "Review which operating systems App Attach supports (Reliability, medium)."
+          "says": "Review which operating systems App Attach supports (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "H01.01",
-          "says": "Follow the Azure Files best practices for FSLogix on AVD (Performance, medium)."
+          "says": "Follow the Azure Files best practices for FSLogix on AVD (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "H02.01",
-          "says": "If Azure NetApp Files is needed, check it is available in the region (Reliability, medium)."
+          "says": "If Azure NetApp Files is needed, check it is available in the region (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "H02.02",
-          "says": "On Azure NetApp Files, turn on Continuous Availability for profile volumes (Reliability, medium)."
+          "says": "On Azure NetApp Files, turn on Continuous Availability for profile volumes (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "H02.03",
-          "says": "On Azure NetApp Files, check the AD site name in the Active Directory connection (Reliability, high)."
+          "says": "On Azure NetApp Files, check the AD site name in the Active Directory connection (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "H03.03",
-          "says": "Don't share profile storage between host pools (Performance, high)."
+          "says": "Don't share profile storage between host pools (Performance, high).",
+          "kind": "published"
         },
         {
           "id": "H04.01",
-          "says": "Don't use Office (ODFC) containers unless they are needed and justified (Reliability, high)."
+          "says": "Don't use Office (ODFC) containers unless they are needed and justified (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "H04.04",
-          "says": "Review the FSLogix registry settings and choose which to apply (Reliability, high)."
+          "says": "Review the FSLogix registry settings and choose which to apply (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "H04.05",
-          "says": "Avoid concurrent or multiple FSLogix connections (Reliability, high)."
+          "says": "Avoid concurrent or multiple FSLogix connections (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "A03.01",
-          "says": "Decide which data in profile and Office containers needs protecting (Reliability, medium)."
+          "says": "Decide which data in profile and Office containers needs protecting (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A03.03",
-          "says": "Assess profile storage replication and resiliency needs for disaster recovery (Reliability, medium)."
+          "says": "Assess profile storage replication and resiliency needs for disaster recovery (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A03.04",
-          "says": "Review the Azure Files disaster recovery strategy (Reliability, medium)."
+          "says": "Review the Azure Files disaster recovery strategy (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A03.06",
-          "says": "Review the Azure NetApp Files disaster recovery strategy (Reliability, medium)."
+          "says": "Review the Azure NetApp Files disaster recovery strategy (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A01.01",
-          "says": "Determine the expected high availability SLA for the apps and desktops published through AVD (Reliability, high)."
+          "says": "Determine the expected high availability SLA for the apps and desktops published through AVD (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "A01.02",
-          "says": "Assess the geo disaster recovery requirements for the host pools (Reliability, medium)."
+          "says": "Assess the geo disaster recovery requirements for the host pools (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A01.03",
-          "says": "Separate critical applications into different host pools (Reliability, low)."
+          "says": "Separate critical applications into different host pools (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "A01.05",
-          "says": "Assess whether session host VMs need backing up (Reliability, medium)."
+          "says": "Assess whether session host VMs need backing up (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "A02.01",
-          "says": "Plan for the golden image to be available across regions (Reliability, low)."
+          "says": "Plan for the golden image to be available across regions (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "A02.02",
-          "says": "Assess infrastructure and application dependencies (Reliability, medium)."
+          "says": "Assess infrastructure and application dependencies (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "E01.08",
-          "says": "Check Azure Advisor recommendations for AVD periodically (Operations, low)."
+          "says": "Check Azure Advisor recommendations for AVD periodically (Operations, low).",
+          "kind": "published"
         },
         {
           "id": "E01.12",
-          "says": "Decide the host pool deployment strategy (Operations, medium)."
+          "says": "Decide the host pool deployment strategy (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "E02.04",
-          "says": "Configure Azure Service Health alerts for AVD (Reliability, medium)."
+          "says": "Configure Azure Service Health alerts for AVD (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.03",
-          "says": "Review the domain GPOs applied to the session hosts' OU for settings that affect host functions (Operations, medium)."
+          "says": "Review the domain GPOs applied to the session hosts' OU for settings that affect host functions (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.04",
-          "says": "Configure FSLogix settings with the provided ADMX template (Operations, medium)."
+          "says": "Configure FSLogix settings with the provided ADMX template (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.01",
-          "says": "Run at least two domain controllers in the Azure virtual network close to the host pools (Reliability, medium)."
+          "says": "Run at least two domain controllers in the Azure virtual network close to the host pools (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.02",
-          "says": "Give each host pool its own OU in Active Directory (Operations, medium)."
+          "says": "Give each host pool its own OU in Active Directory (Operations, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.05",
-          "says": "Use a dedicated account that may only join VMs to the domain (Security, medium)."
+          "says": "Use a dedicated account that may only join VMs to the domain (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.06",
-          "says": "Create a domain user group per set of users granted each host pool's application group (Security, medium)."
+          "says": "Create a domain user group per set of users granted each host pool's application group (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "D01.07",
-          "says": "Check the password expiration policy for the accounts Azure Files AD integration uses (Security, high)."
+          "says": "Check the password expiration policy for the accounts Azure Files AD integration uses (Security, high).",
+          "kind": "published"
         },
         {
           "id": "D01.08",
-          "says": "The Active Directory forest or domain must sync with Entra ID (Reliability, high)."
+          "says": "The Active Directory forest or domain must sync with Entra ID (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "D03.01",
-          "says": "An Entra tenant with at least one linked subscription must exist (Reliability, high)."
+          "says": "An Entra tenant with at least one linked subscription must exist (Reliability, high).",
+          "kind": "published"
         },
         {
           "id": "D03.02",
-          "says": "Review and document the identity scenario (Security, high)."
+          "says": "Review and document the identity scenario (Security, high).",
+          "kind": "published"
         },
         {
           "id": "D03.03",
-          "says": "Assess the user account types and their requirements (Security, medium)."
+          "says": "Assess the user account types and their requirements (Security, medium).",
+          "kind": "published"
         },
         {
           "id": "D03.04",
-          "says": "If single sign-on is required, review the supported scenarios and prerequisites (Reliability, medium)."
+          "says": "If single sign-on is required, review the supported scenarios and prerequisites (Reliability, medium).",
+          "kind": "published"
         },
         {
           "id": "D03.05",
-          "says": "Choose the right session host join type (Security, high)."
+          "says": "Choose the right session host join type (Security, high).",
+          "kind": "published"
         },
         {
           "id": "D03.06",
-          "says": "Review the limits of Entra Domain Services before using it for AVD (Reliability, low)."
+          "says": "Review the limits of Entra Domain Services before using it for AVD (Reliability, low).",
+          "kind": "published"
         },
         {
           "id": "C02.03",
-          "says": "Review the client OS users run and the AVD client type (Performance, low)."
+          "says": "Review the client OS users run and the AVD client type (Performance, low).",
+          "kind": "published"
         },
         {
           "id": "C02.01",
-          "says": "Assess how many users will connect and from which regions (Performance, medium)."
+          "says": "Assess how many users will connect and from which regions (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "C02.02",
-          "says": "Assess each host pool's external dependencies (Performance, medium)."
+          "says": "Assess each host pool's external dependencies (Performance, medium).",
+          "kind": "published"
         },
         {
           "id": "E01.01",
-          "says": "Use the built-in administrative templates to configure AVD settings (Operations, low)."
+          "says": "Use the built-in administrative templates to configure AVD settings (Operations, low).",
+          "kind": "published"
         },
         {
           "id": "E01.02",
-          "says": "Plan the session host configuration management strategy (Operations, low)."
+          "says": "Plan the session host configuration management strategy (Operations, low).",
+          "kind": "published"
         }
       ]
     },
@@ -8886,19 +9029,23 @@
       "claims": [
         {
           "id": "RE:04",
-          "says": "Define reliability and recovery targets and use them as the base of the health model."
+          "says": "Define reliability and recovery targets and use them as the base of the health model.",
+          "kind": "published"
         },
         {
           "id": "RE:05",
-          "says": "Add redundancy at several levels, especially for critical flows."
+          "says": "Add redundancy at several levels, especially for critical flows.",
+          "kind": "published"
         },
         {
           "id": "RE:06",
-          "says": "Scale on actual or predicted usage with little manual intervention."
+          "says": "Scale on actual or predicted usage with little manual intervention.",
+          "kind": "published"
         },
         {
           "id": "RE:10",
-          "says": "Measure and track health continuously with uptime and reliability indicators."
+          "says": "Measure and track health continuously with uptime and reliability indicators.",
+          "kind": "published"
         }
       ]
     },
@@ -8916,31 +9063,38 @@
       "claims": [
         {
           "id": "questionnaire",
-          "says": "The Well-Architected Review is a self-assessment of about 60 questions across the pillars, with an Azure Virtual Desktop workload variant listed under specialized reviews."
+          "says": "The Well-Architected Review is a self-assessment of about 60 questions across the pillars, with an Azure Virtual Desktop workload variant listed under specialized reviews.",
+          "kind": "published"
         },
         {
           "id": "advisor-one-scope",
-          "says": "It can add Azure Advisor recommendations for one subscription or resource group only."
+          "says": "It can add Azure Advisor recommendations for one subscription or resource group only.",
+          "kind": "published"
         },
         {
           "id": "milestones",
-          "says": "Brownfield workloads should repeat it on a cadence (every four months is the example), tracked as milestones."
+          "says": "Brownfield workloads should repeat it on a cadence (every four months is the example), tracked as milestones.",
+          "kind": "guidance"
         },
         {
           "id": "avd-workload-review",
-          "says": "Specialized reviews, an Azure Virtual Desktop workload review among them, are taken in addition to the core review, not instead of it."
+          "says": "Specialized reviews, an Azure Virtual Desktop workload review among them, are taken in addition to the core review, not instead of it.",
+          "kind": "published"
         },
         {
           "id": "export-to-backlog",
-          "says": "The review's recommendations can be exported to CSV, and Microsoft recommends adding them to the workload's backlog so they enter its development lifecycle."
+          "says": "The review's recommendations can be exported to CSV, and Microsoft recommends adding them to the workload's backlog so they enter its development lifecycle.",
+          "kind": "published"
         },
         {
           "id": "prioritize-with-tradeoffs",
-          "says": "Owners and stakeholders prioritize the recommendations through their normal work process, weighing applicability and trade-offs; a recommendation may be assigned an owner, postponed or dismissed."
+          "says": "Owners and stakeholders prioritize the recommendations through their normal work process, weighing applicability and trade-offs; a recommendation may be assigned an owner, postponed or dismissed.",
+          "kind": "guidance"
         },
         {
           "id": "track-until-resolved",
-          "says": "Like all planned work, a recommendation is tracked until it is resolved, and the next milestone uses the prior one as its baseline."
+          "says": "Like all planned work, a recommendation is tracked until it is resolved, and the next milestone uses the prior one as its baseline.",
+          "kind": "guidance"
         }
       ]
     },
@@ -8959,15 +9113,18 @@
       "claims": [
         {
           "id": "collector-avd-json",
-          "says": "Start-WARACollector, with -AVD for AVD resource types, runs APRL's queries and writes JSON."
+          "says": "Start-WARACollector, with -AVD for AVD resource types, runs APRL's queries and writes JSON.",
+          "kind": "published"
         },
         {
           "id": "reliability-only",
-          "says": "WARA covers the Reliability pillar only."
+          "says": "WARA covers the Reliability pillar only.",
+          "kind": "published"
         },
         {
           "id": "report-needs-windows",
-          "says": "The analyzer writes an Excel action plan; the reporter writes PowerPoint and needs Windows with PowerPoint."
+          "says": "The analyzer writes an Excel action plan; the reporter writes PowerPoint and needs Windows with PowerPoint.",
+          "kind": "published"
         }
       ]
     },

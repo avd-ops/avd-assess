@@ -8,15 +8,22 @@ areas: [assessment, scoring]
 claims:
   - id: questionnaire
     says: The Well-Architected Review is a self-assessment of about 60 questions across the pillars, with an Azure Virtual Desktop workload variant listed under specialized reviews.
+    kind: published
   - id: advisor-one-scope
     says: It can add Azure Advisor recommendations for one subscription or resource group only.
+    kind: published
   - id: milestones
     says: Brownfield workloads should repeat it on a cadence (every four months is the example), tracked as milestones.
+    kind: guidance
   - id: avd-workload-review
     says: Specialized reviews, an Azure Virtual Desktop workload review among them, are taken in addition to the core review, not instead of it.
+    kind: published
   - id: export-to-backlog
     says: The review's recommendations can be exported to CSV, and Microsoft recommends adding them to the workload's backlog so they enter its development lifecycle.
+    kind: published
   - id: prioritize-with-tradeoffs
     says: Owners and stakeholders prioritize the recommendations through their normal work process, weighing applicability and trade-offs; a recommendation may be assigned an owner, postponed or dismissed.
+    kind: guidance
   - id: track-until-resolved
     says: Like all planned work, a recommendation is tracked until it is resolved, and the next milestone uses the prior one as its baseline.
+    kind: guidance

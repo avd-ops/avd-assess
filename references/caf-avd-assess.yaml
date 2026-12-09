@@ -10,14 +10,19 @@ deprecated: {since: "2.2.0", replacedBy: null}
 claims:
   - id: unit-of-assessment
     says: Each assessment covers one combination of persona, host pool, applications and data, and user profiles, and answers its questions from data.
+    kind: guidance
   - id: persona-criteria
     says: Personas come from bucketing users by pooled or personal need, density, performance, GPU, region, business function, user count and peak concurrent sessions.
+    kind: guidance
   - id: density-defaults
     says: Its worked example assumes six light users per vCPU, two heavy users per vCPU and 4 GB of RAM per vCPU.
+    kind: prior
   - id: application-questions
     says: For each persona, list the required apps and ask whether they need a custom image, Microsoft 365 Apps, a personal pool for multi-session incompatibility, or a back end moved closer for latency.
+    kind: guidance
   - id: poc-default-sizes
     says: The proof of concept uses default VM sizes; assessment data then replaces those defaults before production.
+    kind: guidance
   - id: deprecated
     says: The page is deprecated, no longer updated, and is to be removed from Learn on 2026-10-30; its source stays in the public Cloud Adoption Framework docs repo.
     kind: published

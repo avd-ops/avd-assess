@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CHECKS = [
     ["scripts/build_index.py", "--check"],
     ["tests/check_method.py"],
+    ["tests/check_scoring.py"],
     ["tests/check_contracts.py"],
     ["tests/check_dimensions.py"],
     ["tests/check_baselines.py"],

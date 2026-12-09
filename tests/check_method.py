@@ -68,8 +68,8 @@ for path in sorted((ROOT / "references").glob("*.yaml")):
         if not c.get("id") or not c.get("says"):
             err(path, "every claim needs an id and says")
             continue
-        if c.get("kind") and c["kind"] not in KINDS:
-            err(path, f"claim {c['id']}: unknown kind {c['kind']!r}")
+        if c.get("kind") not in KINDS:
+            err(path, f"claim {c['id']}: kind must be one of {sorted(KINDS)}")
         if f"ref:{rid}#{c['id']}" in claims:
             err(path, f"claim {c['id']} is listed twice")
         claims.add(f"ref:{rid}#{c['id']}")

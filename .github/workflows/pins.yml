@@ -25,7 +25,7 @@ jobs:
       - run: pip install pyyaml
       - name: Compare every pin with its source
         id: pins
-        run: python3 scripts/check_pins.py --write-report report.md
+        run: python3 scripts/check_pins.py --archive --write-report report.md
       - name: Open, update or close the drift issue
         env:
           GH_TOKEN: ${{ github.token }}
