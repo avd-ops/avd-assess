@@ -38,6 +38,57 @@ IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 IPV6 = re.compile(r"(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4}|::1", re.IGNORECASE)
 DOMAIN = re.compile(r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b", re.IGNORECASE)
 ALLOWED_DOMAINS = {"assess.avd-ops.dev"}
+QUANTILE_ORDER = ("min", "p10", "p25", "p50", "p75", "p90", "p95", "p99", "max")
+
+
+def check_c25_stats(doc):
+    """Checks distribution quantile order, dispersion consistency, and per-run provenance rules."""
+    problems = []
+    exp = doc.get("experiment") or {}
+    source = doc.get("source")
+    if source in {"sandbox", "lab"}:
+        if not exp.get("runRecordRef"):
+            problems.append(f"source {source!r} requires experiment.runRecordRef naming the producing run")
+        if not exp.get("rawArtifactSha256"):
+            problems.append(f"source {source!r} requires experiment.rawArtifactSha256")
+    maturity = exp.get("maturity", "pilot")
+    replications = exp.get("replications")
+    if maturity == "replicated":
+        if not isinstance(replications, int) or replications < 5:
+            problems.append("experiment.maturity 'replicated' requires experiment.replications >= 5")
+        if not exp.get("rawArtifactSha256"):
+            problems.append("experiment.maturity 'replicated' requires experiment.rawArtifactSha256")
+    elif maturity == "field-validated":
+        if source != "estate" and (not isinstance(replications, int) or replications < 3):
+            problems.append("experiment.maturity 'field-validated' requires source 'estate' or replications >= 3")
+        if not exp.get("rawArtifactSha256"):
+            problems.append("experiment.maturity 'field-validated' requires experiment.rawArtifactSha256")
+    if exp.get("role") == "treatment" and not exp.get("pairedBaselineId"):
+        problems.append("experiment.role 'treatment' requires experiment.pairedBaselineId")
+
+    for mname, mval in (doc.get("metrics") or {}).items():
+        if not isinstance(mval, dict):
+            continue
+        present = [(q, mval[q]) for q in QUANTILE_ORDER if q in mval]
+        for i in range(len(present) - 1):
+            q1, v1 = present[i]
+            q2, v2 = present[i + 1]
+            if v1 > v2:
+                problems.append(f"metrics/{mname}: non-monotonic quantiles ({q1}={v1} > {q2}={v2})")
+                break
+        if "p25" in mval and "p75" in mval and "iqr" in mval:
+            expected_iqr = mval["p75"] - mval["p25"]
+            if abs(mval["iqr"] - expected_iqr) > 1e-2:
+                problems.append(f"metrics/{mname}: iqr ({mval['iqr']}) does not match p75 - p25 ({expected_iqr:.4g})")
+        if "ci95" in mval and mval["ci95"]["low"] > mval["ci95"]["high"]:
+            problems.append(f"metrics/{mname}: ci95.low ({mval['ci95']['low']}) > ci95.high ({mval['ci95']['high']})")
+        if maturity in {"replicated", "field-validated"}:
+            if "n" not in mval:
+                problems.append(f"metrics/{mname}: replicated/field-validated evidence requires sample count 'n'")
+            has_disp = any(k in mval for k in ("stddev", "iqr", "ci95")) or ("p25" in mval and "p75" in mval)
+            if not has_disp:
+                problems.append(f"metrics/{mname}: replicated/field-validated evidence requires dispersion (stddev, iqr, ci95, or p25+p75)")
+    return problems
 
 
 def load_yaml(path):
@@ -103,8 +154,12 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
     if schema_str == "avd-benchmark-result/v1":
         if doc["source"] == "fixture":
             problems.append("a fixture run (source: fixture) cannot be submitted to evidence or corpus")
-        if doc["source"] == "estate" and doc.get("consent") is not True:
-            problems.append("an estate submission needs consent: true (the owner agreed to share these aggregates)")
+        if doc["source"] == "estate":
+            if doc.get("consent") is not True:
+                problems.append("an estate submission needs consent: true (the owner agreed to share these aggregates)")
+            env = doc.get("environment") or {}
+            if env.get("sampleHostsBand") == "1-2" or env.get("sampleSessionsBand") == "1-2":
+                problems.append("an estate C25 submission requires sampleHostsBand and sampleSessionsBand larger than '1-2' (small-cell privacy floor)")
         pid = doc["profile"]["id"]
         if profiles and pid not in profiles:
             problems.append(f"profile {pid!r} isn't in benchmarks/profiles.yaml")
@@ -135,6 +190,7 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
                     problems.append("extensions.generator.licenseSelfDeclared must be community-public-results")
                 if not re.match(r"^[0-9a-f]{64}$", str(gen.get("exportSha256", ""))):
                     problems.append("extensions.generator.exportSha256 must be a 64-char hex SHA-256")
+        problems.extend(check_c25_stats(doc))
         return problems
     scope = doc["scope"]
     if doc["source"] == "estate":

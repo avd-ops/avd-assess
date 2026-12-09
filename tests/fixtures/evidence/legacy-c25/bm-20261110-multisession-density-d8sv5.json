@@ -2,7 +2,7 @@
   "schema": "avd-benchmark-result/v1",
   "id": "bm-20261110-multisession-density-d8sv5",
   "date": "2026-11-10",
-  "source": "lab",
+  "source": "fixture",
   "tier": "synthetic",
   "profile": {
     "id": "multisession-density",

@@ -14,6 +14,9 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
 VERDICTS = {"agrees", "disagrees", "extends", "not-yet-tested"}
+EVIDENCE_KINDS = {"design", "operational", "measured", "none"}
+REPLICATIONS = {"none", "single", "replicated", "multi-estate"}
+MEASURED_EVIDENCE_URL = re.compile(r"(?:/evidence/(?:[^/]+/)?bm-[0-9]{8}-[a-z0-9-]+\.json$|/(?:run-records/[^/]+|run\.json)$)")
 KINDS = {"published", "prior", "guidance"}
 AREAS = {"collection", "assessment", "benchmarks", "scoring"}
 METHODS = ["collection", "assessment", "remediation", "targets-benchmarks", "scoring", "sample-check", "baseline-profile", "tune-rightsize", "use-cases", "finops", "security", "remote-protocols", "diagnostics", "intune", "entra", "m365", "power-platform", "desktop-devops"]
@@ -83,6 +86,26 @@ for path in sorted((ROOT / "observations").glob("*.yaml")):
         err(path, f"claim {obs.get('claim')!r} is not in references/")
     if obs.get("verdict") not in VERDICTS:
         err(path, f"verdict must be one of {sorted(VERDICTS)}")
+    ekind = obs.get("evidenceKind")
+    rep = obs.get("replication")
+    if ekind not in EVIDENCE_KINDS:
+        err(path, f"evidenceKind must be one of {sorted(EVIDENCE_KINDS)}")
+    if rep not in REPLICATIONS:
+        err(path, f"replication must be one of {sorted(REPLICATIONS)}")
+    if obs.get("verdict") == "not-yet-tested":
+        if ekind != "none" or rep != "none":
+            err(path, "not-yet-tested verdict must have evidenceKind 'none' and replication 'none'")
+    else:
+        if ekind == "none":
+            err(path, "only not-yet-tested verdict may have evidenceKind 'none'")
+        if ekind == "design" and rep != "none":
+            err(path, "evidenceKind 'design' must have replication 'none'")
+        if ekind in {"operational", "measured"} and rep == "none":
+            err(path, f"evidenceKind {ekind!r} requires replication in single, replicated, or multi-estate")
+    if ekind == "measured":
+        evs = [str(u) for u in (obs.get("evidence") or [])]
+        if not any(MEASURED_EVIDENCE_URL.search(u) for u in evs):
+            err(path, "evidenceKind 'measured' requires a C25 bm-*.json or C17 run-record evidence link")
     if not obs.get("observed") or not obs.get("date"):
         err(path, "needs observed and date")
     if obs.get("verdict") != "not-yet-tested" and not obs.get("evidence"):
@@ -222,10 +245,18 @@ for entry in entries:
         err(registry, f"{metric}: a baseline must cite the gap that sets it")
     if standing == "gold":
         backing = [o for o in observation_data if o.get("claim") == claim]
-        if not any(o.get("verdict") in {"agrees", "extends"} for o in backing):
-            err(registry, f"{metric}: gold needs an agrees or extends observation on {claim}")
+        if not any(
+            o.get("verdict") in {"agrees", "extends"}
+            and o.get("evidenceKind") == "measured"
+            and o.get("replication") in {"replicated", "multi-estate"}
+            for o in backing
+        ):
+            err(registry, f"{metric}: gold needs an agrees or extends observation with evidenceKind 'measured' and replication 'replicated' or 'multi-estate' on {claim}")
         if any(o.get("verdict") == "disagrees" for o in backing):
             err(registry, f"{metric}: gold can't stand with a disagrees observation on {claim}")
+    for h in entry.get("history") or []:
+        if h.get("standing") not in STANDINGS or not h.get("since") or not h.get("until") or not h.get("why"):
+            err(registry, f"{metric}: history entries need standing, since, until, and why")
     if entry.get("replaces") and entry["replaces"] not in all_metrics:
         err(registry, f"{metric}: replaces {entry['replaces']!r}, which isn't in the registry")
 

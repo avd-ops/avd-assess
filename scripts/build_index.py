@@ -24,7 +24,7 @@ ENDPOINTS = ROOT / "endpoints.json"
 VANTAGES = {"browser": ["client"], "device": ["client"], "host": ["host", "platform"]}
 REF_KEYS = ["id", "title", "url", "pin", "archive", "read", "license", "areas", "pillars", "notes", "deprecated", "claims"]
 CLAIM_KEYS = ["id", "says", "kind", "deprecated"]
-OBS_KEYS = ["id", "claim", "verdict", "observed", "evidence", "date", "deprecated"]
+OBS_KEYS = ["id", "claim", "verdict", "evidenceKind", "replication", "observed", "evidence", "date", "deprecated"]
 # A gap page that a later major release may remove says so in one line (docs/distribution-spec.md section 6):
 # <!-- deprecated: since=1.2.0 replacedBy=other-gap -->
 GAP_DEPRECATED = re.compile(r"<!-- deprecated: since=(\S+)(?: replacedBy=(\S+))? -->")

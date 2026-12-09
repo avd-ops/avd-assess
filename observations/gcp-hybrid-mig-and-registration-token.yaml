@@ -1,6 +1,8 @@
 id: gcp-hybrid-mig-and-registration-token
 claim: ref:troubleshoot-agent#event-3277-token
 verdict: extends
+evidenceKind: design
+replication: none
 observed: Live AVD hybrid deployments on GCP require a paid Cloud Billing account for Windows Compute
   Engine images, regional MIG max_unavailable_fixed >= zone count (or 0 with max_surge_fixed >= zone count),
   no resource_policies on instance templates, and CloudDeviceExtension protected settings using registrationToken

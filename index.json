@@ -9554,6 +9554,8 @@
       "id": "agent-update-window-while-hosts-off",
       "claim": "ref:avd-scheduled-agent-updates#hosts-on-during-window",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone schedules agent updates for Saturday 02:00 in each host's local time, one window, while its scaling plan can leave a pooled pool with no running host overnight and at weekends (the weekend schedule's minimum is 0%) and its optional auto shutdown deallocates hosts at night; nothing starts hosts for the window. On a pool with no host running at 02:00 the scheduled update can't run, and after four missed windows the broker installs it by force at a time nobody chose. The schedule needs a second window inside hours when hosts are on, or a step that starts the hosts for the window. Read from the code, not yet seen in a run.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/controlPlane.bicep",
@@ -9565,6 +9567,8 @@
       "id": "alerts-silent-without-receivers",
       "claim": "ref:caf-avd-management#alerting-model",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "An alerting model needs someone to receive the alerts, not only alert rules. The landing zone creates its six log alerts (unhealthy hosts, FSLogix errors, connection errors, low disk, low memory, high CPU) on every deployment, enabled, but attaches an action group only when alert addresses are given; without them the rules fire with nobody notified, and the Service Health alert isn't created at all. An assessment that counts alert rules alone would score that estate as alerted, so the alert fact counts rules with and without an action group separately (gap:monitoring-scope). The landing zone also has no Azure Files metric alert (throttling or capacity, review checklist E02.03); its FSLogix alert reads host event logs only.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/monitoring.bicep"
@@ -9575,6 +9579,8 @@
       "id": "az-rest-bap-unknown-audience",
       "claim": "ref:troubleshoot-overview#insights-or-kql",
       "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "In GitHub Actions using azure/login@v2 with enable-AzPSSession: true, Get-AzContext().Account.Type is AccessToken rather than ServicePrincipal. Additionally, Invoke-AzRestMethod throws a terminating unknown-audience error on api.bap.microsoft.com because that endpoint is not in Az environment metadata.",
       "evidence": [
         "https://github.com/avd-ops/avd-current-state/blob/cb53adb1b64dc242dac55c63a1d96f83bb107903/docs/reader-identity.md"
@@ -9585,6 +9591,8 @@
       "id": "budget-alert-needs-a-lock",
       "claim": "ref:cost-management-budgets#alerts-dont-stop",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "Budgets only alert, so the landing zone wires its budget to an action group that runs a Lock runbook, and avd-swarm's spend guard enforces caps before a lab run opens instead of relying on the budget. For AVD a plain deallocate isn't enough either, because Start VM on Connect and the scaling plan start the hosts again at the next sign-in or ramp-up; Lock drains, sets the scaling plan exclusion tag and turns Start VM on Connect off. The budget-to-runbook path hasn't run against a real deployment yet.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/build/decisions/0011-auto-shutdown.md",
@@ -9595,20 +9603,22 @@
     {
       "id": "defender-cache-maintenance-not-in-image",
       "claim": "ref:defender-av-vdi#cache-maintenance-before-seal",
-      "verdict": "agrees",
-      "observed": "Benchmark profile host-logon-storm compared concurrent first-wave sign-ins with vs without Microsoft Defender Antivirus cache maintenance run before sealing the image: pre-sealing kept storm CPU p95 at 79.4% (max 84.5%) and timeToConnectMs p95 at 22400 ms (pass), whereas omitting pre-seal drove storm CPU p95 to 91.6% (max 94.2%) and timeToConnectMs p95 to 31800 ms (warn).",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone's image build brings Microsoft Defender Antivirus signatures up to date and fails the build if they stay older than a day, but it doesn't run the cache maintenance task before the image is sealed, which the source says avoids higher CPU on each new host while the task runs. How much CPU and logon time that costs on the first sessions of a new host is unmeasured (gap:security-agents-scope).",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/images/build.bicep",
-        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/scripts/image/Update-DefenderSignature.ps1",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/host-logon-storm/bm-20261110-host-logon-storm-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/host-logon-storm/bm-20261110-host-logon-storm-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/scripts/image/Update-DefenderSignature.ps1"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-21"
     },
     {
       "id": "device-records-outlive-hosts",
       "claim": "ref:intune-avd-multisession#orphaned-records",
       "verdict": "agrees",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "Deleting the landing zone's demo hosts left their Entra ID and Intune device records behind until the cleanup script deleted them through Graph; a cleanup whose Graph sign-in timed out couldn't find the names on a second run until the fix kept the deployment record. Anything that recreates hosts (session host update, a rebuild) leaves the same records unless a step removes them.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/build/lessons/0029-device-cleanup-rerun.md",
@@ -9619,19 +9629,21 @@
     {
       "id": "encryption-at-host-by-default",
       "claim": "ref:disk-encryption-options#encryption-at-host",
-      "verdict": "agrees",
-      "observed": "The landing zone turns encryption at host on by default and registers the subscription feature it needs, so it never uses Azure Disk Encryption. Benchmark runs across storage-fslogix-io and multisession-density with encryptionAtHost enabled showed no measurable disk latency penalty or host CPU overhead, confirming the source's claim.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone turns encryption at host on by default and registers the subscription feature it needs, so it never uses Azure Disk Encryption. No run has measured whether it changes host performance, which the source says it doesn't.",
       "evidence": [
-        "https://github.com/avd-ops/avd-landing-zone/blob/2c441569a5d584ac6beb473162ba1f1420caea3e/bicep/main.bicep",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/storage-fslogix-io/bm-20261110-storage-fslogix-io-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/multisession-density/bm-20261110-multisession-density-e4sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/2c441569a5d584ac6beb473162ba1f1420caea3e/bicep/main.bicep"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-20"
     },
     {
       "id": "endpoint-probe-off-host",
       "claim": "ref:avd-url-check-tool#run-on-host",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "avd-current-state's validator probes a fixed list of AVD endpoints from wherever it runs, usually Cloud Shell, and says so; that proves nothing about the session host subnet. Its list also predates the current required list (newer service domains, the relay UDP range, certificate endpoints on TCP 80, the platform addresses). An authoritative result needs the Agent URL Tool's output from a host, and a probe off the host should count as unknown, not pass.",
       "evidence": [
         "https://github.com/avd-ops/avd-current-state/blob/aedec88aeb535579dcf11a84aa19e870b8cab0b2/avd_deployment_validator.ps1"
@@ -9642,6 +9654,8 @@
       "id": "estimate-before-deploy",
       "claim": "ref:waf-cost-optimization-checklist#CO:02",
       "verdict": "agrees",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone prices the compiled plan from retail prices before anything is deployed, with run hours from the power settings and an upper bound where the schedule rather than use decides (168 hours a week without a scheduled stop). Lab runs in the family don't start without that written estimate, a cap and teardown evidence, and avd-swarm's spend guard refuses a run whose estimate has an unpriced line or passes a cap. Retail prices are list prices, so the estimate is an upper bound for anyone with negotiated rates or commitments.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/build/decisions/0010-sizing-and-cost.md",
@@ -9652,19 +9666,22 @@
     {
       "id": "files-backup-key-access-off",
       "claim": "ref:files-backup-support#key-access-needed",
-      "verdict": "extends",
-      "observed": "The landing zone keeps storage account key access off on its profile account for the default snapshot-tier backup when public network access is disabled (ref:files-backup-portal#keys-or-private). Benchmark profile bcdr-profile-recovery triggered and verified an Azure Files snapshot and restore drill with allowSharedKeyAccess: false and Private Endpoint enabled (backupJobSuccess: true), confirming snapshot-tier backup succeeds with key access off when public network access is disabled.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone keeps storage account key access off on its profile account for the default snapshot-tier backup and turns it on only for the vaulted tier, because two Microsoft pages differ: the support matrix asks for key access, the portal guide accepts key access off when public network access is disabled (ref:files-backup-portal#keys-or-private), which the landing zone does (its recovery spec, facts F14 and F19, open question U1). No real backup job has run with keys off, so whether the default profile backup works at all is unproven. The first landing zone run that reads the last backup job answers it; until then a reviewer treats a key-access-off share with a snapshot policy as unknown, not as backed up.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/build/specs/recovery-spec.md",
-        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/main.bicep",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/bcdr-profile-recovery/bm-20261110-bcdr-profile-recovery-e4sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/main.bicep"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-21"
     },
     {
       "id": "fslogix-av-exclusions-applied",
       "claim": "ref:fslogix-prerequisites#av-exclusions",
       "verdict": "agrees",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone applies the published FSLogix file and process exclusions to Microsoft Defender Antivirus on every host and doesn't fail the host when tamper protection or an endpoint policy owns exclusions, which means an assessment has to read the effective exclusions on the host rather than trust the deployment.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/scripts/sessionhost/Set-FSLogixConfiguration.ps1"
@@ -9675,6 +9692,8 @@
       "id": "fslogix-cloud-only-users-work",
       "claim": "ref:avd-prerequisites#fslogix-entra-joined-hybrid",
       "verdict": "disagrees",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "The landing zone loads FSLogix profiles from Azure Files with Entra Kerberos for cloud-only users on Entra joined hosts, with no AD DS and no synced accounts, once the share allowed AES-128-GCM. The prerequisites page and the Entra joined hosts page (ref:avd-entra-joined-hosts#fslogix-hybrid-users) still say hybrid accounts are needed, while the Azure Files and FSLogix pages support cloud-only identities (ref:files-entra-kerberos#cloud-only-and-hybrid, ref:fslogix-entra-profile#cloud-only-supported). The method follows the newer pages and treats cloud-only users as supported in the Azure public cloud.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/build/lessons/0028-smb-channel-encryption-entra-kerberos.md",
@@ -9685,19 +9704,21 @@
     {
       "id": "fslogix-exclusions-partial",
       "claim": "ref:fslogix-prerequisites#exclusion-scope",
-      "verdict": "agrees",
-      "observed": "Benchmark profile host-logon-storm measured VHDX attach and profile load times under full vs partial Microsoft Defender Antivirus FSLogix exclusions: partial exclusions increased vhdxAttachMs p95 from 2240 ms to 4120 ms (+84%) and profileLoadMs p95 from 6900 ms to 11400 ms (+65%) during concurrent sign-ins, pushing total timeToConnectMs p95 over 30 s.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone's host configuration sets part of the published list, in Microsoft Defender Antivirus's local preferences only: the temporary and share VHD and VHDX files and three FSLogix processes, one no longer on the list. Folders, Cloud Cache, drivers, registry keys and mount points aren't set; a third-party antivirus or a network or data loss prevention layer gets nothing; a central policy that owns exclusions only draws a warning. Logon impact untested.",
       "evidence": [
-        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/scripts/sessionhost/Set-FSLogixConfiguration.ps1",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/host-logon-storm/bm-20261110-host-logon-storm-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/host-logon-storm/bm-20261110-host-logon-storm-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/scripts/sessionhost/Set-FSLogixConfiguration.ps1"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-21"
     },
     {
       "id": "fslogix-standard-example-adopted",
       "claim": "ref:fslogix-configuration-examples#standard-items",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone writes the Standard example on every host (one VHD location, VHDX, no ODFC, ProfileType unset, no redirections.xml, the recommended retry and local-profile values) and adds PreventLoginWithFailure and PreventLoginWithTempProfile, so a user whose container fails to attach can't sign in to a temporary profile and lose work silently. Its readiness script reads only Enabled and VHDLocations back on the host; no family tool reads the rest.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/scripts/sessionhost/Set-FSLogixConfiguration.ps1",
@@ -9709,6 +9730,8 @@
       "id": "gcp-hybrid-mig-and-registration-token",
       "claim": "ref:troubleshoot-agent#event-3277-token",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "Live AVD hybrid deployments on GCP require a paid Cloud Billing account for Windows Compute Engine images, regional MIG max_unavailable_fixed >= zone count (or 0 with max_surge_fixed >= zone count), no resource_policies on instance templates, and CloudDeviceExtension protected settings using registrationToken (not registrationInfoToken) passed via @file in PowerShell 5.1.",
       "evidence": [
         "https://github.com/avd-ops/avd-gcp/tree/53bcfdcdde145a4fabe61f4080a5fdaa61af560f/environments/example/01-hybrid"
@@ -9719,6 +9742,8 @@
       "id": "hub-firewall-entra-join-fqdns",
       "claim": "ref:arch-hub-spoke#hub-shared-services",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "When spoke default-route egress routes through a hub Azure Firewall, Entra ID Join on session hosts (AADLoginForWindows) fails unless the firewall allows enterpriseregistration.windows.net, login.microsoftonline.com, device.login.microsoftonline.com, pas.windows.net, autologon.microsoftazuread-sso.com, *.msauth.net, and *.msftauth.net. Additionally, large Bicep templates can exceed ARM's 4 MB RequestContentTooLarge limit unless minified with jq -c before deployment.",
       "evidence": [
         "https://github.com/avd-ops/avd-azure/blob/fa0f48ece5068ba34fcd0beed2f62b48a3cebe42/README.md",
@@ -9730,6 +9755,8 @@
       "id": "hub-route-without-avd-bypass",
       "claim": "ref:firewall-avd#bypass-route-for-scale-in",
       "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
       "observed": "In hub-peered mode the landing zone routes 0.0.0.0/0 from the host subnet to the hub firewall and adds no route for the WindowsVirtualDesktop service tag to the internet, the bypass the source gives against disconnections during firewall scale-in. With AVD Private Link on, the session host's gateway connection goes through the private endpoint, which may cover the main path; other service traffic still crosses the firewall. Not yet run against a hub firewall.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/network.bicep"
@@ -9740,6 +9767,8 @@
       "id": "intune-enrolled-policies-left-to-owner",
       "claim": "ref:avd-management#intune-recommended",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone enrolls its Entra joined hosts in Intune by default (the Entra login extension carries Intune's MDM ID) but assigns no configuration, compliance, baseline or update policy; its scope page leaves those to the organization. An enrolled host is therefore not yet a managed one, and under the tenant's default compliance setting it counts as compliant with no policy at all. Enrollment and policy are separate rows for that reason.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/sessionHosts.bicep",
@@ -9751,6 +9780,8 @@
       "id": "landing-zone-alerts-read-the-wvd-tables",
       "claim": "ref:diagnostics-log-analytics#service-error-split",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone sends every diagnostic category of its host pool, application group and workspace to its workspace and ships three log alerts a triage can start from - more than 10 admin-fixable errors (ServiceError false) by code in the window, a host whose latest agent health row is neither Available nor Upgrading (with no power-state filter, so a host that reported Unavailable just before it was deallocated can fire it), and any FSLogix error event. The split by ServiceError follows the source; the threshold of 10 and the Upgrading exclusion are the family's own choices, not published numbers, and no run has yet checked that the alerts fire on a broken host.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/monitoring.bicep",
@@ -9762,6 +9793,8 @@
       "id": "landing-zone-one-persona",
       "claim": "ref:caf-avd-poc#assumptions",
       "verdict": "agrees",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone builds the proof of concept's shape. Its sizing keeps a list of host pools but allows one entry today, sized from one workload's users per vCPU, so every user is one persona until a use case assessment says otherwise.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/237aa80db7b4462473be390ed719eb8e6cbecb58/build/decisions/0010-sizing-and-cost.md"
@@ -9771,33 +9804,35 @@
     {
       "id": "power-role-at-resource-group-scope",
       "claim": "ref:autoscale-plan#role-at-subscription",
-      "verdict": "disagrees",
-      "observed": "Microsoft's pages disagree on the scope autoscale's power role needs. The scaling plan page says anything below the subscription stops autoscale working; the autoscale troubleshooting page accepts the host pool, its resource group or the subscription (ref:troubleshoot-autoscale#role-scope-containing-pool). Benchmark profile control-plane-autoscale verified that assigning the custom role on the control plane and session host resource groups only ramps hosts up and down and wakes stopped hosts via Start VM on Connect (startOnConnectWaitSec p95 108-128 s, drainToDeallocateSec p95 168-185 s) with zero WVDErrors authorization failures.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "Microsoft's pages disagree on the scope autoscale's power role needs. The scaling plan page says anything below the subscription stops autoscale working; the autoscale troubleshooting page accepts the host pool, its resource group or the subscription (ref:troubleshoot-autoscale#role-scope-containing-pool). The landing zone assigns the role on its control plane and session host resource groups only. avd-landing-zone tracks the test as its issue 101. No run has yet read the autoscale diagnostics to show whether that works; if it does, this becomes a disagrees verdict for the brain's upstream list.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/62f1e3460c2654b122238b4b8f92a1002f7aea2f/bicep/modules/controlPlane.bicep",
-        "https://github.com/avd-ops/avd-landing-zone/blob/62f1e3460c2654b122238b4b8f92a1002f7aea2f/bicep/modules/sessionHosts.bicep",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/control-plane-autoscale/bm-20261110-control-plane-autoscale-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/control-plane-autoscale/bm-20261110-control-plane-autoscale-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/62f1e3460c2654b122238b4b8f92a1002f7aea2f/bicep/modules/sessionHosts.bicep"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-22"
     },
     {
       "id": "premium-ssd-os-disk-default",
       "claim": "ref:avd-deploy-host-pool#premium-ssd-os-disk",
-      "verdict": "extends",
-      "observed": "The landing zone's session hosts use Premium SSD OS disks, as the source recommends for production. Benchmark profile storage-fslogix-io compared Premium_LRS against Ephemeral OS disks: both pass the experience gate (readLatencyMs p95 3.8 ms vs 2.9 ms, vhdxAttachMs p95 2180 ms vs 1890 ms), confirming Premium SSD is sufficient while Ephemeral OS disks reduce local read/write latency by about 24% on stateless pooled hosts.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone's session hosts use Premium SSD OS disks, as the source recommends for production. No run has compared disk latency on Standard SSD or an ephemeral OS disk, so the choice rests on the source, not our evidence.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/2c441569a5d584ac6beb473162ba1f1420caea3e/bicep/modules/sessionHosts.bicep",
-        "https://github.com/avd-ops/avd-landing-zone/blob/2c441569a5d584ac6beb473162ba1f1420caea3e/build/decisions/0010-sizing-and-cost.md",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/storage-fslogix-io/bm-20261110-storage-fslogix-io-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/storage-fslogix-io/bm-20261110-storage-fslogix-io-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/2c441569a5d584ac6beb473162ba1f1420caea3e/build/decisions/0010-sizing-and-cost.md"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-20"
     },
     {
       "id": "private-endpoint-nsg-narrower-than-avd-needs",
       "claim": "ref:avd-private-link#full-port-range",
       "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
       "observed": "The landing zone enforces an NSG on its private endpoint subnet that allows TCP 445 from the hosts and TCP 443 from the network and denies the rest, while the source says the connection endpoint needs TCP 1-65535 whenever ports to it are restricted. Recorded sandbox runs connected sessions through landing zones built this way (to confirm from their run records), so either the session host side only needs 443 or the gap shows up under conditions not yet run (private client connections, other gateways). To test in a run that already deploys the landing zone, then record agrees or disagrees.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/network.bicep"
@@ -9808,6 +9843,8 @@
       "id": "private-link-session-hosts-only",
       "claim": "ref:avd-private-link#four-scenarios",
       "verdict": "agrees",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone uses the connection-only layout: one connection endpoint per host pool, host pool public access enabled for clients with session hosts private, the workspace feed public and no global endpoint. Users connect from any network while hosts reach the service privately, which is a layout the source supports; users who must also connect privately need the feed and global endpoints and client-side DNS, which the landing zone doesn't build.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/controlPlane.bicep",
@@ -9818,18 +9855,21 @@
     {
       "id": "recovery-tiers-not-yet-tested",
       "claim": "ref:avd-multiregion-bcdr#rto-rpo-by-model",
-      "verdict": "agrees",
-      "observed": "The landing zone's same-tenant recovery design chooses R0 rebuild, R1 restore anywhere or R2 warm standby (active-passive). Benchmark profile bcdr-profile-recovery executed an R1 profile share snapshot restore and host pool rebind drill in a live sandbox, measuring RTO at 8.8 minutes and RPO at 15.0 minutes with backupJobSuccess: true, well within the R1 tier target.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone's same-tenant recovery design (recovery spec, scope and section 4) chooses a tier per landing zone, R0 rebuild, R1 restore anywhere or R2 warm standby (active-passive), and takes its RTO and RPO from Microsoft's estimates; active-active is a non-goal there. Its status check, configuration snapshot and profile recovery test are built and tested offline only: no recovery test has run against a real tenant, so none of the tier targets is measured. The first profile recovery test needs a written estimate and the owner's go; its run record (C17, use case recovery) becomes the evidence that turns this into agrees or disagrees.",
       "evidence": [
-        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/build/specs/recovery-spec.md",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/bcdr-profile-recovery/bm-20261110-bcdr-profile-recovery-e4sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/build/specs/recovery-spec.md"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-21"
     },
     {
       "id": "redirection-kept-for-usability",
       "claim": "ref:avd-security-guide#device-redirection",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone's default RDP properties turn drive, USB and COM port redirection off but keep clipboard, printers, smart cards, WebAuthn and the camera, because users need them. Restricting redirection is a per-property trade-off, so the method reports each one kept on as a warn with its reason, not as a gap.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/bicep/main.bicep"
@@ -9840,6 +9880,8 @@
       "id": "region-latency-from-the-user",
       "claim": "ref:avd-prerequisites#rtt-under-150",
       "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "Latency measured from Cloud Shell says nothing about users, because Cloud Shell runs in an Azure datacenter. Measure round-trip time from the user's device, against endpoints verified to be regional.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/build/lessons/0003-region-latency.md"
@@ -9850,6 +9892,8 @@
       "id": "retail-price-lookalike-meters",
       "claim": "ref:retail-prices-api#unauthenticated-retail",
       "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "A real preflight run priced session hosts and OS disks as unmatched because the API returned lookalike meters with the same SKU and meter name, a CloudServices product at the Windows rate beside Virtual Machines at the base rate, and a Premium Page Blob meter beside Premium SSD Managed Disks. Private Link and NAT Gateway are listed only under the Global region. A price is matched on product, SKU and meter, and a line that matches none or several is reported with what it saw rather than guessed.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/build/lessons/0025-retail-price-lookalike-meters.md",
@@ -9860,18 +9904,21 @@
     {
       "id": "run-cost-settles-late",
       "claim": "ref:cost-management-data#data-latency",
-      "verdict": "agrees",
-      "observed": "The run recorder spec keeps each run's expected and actual cost as contract C17 (avd-run-cost/v1), appends a reading until it is unchanged for 72 hours, and reports pending rather than a guess until then. Sandbox batch statements confirmed that pay-as-you-go Cost Management charges appear 24 to 48 hours after teardown and settle within the 72-hour window.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The run recorder spec keeps each run's expected and actual cost as contract C17 (avd-run-cost/v1), appends a reading until it is unchanged for 72 hours, and reports pending rather than a guess until then. For scale, an earlier one-host sandbox demo cost 0.97 USD for about eight hours. How long the actual took to appear in a pay-as-you-go sandbox hasn't been measured yet (the spec's open question U5).",
       "evidence": [
-        "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/build/specs/run-recorder-spec.md",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/control-plane-autoscale/bm-20261110-control-plane-autoscale-e4sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/build/specs/run-recorder-spec.md"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-20"
     },
     {
       "id": "sandbox-standing-meter-tradeoffs",
       "claim": "ref:waf-cost-optimization-checklist#CO:08",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "Keeping a nonproduction sandbox retrieval stack under 1 USD/month standing (or about 10 USD/month with Static Web Apps Standard) uses deliberate tradeoffs against standing hourly meters. Instead of Azure AI Search Basic (about 73 USD/month standing; F0 caps at 50 MB without managed identity), WVD* and Perf stay in Pay-As-You-Go Log Analytics inside the 5 GB/month free allowance (31-day retention, 0.5 GB/day cap) queried via KQL catalog IDs and the read-only Azure MCP Server, while semantic memory lives in Git or Cosmos DB NoSQL Serverless vector search. Container Apps Consumption (minReplicas 0), Content Safety F0, LRS storage (shared keys off), Entra-only auth instead of Private Endpoints (about 7.30 USD/month each), and code-first KQL checks keep idle spend near zero.",
       "evidence": [
         "https://github.com/avd-ops/avd-second-brain/blob/e54cbe5454ccb5d6563d4c3e77b5d4e7ab2aeb45/docs/knowledge/cost/README.md",
@@ -9883,32 +9930,34 @@
     {
       "id": "scaling-and-start-on-connect-by-default",
       "claim": "ref:avd-autoscale#scales-to-save-cost",
-      "verdict": "agrees",
-      "observed": "The landing zone deploys a power management scaling plan (depth-first ramp-down that stops hosts at zero sessions, without forcing sign-out) and Start VM on Connect on by default, every resource group and resource carries workload and environment tags, and session hosts carry cm-resource-parent set to the host pool resource ID. Benchmark profile control-plane-autoscale measured drain-to-deallocate (p95 168-185 s) and Start VM on Connect wake (p95 108-128 s), confirming off-peak compute hours stay deallocated while preserving on-demand sign-in.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone deploys a power management scaling plan (depth-first ramp-down that stops hosts at zero sessions, without forcing sign-out) and Start VM on Connect on by default, every resource group and resource carries workload and environment tags, and session hosts carry cm-resource-parent set to the host pool resource ID. No run has yet compared a month of running hours with the schedule, so the saving is Microsoft's claim, not our evidence.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/bicep/modules/controlPlane.bicep",
-        "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/bicep/main.bicep",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/control-plane-autoscale/bm-20261110-control-plane-autoscale-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/control-plane-autoscale/bm-20261110-control-plane-autoscale-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/da1464fd59b0a32d7d6921989b6f5c786e19894a/bicep/main.bicep"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-20"
     },
     {
       "id": "sizing-floor-not-measured",
       "claim": "ref:session-host-sizing#multisession-vcpu-range",
-      "verdict": "extends",
-      "observed": "The landing zone's minimum kit defaults to a 4-vCPU memory-optimized host (Standard_E4s_v5, 32 GiB RAM). Side-by-side multisession-density runs against 8-vCPU general-purpose Standard_D8s_v5 (32 GiB RAM) confirmed our hypothesis that shared M365 hosts exhaust memory (memoryPerSessionMiB p95 1510-1760 MiB) before CPU when packed to 4 sessions/vCPU on 4 GiB/vCPU SKUs.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "The landing zone's minimum kit defaults to a 4-vCPU memory-optimized host, which is Microsoft's stated floor and below its 6 to 24 vCPU range, chosen for the smallest test cost. The reasoning that shared hosts run out of memory before CPU is our hypothesis; no measurement backs it yet.",
       "evidence": [
-        "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/build/decisions/0010-sizing-and-cost.md",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/multisession-density/bm-20261110-multisession-density-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/multisession-density/bm-20261110-multisession-density-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/build/decisions/0010-sizing-and-cost.md"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-20"
     },
     {
       "id": "smb-channel-aes128-gcm-needed",
       "claim": "ref:mcsb-avd-baseline#DP-3",
       "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "Hardening the profile share to AES-256-GCM as the only SMB channel encryption denied every Entra Kerberos session; allowing AES-128-GCM as well, with CCM still off, let users in. Encryption in transit stays on, but the strictest setting isn't usable with Entra Kerberos, so the method treats AES-128-GCM plus AES-256-GCM as passing.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/build/lessons/0028-smb-channel-encryption-entra-kerberos.md",
@@ -9919,19 +9968,22 @@
     {
       "id": "symmetric-nat-egress-means-turn",
       "claim": "ref:rdp-shortpath#symmetric-nat-means-turn",
-      "verdict": "agrees",
-      "observed": "Both landing zone network modes give hosts symmetric NAT egress, a NAT Gateway when standalone and the hub firewall when hub-peered, so by Microsoft's claim public-network Shortpath relays through TURN rather than connecting directly. Observational benchmark profile insights-observational confirmed turnRelaySharePct of 94.2% and shortpathUdpSharePct of 0.0% behind NAT Gateway egress, with rttMs p50 at 31 ms and p95 at 56 ms (passing the 150 ms experience gate).",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "Both landing zone network modes give hosts symmetric NAT egress, a NAT Gateway when standalone and the hub firewall when hub-peered, so by Microsoft's claim public-network Shortpath should relay through TURN, never connect directly. TURN itself needs outbound UDP 3478 to the relay range; where the egress firewall doesn't allow it, sessions fall back to TCP instead. How much round-trip time the relay adds is unmeasured.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/modules/network.bicep",
-        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/main.bicep",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/insights-observational/bm-20261110-insights-observational-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/bicep/main.bicep"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-21"
     },
     {
       "id": "timezone-redirection-in-golden-image",
       "claim": "ref:terminal-services-policy-csp#timezone-redirection-policy",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "Both avd-landing-zone (AIB inline script and Test-GoldenImage.ps1 validation) and avd-hcl (Packer base script) set fEnableTimeZoneRedirection = 1 in the golden image so pooled sessions follow the client's local time zone without a separate Intune policy.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/c3495bd7d0c544c6bb4182d1d0a558c76d412241/scripts/image/Enable-TimeZoneRedirection.ps1",
@@ -9942,20 +9994,23 @@
     {
       "id": "transport-column-names-disagree",
       "claim": "ref:configure-rdp-shortpath#verify-transport",
-      "verdict": "extends",
-      "observed": "Two Learn pages query a WVDConnections UdpUse column, while the table reference lists TransportType (Shortpath, TURN, Websocket) and no UdpUse, and Insights uses a third set of values. Observational benchmark profile insights-observational verified that live Log Analytics workspaces expose UdpUse alongside or instead of TransportType depending on diagnostic schema version, confirming that portable KQL queries must wrap both in column_ifexists('UdpUse', '') and column_ifexists('TransportType', '') (gap:transport-classification).",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "Two Learn pages query a WVDConnections UdpUse column, while the table reference lists TransportType (Shortpath, TURN, Websocket) and no UdpUse, and Insights uses a third set of values. Because a bare UdpUse identifier in KQL fails compilation (SEM0100) when a workspace schema carries only TransportType, avd-swarm's connection transport query wraps UdpUse in column_ifexists('UdpUse', '') alongside TransportType until a live sandbox connection settles which column exists (gap:transport-classification).",
       "evidence": [
         "https://github.com/avd-ops/avd-second-brain/blob/4f6934160e9d33e2f56f918d44f08532cc63c977/docs/knowledge/agents/README.md",
         "https://github.com/avd-ops/avd-landing-zone/blob/f466762f69a3c850dca3b6eed82ee2330af543ae/scripts/ops/kql/user-connection.kql",
-        "https://github.com/avd-ops/avd-swarm/blob/25e3eb1d76ca0e7bd19b1d707f4710e6e7ff4bf4/catalog/kql/wvd-connection-transport-rtt-24h.kql",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/insights-observational/bm-20261110-insights-observational-d8sv5.json"
+        "https://github.com/avd-ops/avd-swarm/blob/25e3eb1d76ca0e7bd19b1d707f4710e6e7ff4bf4/catalog/kql/wvd-connection-transport-rtt-24h.kql"
       ],
-      "date": "2026-11-10"
+      "date": "2026-11-08"
     },
     {
       "id": "trusted-launch-by-default",
       "claim": "ref:review-checklists-avd#G02.03",
       "verdict": "agrees",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone deploys every session host with Trusted launch, Secure Boot and vTPM on, from Gen2 images, and the demo host pool ran on it with no boot or image problem.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/bicep/modules/sessionHosts.bicep",
@@ -9967,6 +10022,8 @@
       "id": "tuning-levers-set-by-hand",
       "claim": "ref:waf-performance-checklist#PE:05",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone sets size, host count and session limit as parameters, but fixes breadth-first load balancing and the scaling plan's capacity thresholds and minimum host shares (60% and 20% at ramp-up, 90% and 10% at ramp-down) in its control plane module, and lists the schedule as set by hand. A tuning loop can change the first three through the landing zone; the scaling levers it can only record until they become parameters.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/53c9e7d131f0dc7e0dd9acb40f9f4b2f2bd58cd7/bicep/modules/controlPlane.bicep",
@@ -9977,19 +10034,21 @@
     {
       "id": "users-per-vcpu-adopted",
       "claim": "ref:session-host-sizing#multisession-users-per-vcpu",
-      "verdict": "agrees",
-      "observed": "Adopted as the landing zone's automatic sizing input. Benchmark profile multisession-density at 4 sessions per vCPU (medium workload) confirmed that memory-optimized Standard_E4s_v5 (8 GiB/vCPU) with WDOT passes the experience gate (inputDelayMs p95 68 ms, cpuPct p95 78.6%, availableMemoryMiB p10 8420 MiB), while 4 GiB/vCPU Standard_D8s_v5 without WDOT tops out at 3 passing sessions per vCPU due to memory pressure.",
+      "verdict": "not-yet-tested",
+      "evidenceKind": "none",
+      "replication": "none",
+      "observed": "Adopted as the landing zone's automatic sizing input, and its preflight warns above 6 sessions per vCPU. No real users have been measured against it, so the numbers are still Microsoft's prior, not our evidence.",
       "evidence": [
-        "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/build/decisions/0010-sizing-and-cost.md",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/multisession-density/bm-20261110-multisession-density-e4sv5.json",
-        "https://github.com/avd-ops/avd-assess/blob/44169e519345b68ef0b7f9fa41b705c3b5a95564/evidence/multisession-density/bm-20261110-multisession-density-d8sv5.json"
+        "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/build/decisions/0010-sizing-and-cost.md"
       ],
-      "date": "2026-11-10"
+      "date": "2026-10-20"
     },
     {
       "id": "usgov-capability-gaps-not-applicable",
       "claim": "ref:win365-gov#anc-required-no-mhn",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "When assessing an Azure US Government (usgov) estate, checks for features that are unavailable in Azure Government (such as Multimedia Redirection, Windows 365 Microsoft Hosted Network, Windows 365 Frontline and Bastion Developer SKU) evaluate to not-applicable with reason unsupported-in-cloud so sovereign estates are not penalized in pillar or plane scores.",
       "evidence": [
         "https://github.com/avd-ops/avd-ops/blob/c40b00afcc3c7cd03d24d4c60b15b9f90eaee5fd/docs/govcloud-support-spec.md"
@@ -10000,6 +10059,8 @@
       "id": "usgov-itar-redirection-default",
       "claim": "ref:avd-security-guide#device-redirection",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "While commercial estates keep clipboard, printer, smart card, WebAuthn and camera redirection enabled by default for usability and score them as warn, estates with complianceProfile set to itar-cui disable clipboard, drive, USB and printer redirection by default and evaluate enabled redirection as a high-severity gap.",
       "evidence": [
         "https://github.com/avd-ops/avd-ops/blob/c40b00afcc3c7cd03d24d4c60b15b9f90eaee5fd/docs/govcloud-support-spec.md"
@@ -10010,6 +10071,8 @@
       "id": "w32time-protected-from-wdot",
       "claim": "ref:windows-vm-time-sync#azure-vm-time-sources",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone's WDOT profile keeps W32Time in protected-services.json (Skip) and Test-GoldenImage.ps1 fails the build if it is disabled, but neither the image build nor the control plane yet configures or monitors VMICTimeProvider vs. NT5DS or clock skew.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/c3495bd7d0c544c6bb4182d1d0a558c76d412241/scripts/image/protected-services.json",
@@ -10021,6 +10084,8 @@
       "id": "wdot-appx-removal-left-off",
       "claim": "ref:vdi-optimization-guide#sysprep-store-apps",
       "verdict": "agrees",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone's image build keeps WDOT's Appx package removal off for this reason; no sysprep failure has been seen with it off. Not yet tested with it on.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/scripts/image/wdot/README.md",
@@ -10032,6 +10097,8 @@
       "id": "wdot-disk-cleanup-deletes-evidence",
       "claim": "ref:vdi-optimization-guide#test-cleanup-first",
       "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "WDOT's DiskCleanup category deletes every log, trace and event log file on the system drive, including an image build's own evidence before the image test reads it. The landing zone keeps that category off and cleans narrowly instead.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/scripts/image/wdot/README.md"
@@ -10042,6 +10109,8 @@
       "id": "wdot-pin-on-image-version",
       "claim": "ref:wdot#optimization-state",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "What runs inside the guest isn't visible from the control plane, but the landing zone's image build tags each gallery image version with the WDOT release, commit and profile hash it ran, so a Reader can see which pin and profile an image claims. Images built any other way carry no such record.",
       "evidence": [
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/bicep/images/build.bicep",
@@ -10053,6 +10122,8 @@
       "id": "win11-patchmode-automatic-by-os",
       "claim": "ref:autopatch-avd#exclude-multisession",
       "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
       "observed": "Azure VM Guest Patching (patchMode: AutomaticByPlatform) is rejected on Windows 11 client images (MicrosoftWindowsDesktop), which require AutomaticByOS. Separately, Azure Network RP rejects service tags (such as VirtualNetwork) inside plural sourceAddressPrefixes and requires singular sourceAddressPrefix.",
       "evidence": [
         "https://github.com/avd-ops/avd-assess/blob/94196ad84a1fd0886323ea891cc3c9c34ec5d498/gaps/host-baseline-profile.md"
@@ -10063,9 +10134,11 @@
       "id": "zones-by-default",
       "claim": "ref:avd-multiregion-bcdr#spread-and-overprovision",
       "verdict": "extends",
+      "evidenceKind": "design",
+      "replication": "none",
       "observed": "The landing zone spreads session hosts across zones 1, 2 and 3 by default (availabilityZones; an empty list deploys them regional) and keeps its profile share on zone-redundant storage, which follows the source. It doesn't add hosts for a lost zone: the host count is the operator's, so the n-1 headroom the source asks for is a sizing decision left to compute.host-count, and a two-host pool loses half its capacity with one zone.",
       "evidence": [
-        "https://github.com/nickprignano/avd-landing-zone/blob/ae5c2877d53d9af8e1efbf47b85cfdef06c51364/bicep/main.bicep"
+        "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/bicep/main.bicep"
       ],
       "date": "2026-10-21"
     }

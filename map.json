@@ -7336,9 +7336,17 @@
     {
       "metric": "rtt-to-region",
       "claim": "ref:avd-prerequisites#rtt-under-150",
-      "standing": "gold",
-      "since": "2026-10-20",
-      "why": "Our run measured latency from the user and confirmed the region choice depends on it (obs:region-latency-from-the-user)."
+      "standing": "candidate",
+      "since": "2026-12-09",
+      "why": "Client-side latency measurement was confirmed operationally (obs:region-latency-from-the-user, operational/single), but gold standing requires replicated C25 empirical measurement across runs or estates.",
+      "history": [
+        {
+          "standing": "gold",
+          "since": "2026-10-20",
+          "until": "2026-12-09",
+          "why": "Initially promoted from obs:region-latency-from-the-user; demoted to candidate when gold was tightened to require replicated quantitative C25 runs."
+        }
+      ]
     },
     {
       "metric": "input-delay-session",

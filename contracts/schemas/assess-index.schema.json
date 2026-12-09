@@ -193,6 +193,24 @@
               "not-yet-tested"
             ]
           },
+          "evidenceKind": {
+            "enum": [
+              "design",
+              "operational",
+              "measured",
+              "none"
+            ],
+            "description": "What kind of evidence supports the observation: design (IaC, script, or doc alignment), operational (runtime behavior or lesson), measured (quantitative C25/C17 telemetry), or none (for not-yet-tested)."
+          },
+          "replication": {
+            "enum": [
+              "none",
+              "single",
+              "replicated",
+              "multi-estate"
+            ],
+            "description": "Independent replication level: none (design or untested), single (one operational case or run), replicated (>=5 distinct runRecordRefs in corpus), or multi-estate (>=3 consenting estates)."
+          },
           "observed": {
             "type": "string",
             "minLength": 3,

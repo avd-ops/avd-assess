@@ -1,0 +1,78 @@
+{
+  "schema": "avd-benchmark-corpus/v1",
+  "profiles": [
+    {
+      "id": "storage-fslogix-io",
+      "version": "1.0.0",
+      "tier": "synthetic",
+      "title": "Profile share and OS disk I/O micro-benchmark",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    },
+    {
+      "id": "host-logon-storm",
+      "version": "1.0.0",
+      "tier": "synthetic",
+      "title": "Concurrent session sign-in storm benchmark",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    },
+    {
+      "id": "multisession-density",
+      "version": "1.0.0",
+      "tier": "synthetic",
+      "title": "Multi-session persona density and experience gate benchmark",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    },
+    {
+      "id": "rpa-ui-responsiveness",
+      "version": "1.0.0",
+      "tier": "synthetic",
+      "title": "In-session GUI/RPA step latency and responsiveness benchmark",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    },
+    {
+      "id": "control-plane-autoscale",
+      "version": "1.0.0",
+      "tier": "synthetic",
+      "title": "Autoscale, Start VM on Connect and agent maintenance benchmark",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    },
+    {
+      "id": "bcdr-profile-recovery",
+      "version": "1.0.0",
+      "tier": "synthetic",
+      "title": "Profile share backup and recovery drill benchmark (R0/R1/R2)",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    },
+    {
+      "id": "insights-observational",
+      "version": "1.0.0",
+      "tier": "observational",
+      "title": "Longitudinal AVD Insights and PerfMon telemetry benchmark",
+      "recordCount": 0,
+      "distinctRunCount": 0,
+      "estateCount": 0,
+      "maturity": "untested"
+    }
+  ],
+  "groups": [],
+  "pairedComparisons": [],
+  "records": []
+}

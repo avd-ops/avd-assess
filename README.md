@@ -18,7 +18,7 @@ Where it sits in the family: [avd-landing-zone](https://github.com/avd-ops/avd-l
 
 | Direction | Repo | Relationship |
 |---|---|---|
-| Front door | [avd-ops](https://github.com/avd-ops/avd-ops#readme) | Overview, [repo page](https://avd-ops.dev/docs/repos/avd-assess.html), and published standards library |
+| Front door | [avd-ops](https://github.com/avd-ops/avd-ops#readme) | Overview, [repo page](https://avd-ops.dev/docs/repos/avd-assess.html), [research thesis & pre-registered design](https://github.com/avd-ops/avd-ops/blob/main/docs/thesis/research-design.md), and published standards library |
 | Sibling | [avd-current-state](https://github.com/avd-ops/avd-current-state#readme) | Runs `method.json` and `endpoints.json` at a pinned commit to collect & validate |
 | Sibling | [avd-landing-zone](https://github.com/avd-ops/avd-landing-zone#readme) | Targets remediation hints and landing zone parameters (`dimensions.yaml`) |
 | Downstream | [avd-migrate](https://github.com/avd-ops/avd-migrate#readme) | Consumes `C11`/`C19`/`C27` schemas to emit `C14` target-state manifests |

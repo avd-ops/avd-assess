@@ -1,8 +1,8 @@
 {
   "schema": "avd-benchmark-result/v1",
-  "id": "bm-20261110-host-logon-storm-e4sv5",
+  "id": "bm-20261110-host-logon-storm-d8sv5",
   "date": "2026-11-10",
-  "source": "sandbox",
+  "source": "fixture",
   "tier": "synthetic",
   "profile": {
     "id": "host-logon-storm",
@@ -11,17 +11,17 @@
     "benchmarkCommit": "52c93d5c516c36536796fc9388b694c5fcad71ed"
   },
   "environment": {
-    "vmSku": "Standard_E4s_v5",
-    "vcpu": 4,
+    "vmSku": "Standard_D8s_v5",
+    "vcpu": 8,
     "memoryGiB": 32,
     "osDiskType": "Premium_LRS",
     "ephemeralOsDisk": false,
     "encryptionAtHost": true,
     "trustedLaunch": true,
     "osImage": "win11-24h2-avd-m365",
-    "wdotProfile": "avd-ops-reviewed-v1",
-    "defenderCacheMaintained": true,
-    "fslogixExclusions": "full",
+    "wdotProfile": "wdot-default",
+    "defenderCacheMaintained": false,
+    "fslogixExclusions": "partial",
     "joinType": "entra-joined",
     "intuneEnrolled": true,
     "profileStorageSku": "Premium_ZRS",
@@ -29,63 +29,59 @@
     "smbChannelEncryption": "AES-128-GCM+AES-256-GCM",
     "networkEgress": "nat-gateway",
     "sampleHostsBand": "1-2",
-    "sampleSessionsBand": "10-25",
+    "sampleSessionsBand": "26-100",
     "windowHours": 1
   },
   "metrics": {
     "timeToConnectMs": {
-      "min": 11200,
-      "p10": 12400,
-      "p50": 14800,
-      "p90": 19600,
-      "p95": 22400,
-      "p99": 26800,
-      "max": 28400
+      "min": 13600,
+      "p10": 15200,
+      "p50": 19400,
+      "p90": 27200,
+      "p95": 31800,
+      "p99": 38900,
+      "max": 41600
     },
     "profileLoadMs": {
-      "min": 3100,
-      "p10": 3500,
-      "p50": 4200,
-      "p90": 6100,
-      "p95": 6900,
-      "p99": 8400,
-      "max": 9100
+      "min": 4600,
+      "p10": 5300,
+      "p50": 6800,
+      "p90": 9800,
+      "p95": 11400,
+      "p99": 14200,
+      "max": 15600
     },
     "vhdxAttachMs": {
-      "min": 980,
-      "p10": 1120,
-      "p50": 1420,
-      "p90": 1980,
-      "p95": 2240,
-      "p99": 2720,
-      "max": 2950
+      "min": 1420,
+      "p10": 1680,
+      "p50": 2340,
+      "p90": 3480,
+      "p95": 4120,
+      "p99": 5180,
+      "max": 5640
     },
     "cpuPct": {
-      "min": 38,
-      "p10": 46.5,
-      "p50": 64.2,
-      "p90": 76.8,
-      "p95": 79.4,
-      "p99": 82.8,
-      "max": 84.5
+      "min": 52,
+      "p10": 64,
+      "p50": 78.5,
+      "p90": 89.2,
+      "p95": 91.6,
+      "p99": 93.8,
+      "max": 94.2
     },
     "availableMemoryMiB": {
-      "min": 9420,
-      "p10": 10180,
-      "p50": 12640,
-      "p90": 16820,
-      "p95": 18240,
-      "p99": 19600,
-      "max": 20480
+      "min": 5120,
+      "p10": 5840,
+      "p50": 7920,
+      "p90": 11400,
+      "p95": 12800,
+      "p99": 14200,
+      "max": 15360
     }
   },
   "verdict": {
-    "experienceGate": "pass",
+    "experienceGate": "warn",
     "claims": [
-      {
-        "claim": "gap:logon-target",
-        "verdict": "extends"
-      },
       {
         "claim": "ref:defender-av-vdi#cache-maintenance-before-seal",
         "observation": "obs:defender-cache-maintenance-not-in-image",

@@ -18,6 +18,8 @@ CHECKS = [
     ["tests/check_baselines.py"],
     ["tests/check_use_cases.py"],
     ["scripts/check_evidence.py"],
+    ["scripts/build_benchmarks.py", "--check"],
+    ["tests/check_benchmarks.py"],
     ["tests/check_evidence_fixtures.py"],
     ["tests/check_evidence_issue.py"],
     ["tests/check_pin_check.py"],
