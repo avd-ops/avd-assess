@@ -11,5 +11,19 @@
     "avd-sec-kv-softdelete",
     "avd-sec-st-https",
     "avd-sec-nic-nopubip"
-  ]
+  ],
+  "nearZeroSiem": {
+    "dailyQuotaGb": 0.05,
+    "retentionDays": 31,
+    "coldLakeEnabled": true,
+    "coldLakeSharedKeysDisabled": true,
+    "coldLakeNetworkDefaultAction": "Deny",
+    "coldLakeContainers": ["raw-logs"],
+    "compactionEnabled": false,
+    "auxTablesEnabled": false,
+    "activityLogAlertRulePreflightOk": true,
+    "defenderPortalLinked": false,
+    "sentinelDataLakeAttached": false,
+    "unsupportedInCloud": []
+  }
 }

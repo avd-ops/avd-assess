@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://assess.avd-ops.dev/schemas/avd-security-outputs/v1.json",
   "title": "avd-security-outputs/v1: Security control-plane deployment outputs",
-  "description": "Redacted security control-plane outputs produced by avd-security and consumed by avd-current-state.",
+  "description": "Redacted security control-plane outputs produced by avd-landing-zone (planes/security/) and consumed by avd-current-state.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -51,6 +51,33 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "nearZeroSiem": {
+      "type": "object",
+      "description": "Optional redacted summary of the near-zero SIEM deployment posture (hot capped workspace + cold Blob lake).",
+      "additionalProperties": false,
+      "properties": {
+        "dailyQuotaGb": { "type": "number", "minimum": 0 },
+        "retentionDays": { "type": "integer", "minimum": 0 },
+        "coldLakeEnabled": { "type": "boolean" },
+        "coldLakeSharedKeysDisabled": { "type": "boolean" },
+        "coldLakeNetworkDefaultAction": { "enum": ["Deny", "Allow"] },
+        "coldLakeContainers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["raw-logs", "compacted-parquet"] }
+        },
+        "compactionEnabled": { "type": "boolean" },
+        "auxTablesEnabled": { "type": "boolean" },
+        "activityLogAlertRulePreflightOk": { "type": "boolean" },
+        "defenderPortalLinked": { "type": "boolean" },
+        "sentinelDataLakeAttached": { "type": "boolean" },
+        "unsupportedInCloud": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["sentinel", "office-activity", "auxiliary-logs", "prompt-shields"] }
+        }
       }
     }
   }

@@ -3,11 +3,22 @@
   "checkedAt": "2026-11-20T12:00:00Z",
   "mode": "c11-facts",
   "summary": {
-    "total": 4,
-    "pass": 3,
+    "total": 5,
+    "pass": 4,
     "warn": 0,
     "fail": 1,
     "unknown": 0
+  },
+  "nearZeroSiem": {
+    "sentinelEnabled": false,
+    "defenderPortalLinked": false,
+    "sentinelDataLakeAttached": false,
+    "dailyQuotaGb": 0.05,
+    "quotaSaturatedDetected": false,
+    "billingAccountHeadroomStatus": "ok",
+    "activityLogAlertCount": 4,
+    "lakeSelfLoggingDetected": false,
+    "keepRunningUntil": "2026-12-18"
   },
   "checks": [
     {
@@ -42,6 +53,13 @@
       "claimRef": "ref:avd-security-guide#defender-for-cloud",
       "message": "Defender for Cloud VirtualMachines plan is Free on one or more subscriptions.",
       "remediationHint": "Enable Standard Defender for Cloud (VirtualMachines P1) in enterprise deployments."
+    },
+    {
+      "id": "sec-siem-near-zero-cap",
+      "pillar": "security-posture",
+      "status": "pass",
+      "claimRef": "ref:avd-security-guide#audit-logs",
+      "message": "Log Analytics daily cap is <= 0.05 GB/day with zero _LogOperation quota saturation events and cold-lake isolation intact."
     }
   ]
 }
