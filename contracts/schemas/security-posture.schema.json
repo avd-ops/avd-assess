@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://assess.avd-ops.dev/schemas/avd-security-posture/v1.json",
   "title": "avd-security-posture/v1: AVD security posture verification report",
-  "description": "Structured security posture report produced by avd-security from C11 facts or self-reported inputs.",
+  "description": "Structured security posture report produced by avd-landing-zone (planes/security/) or avd-current-state from C11 facts or self-reported inputs.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -34,6 +34,22 @@
         "warn": { "type": "integer", "minimum": 0 },
         "fail": { "type": "integer", "minimum": 0 },
         "unknown": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "nearZeroSiem": {
+      "type": "object",
+      "description": "Optional redacted posture summary for near-zero SIEM guardrails (daily cap, quota saturation, lake isolation, Activity Log Alert headroom).",
+      "additionalProperties": false,
+      "properties": {
+        "sentinelEnabled": { "type": "boolean" },
+        "defenderPortalLinked": { "type": "boolean" },
+        "sentinelDataLakeAttached": { "type": "boolean" },
+        "dailyQuotaGb": { "type": "number", "minimum": 0 },
+        "quotaSaturatedDetected": { "type": "boolean" },
+        "billingAccountHeadroomStatus": { "enum": ["ok", "warning-unverified-billing-read", "exceeded"] },
+        "activityLogAlertCount": { "type": "integer", "minimum": 0 },
+        "lakeSelfLoggingDetected": { "type": "boolean" },
+        "keepRunningUntil": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
       }
     },
     "checks": {
