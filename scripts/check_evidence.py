@@ -39,6 +39,9 @@ IPV6 = re.compile(r"(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4}|::1", re.IGNORECASE)
 DOMAIN = re.compile(r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b", re.IGNORECASE)
 ALLOWED_DOMAINS = {"assess.avd-ops.dev"}
 QUANTILE_ORDER = ("min", "p10", "p25", "p50", "p75", "p90", "p95", "p99", "max")
+# Decision 0035 section 2: real-estate C25 records stay in offline maintainer quarantine until >= 5 unlinkable
+# distinct estates pass k>=3/l>=2 clearance and an attested clearance record flips this gate.
+ESTATE_QUARANTINE_ACTIVE = True
 
 
 def check_c25_stats(doc):
@@ -59,10 +62,7 @@ def check_c25_stats(doc):
         if not exp.get("rawArtifactSha256"):
             problems.append("experiment.maturity 'replicated' requires experiment.rawArtifactSha256")
     elif maturity == "field-validated":
-        if source != "estate" and (not isinstance(replications, int) or replications < 3):
-            problems.append("experiment.maturity 'field-validated' requires source 'estate' or replications >= 3")
-        if not exp.get("rawArtifactSha256"):
-            problems.append("experiment.maturity 'field-validated' requires experiment.rawArtifactSha256")
+        problems.append("experiment.maturity 'field-validated' cannot be self-declared on individual submissions (requires offline estate quarantine clearance)")
     if exp.get("role") == "treatment" and not exp.get("pairedBaselineId"):
         problems.append("experiment.role 'treatment' requires experiment.pairedBaselineId")
 
@@ -155,11 +155,15 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
         if doc["source"] == "fixture":
             problems.append("a fixture run (source: fixture) cannot be submitted to evidence or corpus")
         if doc["source"] == "estate":
+            if ESTATE_QUARANTINE_ACTIVE:
+                problems.append("source 'estate' C25 submissions are quarantined offline (Decision 0035) until >= 5 unlinkable distinct estates clear k>=3/l>=2 validation")
             if doc.get("consent") is not True:
                 problems.append("an estate submission needs consent: true (the owner agreed to share these aggregates)")
             env = doc.get("environment") or {}
-            if env.get("sampleHostsBand") == "1-2" or env.get("sampleSessionsBand") == "1-2":
-                problems.append("an estate C25 submission requires sampleHostsBand and sampleSessionsBand larger than '1-2' (small-cell privacy floor)")
+            if env.get("sampleHostsBand") == "1-2":
+                problems.append("an estate C25 submission requires sampleHostsBand larger than '1-2' (small-cell privacy floor)")
+            if env.get("sampleSessionsBand") in {"1-2", "3-9"}:
+                problems.append("an estate C25 submission requires sampleSessionsBand >= '10-25' (small-cell privacy floor)")
         pid = doc["profile"]["id"]
         if profiles and pid not in profiles:
             problems.append(f"profile {pid!r} isn't in benchmarks/profiles.yaml")
@@ -196,12 +200,14 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
     if doc["source"] == "estate":
         if doc.get("consent") is not True:
             problems.append("an estate submission needs consent: true (the owner agreed to share these aggregates)")
-        # Any size may submit; a real estate gives its size as bands, never exact counts (gap:evidence-intake).
+        # Any size may submit above the small-cell floor; a real estate gives its size as bands, never exact counts (gap:evidence-intake).
         for exact, band in (("hosts", "hostsBand"), ("users", "usersBand")):
             if exact in scope:
                 problems.append(f"an estate submission gives {band}, not the exact {exact}")
             if band not in scope:
                 problems.append(f"an estate submission needs {band}")
+            elif scope[band] == "1-9":
+                problems.append(f"an estate submission requires {band} larger than '1-9' (small-cell privacy floor)")
     elif "hosts" not in scope:
         problems.append("a sandbox or lab submission needs hosts")
     for m in doc["metrics"]:
@@ -222,8 +228,23 @@ def main(argv):
     known, metrics = known_claims(), {**EXTRA_METRICS, **registry()}
     observations, profiles = known_observations(), known_profiles()
     failed = 0
+    seen_refs, seen_hashes = {}, {}
     for path in paths:
         problems = check(path, known, metrics, observations, profiles)
+        if not argv and not problems:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if doc.get("schema") == "avd-benchmark-result/v1":
+                exp = doc.get("experiment") or {}
+                ref = exp.get("runRecordRef")
+                rhash = exp.get("rawArtifactSha256")
+                if ref and ref in seen_refs:
+                    problems.append(f"duplicate experiment.runRecordRef {ref!r} (already in {seen_refs[ref]})")
+                elif ref:
+                    seen_refs[ref] = path.name
+                if rhash and rhash in seen_hashes:
+                    problems.append(f"duplicate experiment.rawArtifactSha256 {rhash[:12]}... (already in {seen_hashes[rhash]})")
+                elif rhash:
+                    seen_hashes[rhash] = path.name
         for p in problems:
             print(f"{path.name}: {p}")
         failed += bool(problems)

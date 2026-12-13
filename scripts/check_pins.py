@@ -108,7 +108,10 @@ def learn_one(ref):
         meta = dict(META.findall(fetch(ref["url"])))
     except Exception as e:
         return ("fail", f"{ref['id']}: {e}")
-    if meta.get("git_commit_id", "") != m.group(1):
+    live_commit = meta.get("git_commit_id", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", live_commit):
+        return ("fail", f"{ref['id']}: missing git_commit_id meta tag at {ref['url']}")
+    if live_commit != m.group(1):
         return ("drift", f"| `{ref['id']}` | {m.group(2)} | {meta.get('updated_at', '?')[:10]} | {len(ref.get('claims') or [])} | {ref['url']} |")
     return ("ok", "")
 
@@ -248,6 +251,7 @@ def main():
         items += len(removed) + len(unpinned)
         out += [f"## AVD review checklist against the pinned claims (pinned at `{commit[:7]}`)", ""]
         out.append(f"- Items at head: {total}; pinned as claims: {total - len(unpinned)}; not yet pinned: {len(unpinned)}")
+        out.append(f"- Unpinned checklist IDs at head: {', '.join(f'`{i}`' for i in unpinned) or 'none'}")
         out.append(f"- Pinned items no longer at head: {', '.join(f'`{i}`' for i in removed) or 'none'}")
     except Exception as e:
         failures.append(f"checklist: {e}")

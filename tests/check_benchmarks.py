@@ -44,9 +44,25 @@ with tempfile.TemporaryDirectory() as tmp:
         dup = copy.deepcopy(sample)
         dup["id"] = f"bm-20261209-dup-run-{i}"
         dup["experiment"]["runRecordRef"] = "avd-landing-zone@" + ("a" * 40) + "#run-same"
+        dup["experiment"]["rawArtifactSha256"] = f"{i:064x}"
         (ev / f"{dup['id']}.json").write_text(json.dumps(dup), encoding="utf-8")
     dup_corpus = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
     expect(dup_corpus["groups"][0]["maturity"] == "pilot", "duplicate runRecordRef must stay pilot")
+
+# 1b) Five files sharing ONE rawArtifactSha256 (sliced single run) or >= 5 estate records must NOT become replicated / field-validated.
+with tempfile.TemporaryDirectory() as tmp:
+    ev = Path(tmp) / "multisession-density"
+    ev.mkdir(parents=True)
+    for i in range(5):
+        s_hash = copy.deepcopy(sample)
+        s_hash["id"] = f"bm-20261209-dup-hash-{i}"
+        s_hash["source"] = "estate"
+        s_hash["consent"] = True
+        s_hash["experiment"]["runRecordRef"] = "avd-landing-zone@" + ("a" * 40) + f"#run-slice-{i}"
+        s_hash["experiment"]["rawArtifactSha256"] = "d" * 64
+        (ev / f"{s_hash['id']}.json").write_text(json.dumps(s_hash), encoding="utf-8")
+    dup_hash_corpus = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
+    expect(dup_hash_corpus["groups"][0]["maturity"] == "pilot", "duplicate rawArtifactSha256 and estate records without clearance must stay pilot")
 
 # 2) Five distinct runRecordRefs per arm -> replicated + run-level Welch t, df, bootstrap CI, Hedges g, Cliff's delta.
 with tempfile.TemporaryDirectory() as tmp:

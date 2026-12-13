@@ -74,17 +74,22 @@ def _run_ref(rec):
     return (rec.get("experiment") or {}).get("runRecordRef")
 
 
+def _raw_hash(rec):
+    return (rec.get("experiment") or {}).get("rawArtifactSha256")
+
+
 def _distinct_run_count(records):
     refs = {_run_ref(r) for r in records if _run_ref(r)}
     return len(refs)
 
 
 def _group_maturity(records):
-    estate_count = len({r["id"] for r in records if r.get("source") == "estate" and _has_stats(r)})
-    if estate_count >= 3:
-        return "field-validated"
-    replicated_refs = {_run_ref(r) for r in records if _run_ref(r) and _has_stats(r)}
-    if len(replicated_refs) >= 5:
+    # field-validated is never inferred from public record counts (Decision 0035 section 2 / C1);
+    # replicated requires >= 5 runs with distinct runRecordRef, distinct rawArtifactSha256, and stats.
+    valid = [r for r in records if _run_ref(r) and _raw_hash(r) and _has_stats(r)]
+    refs = {_run_ref(r) for r in valid}
+    hashes = {_raw_hash(r) for r in valid}
+    if len(valid) >= 5 and len(refs) == len(valid) and len(hashes) == len(valid):
         return "replicated"
     return "pilot"
 
@@ -271,9 +276,15 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
         treat_recs = arm_pairs[pair_key]["treat_recs"]
         nb_runs = _distinct_run_count(base_recs)
         nt_runs = _distinct_run_count(treat_recs)
+        nb_hashes = len({_raw_hash(x) for x in base_recs if _raw_hash(x)})
+        nt_hashes = len({_raw_hash(x) for x in treat_recs if _raw_hash(x)})
         replicated_pair = (
             nb_runs >= 5
             and nt_runs >= 5
+            and nb_hashes == len(base_recs)
+            and nt_hashes == len(treat_recs)
+            and nb_runs == len(base_recs)
+            and nt_runs == len(treat_recs)
             and all(_has_stats(x) for x in base_recs)
             and all(_has_stats(x) for x in treat_recs)
         )
