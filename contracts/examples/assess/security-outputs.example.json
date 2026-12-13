@@ -18,12 +18,12 @@
     "coldLakeEnabled": true,
     "coldLakeSharedKeysDisabled": true,
     "coldLakeNetworkDefaultAction": "Deny",
-    "coldLakeContainers": ["raw-logs"],
+    "coldLakeContainers": ["insights-activity-logs"],
     "compactionEnabled": false,
     "auxTablesEnabled": false,
     "activityLogAlertRulePreflightOk": true,
-    "defenderPortalLinked": false,
-    "sentinelDataLakeAttached": false,
+    "defenderPortalLinked": null,
+    "sentinelDataLakeAttached": null,
     "unsupportedInCloud": []
   }
 }

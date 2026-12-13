@@ -66,13 +66,13 @@
         "coldLakeContainers": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "enum": ["raw-logs", "compacted-parquet"] }
+          "items": { "type": "string", "pattern": "^(insights-activity-logs|insights-logs-[a-z0-9-]+|raw-logs|compacted-parquet)$" }
         },
         "compactionEnabled": { "type": "boolean" },
         "auxTablesEnabled": { "type": "boolean" },
         "activityLogAlertRulePreflightOk": { "type": "boolean" },
-        "defenderPortalLinked": { "type": "boolean" },
-        "sentinelDataLakeAttached": { "type": "boolean" },
+        "defenderPortalLinked": { "type": ["boolean", "null"] },
+        "sentinelDataLakeAttached": { "type": ["boolean", "null"] },
         "unsupportedInCloud": {
           "type": "array",
           "uniqueItems": true,
