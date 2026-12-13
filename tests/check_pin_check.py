@@ -95,6 +95,25 @@ try:
 finally:
     check_pins.fetch = real_fetch
 
+# H2 fail-closed check: learn_one must report 'fail' when git_commit_id meta tag is missing or invalid.
+try:
+    learn_ref = {
+        "id": "learn-missing-meta",
+        "url": "https://learn.microsoft.com/x",
+        "pin": "Learn git_commit_id " + ("a" * 40) + ", updated_at 2026-10-20",
+        "claims": [{"id": "c1", "says": "x"}],
+    }
+    check_pins.fetch = lambda url, method="GET": "<html><head><title>Consent</title></head></html>"
+    status, msg = check_pins.learn_one(learn_ref)
+    if status != "fail" or "missing git_commit_id" not in msg:
+        errors.append(f"learn_one with missing meta tag returned ({status!r}, {msg!r}), want fail")
+    check_pins.fetch = lambda url, method="GET": f'<html><meta name="git_commit_id" content="{"b" * 40}"><meta name="updated_at" content="2026-12-13"></html>'
+    status, _ = check_pins.learn_one(learn_ref)
+    if status != "drift":
+        errors.append(f"learn_one with moved 40-hex commit returned {status!r}, want drift")
+finally:
+    check_pins.fetch = real_fetch
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")

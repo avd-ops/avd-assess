@@ -16,7 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 VERDICTS = {"agrees", "disagrees", "extends", "not-yet-tested"}
 EVIDENCE_KINDS = {"design", "operational", "measured", "none"}
 REPLICATIONS = {"none", "single", "replicated", "multi-estate"}
-MEASURED_EVIDENCE_URL = re.compile(r"(?:/evidence/(?:[^/]+/)?bm-[0-9]{8}-[a-z0-9-]+\.json$|/(?:run-records/[^/]+|run\.json)$)")
+MEASURED_EVIDENCE_URL = re.compile(
+    r"^https://github\.com/avd-ops/(?:avd-assess/blob/[0-9a-f]{40}/evidence/(?:[^/]+/)?(bm-[0-9]{8}-[a-z0-9-]+)\.json|(?:avd-landing-zone|avd-hcl)/blob/[0-9a-f]{40}/.*(?:run-records/[^/]+|run\.json))$"
+)
+CORPUS_EVIDENCE_ID = re.compile(
+    r"^https://github\.com/avd-ops/avd-assess/blob/[0-9a-f]{40}/evidence/(?:[^/]+/)?(bm-[0-9]{8}-[a-z0-9-]+)\.json$"
+)
 KINDS = {"published", "prior", "guidance"}
 AREAS = {"collection", "assessment", "benchmarks", "scoring"}
 METHODS = ["collection", "assessment", "remediation", "targets-benchmarks", "scoring", "sample-check", "baseline-profile", "tune-rightsize", "use-cases", "finops", "security", "remote-protocols", "diagnostics", "intune", "entra", "m365", "power-platform", "desktop-devops"]
@@ -222,6 +227,13 @@ for r in method.get("readiness", []):
         err(mpath, f"{r['decision']} is {r['readiness']} but names no {tier} fact")
 
 registry = ROOT / "gold-standards.yaml"
+corpus_doc = json.loads((ROOT / "benchmarks" / "corpus.json").read_text(encoding="utf-8"))
+replicated_record_ids = {
+    rid
+    for g in corpus_doc.get("groups", [])
+    if g.get("maturity") in {"replicated", "field-validated"} and g.get("distinctRunCount", 0) >= 5
+    for rid in g.get("recordIds", [])
+}
 entries = load(registry).get("entries") or []
 all_metrics = {e.get("metric") for e in entries}
 metrics = set()
@@ -244,16 +256,27 @@ for entry in entries:
     if standing == "baseline" and not str(claim).startswith("gap:"):
         err(registry, f"{metric}: a baseline must cite the gap that sets it")
     if standing == "gold":
-        backing = [o for o in observation_data if o.get("claim") == claim]
-        if not any(
-            o.get("verdict") in {"agrees", "extends"}
-            and o.get("evidenceKind") == "measured"
-            and o.get("replication") in {"replicated", "multi-estate"}
-            for o in backing
-        ):
-            err(registry, f"{metric}: gold needs an agrees or extends observation with evidenceKind 'measured' and replication 'replicated' or 'multi-estate' on {claim}")
+        backing = [o for o in observation_data if o.get("claim") == claim and not o.get("deprecated")]
+        has_corpus_backed = False
+        for o in backing:
+            if (
+                o.get("verdict") in {"agrees", "extends"}
+                and o.get("evidenceKind") == "measured"
+                and o.get("replication") in {"replicated", "multi-estate"}
+            ):
+                linked_ids = {
+                    m.group(1)
+                    for u in (o.get("evidence") or [])
+                    for m in [CORPUS_EVIDENCE_ID.match(str(u))]
+                    if m
+                }
+                if len(linked_ids & replicated_record_ids) >= 5:
+                    has_corpus_backed = True
+                    break
+        if not has_corpus_backed:
+            err(registry, f"{metric}: gold needs a measured replicated/multi-estate observation backed by >= 5 replicated records in benchmarks/corpus.json on {claim}")
         if any(o.get("verdict") == "disagrees" for o in backing):
-            err(registry, f"{metric}: gold can't stand with a disagrees observation on {claim}")
+            err(registry, f"{metric}: gold can't stand with a non-deprecated disagrees observation on {claim}")
     for h in entry.get("history") or []:
         if h.get("standing") not in STANDINGS or not h.get("since") or not h.get("until") or not h.get("why"):
             err(registry, f"{metric}: history entries need standing, since, until, and why")

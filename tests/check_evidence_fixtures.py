@@ -133,23 +133,40 @@ with tempfile.TemporaryDirectory() as tmp:
         if not any("fixture" in p for p in check_evidence.check(legacy)):
             errors.append(f"legacy-c25/{legacy.name} should be refused as fixture")
 
+    # Verify C1 estate quarantine, >= 10-25 session floor, and refusal of self-declared field-validated
     bad_estate_small = json.loads(json.dumps(base_c25))
     bad_estate_small["source"] = "estate"
     bad_estate_small["consent"] = True
     bad_estate_small["environment"]["sampleHostsBand"] = "1-2"
-    bad_estate_small["environment"]["sampleSessionsBand"] = "10-25"
+    bad_estate_small["environment"]["sampleSessionsBand"] = "3-9"
     estate_small_path = Path(tmp) / f"{bad_estate_small['id']}.json"
     estate_small_path.write_text(json.dumps(bad_estate_small), encoding="utf-8")
     bad.append(estate_small_path)
-    if not any("small-cell privacy floor" in p for p in check_evidence.check(estate_small_path)):
-        errors.append("estate C25 with sampleHostsBand 1-2 should be refused")
+    small_probs = check_evidence.check(estate_small_path)
+    if not any("quarantined offline" in p for p in small_probs):
+        errors.append("estate C25 should be refused while offline quarantine is active")
+    if not any("sampleHostsBand larger than '1-2'" in p for p in small_probs):
+        errors.append("estate C25 with sampleHostsBand 1-2 should fail small-cell host floor")
+    if not any("sampleSessionsBand >= '10-25'" in p for p in small_probs):
+        errors.append("estate C25 with sampleSessionsBand 3-9 should fail >= 10-25 session floor")
 
-    good_estate = json.loads(json.dumps(bad_estate_small))
-    good_estate["environment"]["sampleHostsBand"] = "3-9"
-    good_estate_path = Path(tmp) / f"{good_estate['id']}.json"
-    good_estate_path.write_text(json.dumps(good_estate), encoding="utf-8")
-    for p in check_evidence.check(good_estate_path):
-        errors.append(f"valid estate C25 with >= 3-9 band should pass: {p}")
+    quarantined_estate = json.loads(json.dumps(bad_estate_small))
+    quarantined_estate["environment"]["sampleHostsBand"] = "3-9"
+    quarantined_estate["environment"]["sampleSessionsBand"] = "10-25"
+    q_estate_path = Path(tmp) / f"{quarantined_estate['id']}.json"
+    q_estate_path.write_text(json.dumps(quarantined_estate), encoding="utf-8")
+    bad.append(q_estate_path)
+    if not any("quarantined offline" in p for p in check_evidence.check(q_estate_path)):
+        errors.append("estate C25 even with >= 3-9/10-25 bands must stay quarantined offline until clearance")
+
+    bad_self_fv = json.loads(json.dumps(good_rep))
+    bad_self_fv["experiment"]["maturity"] = "field-validated"
+    bad_self_fv["experiment"]["replications"] = 3
+    self_fv_path = Path(tmp) / f"{bad_self_fv['id']}.json"
+    self_fv_path.write_text(json.dumps(bad_self_fv), encoding="utf-8")
+    bad.append(self_fv_path)
+    if not any("cannot be self-declared" in p for p in check_evidence.check(self_fv_path)):
+        errors.append("self-declared experiment.maturity 'field-validated' must be refused")
 
 if errors:
     print("\n".join(errors))
