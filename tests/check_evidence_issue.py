@@ -88,6 +88,8 @@ with tempfile.TemporaryDirectory() as tmp:
     expect_refused("source mismatch", form(GOOD, source="estate"), evidence_dir, "the form says source")
     expect_refused("unsafe id", form({**GOOD, "id": "../../scripts/x"}), evidence_dir, "id must be")
     expect_refused("non-ASCII", form({**GOOD, "metrics": [{**GOOD["metrics"][0], "note": "caf" + chr(233)}]}), evidence_dir, "non-ASCII")
+    unmapped = {**GOOD, "metrics": [{**GOOD["metrics"][0], "metric": "custom-unmapped-metric"}]}
+    expect_refused("unmapped metric", form(unmapped), evidence_dir, "unmapped metric: custom-unmapped-metric")
     if evidence_issue.evidence_from_issue(form(GOOD, fence="```"))[0] != GOOD:
         errors.append("a fence without a language should still parse")
 

@@ -33,6 +33,8 @@ ARCHIVE_URL = re.compile(r"^https://web\.archive\.org/web/\d{14}/https?://\S+$")
 WAYBACK_SNAP = re.compile(r"https?://web\.archive\.org/web/\d{14}/[^\s\"'<>]+")
 META = re.compile(r'<meta name="(git_commit_id|updated_at)" content="([^"]+)"')
 CHECKLIST = "https://raw.githubusercontent.com/Azure/review-checklists/main/checklists/avd_checklist.en.json"
+CHECKLIST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$")
+UUID_LIKE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 UA = {"User-Agent": "avd-assess pin check (https://github.com/avd-ops/avd-assess)"}
 TIMEOUT = 20
 WORKERS = 4
@@ -213,9 +215,33 @@ def landing_zone_drift():
 def checklist_drift():
     ref = yaml.safe_load((ROOT / "references" / "review-checklists-avd.yaml").read_text(encoding="utf-8"))
     pinned = {c["id"] for c in ref.get("claims") or []}
-    live_ids = {i["id"] for i in json.loads(fetch(CHECKLIST))["items"]}
+    raw_items = json.loads(fetch(CHECKLIST))["items"]
+    live_ids = {
+        str(i["id"])
+        for i in raw_items
+        if isinstance(i, dict)
+        and isinstance(i.get("id"), str)
+        and CHECKLIST_ID.fullmatch(i["id"])
+        and not UUID_LIKE.fullmatch(i["id"])
+    }
     pinned_commit = re.search(r"/blob/([0-9a-f]{40})/", str(ref["pin"]))
     return sorted(pinned - live_ids), sorted(live_ids - pinned), len(live_ids), pinned_commit.group(1) if pinned_commit else "?"
+
+
+def _parse_learn_row(row):
+    parts = [p.strip() for p in row.strip("|").split("|")]
+    return {
+        "id": parts[0].strip("`"),
+        "pinnedDate": parts[1],
+        "liveUpdatedAt": parts[2],
+        "claimsCount": int(parts[3]) if parts[3].isdigit() else 0,
+        "url": parts[4],
+    }
+
+
+def _parse_gh_row(row):
+    parts = [p.strip() for p in row.strip("|").split("|")]
+    return {"id": parts[0].strip("`"), "path": parts[1], "repo": parts[2]}
 
 
 def main():
@@ -236,9 +262,11 @@ def main():
     out += (["| Reference | Path | Repo |", "|---|---|---|"] + gh) if gh else ["None."]
     out.append("")
 
+    lz_payload = {"commit": "", "url": "", "newParams": [], "removedParams": []}
     try:
         new, gone, commit, url = landing_zone_drift()
         items += len(new) + len(gone)
+        lz_payload = {"commit": commit, "url": url, "newParams": new, "removedParams": gone}
         out += [f"## Landing zone parameters against dimensions.yaml (pinned at `{commit[:7]}`, compared with {url})", ""]
         out.append(f"- New at head, no dimension yet: {', '.join(f'`{p}`' for p in new) or 'none'}")
         out.append(f"- Pinned but gone at head: {', '.join(f'`{p}`' for p in gone) or 'none'}")
@@ -246,9 +274,17 @@ def main():
         failures.append(f"landing zone: {e}")
     out.append("")
 
+    cl_payload = {"commit": "", "totalAtHead": 0, "pinnedCount": 0, "unpinnedIds": [], "removedIds": []}
     try:
         removed, unpinned, total, commit = checklist_drift()
         items += len(removed) + len(unpinned)
+        cl_payload = {
+            "commit": commit,
+            "totalAtHead": total,
+            "pinnedCount": total - len(unpinned),
+            "unpinnedIds": unpinned,
+            "removedIds": removed,
+        }
         out += [f"## AVD review checklist against the pinned claims (pinned at `{commit[:7]}`)", ""]
         out.append(f"- Items at head: {total}; pinned as claims: {total - len(unpinned)}; not yet pinned: {len(unpinned)}")
         out.append(f"- Unpinned checklist IDs at head: {', '.join(f'`{i}`' for i in unpinned) or 'none'}")
@@ -278,6 +314,21 @@ def main():
     if "--write-report" in sys.argv:
         Path(sys.argv[sys.argv.index("--write-report") + 1]).write_text(text, encoding="utf-8")
     items += len(learn) + len(gh)
+    if "--json" in sys.argv:
+        payload = {
+            "schema": "avd-assess-pin-drift/v1",
+            "itemsCount": items,
+            "uncheckedCount": len(failures),
+            "learnDrift": [_parse_learn_row(r) for r in learn],
+            "githubDrift": [_parse_gh_row(r) for r in gh],
+            "landingZoneDrift": lz_payload,
+            "checklistDrift": cl_payload,
+            "unarchived": [{"id": r["id"], "url": r["url"]} for r in unarchived],
+            "failures": failures,
+        }
+        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(
+            json.dumps(payload, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+        )
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"items={items}\nunchecked={len(failures)}\n")
