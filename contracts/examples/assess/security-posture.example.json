@@ -11,9 +11,11 @@
   },
   "nearZeroSiem": {
     "sentinelEnabled": false,
-    "defenderPortalLinked": false,
-    "sentinelDataLakeAttached": false,
+    "defenderPortalLinked": null,
+    "sentinelDataLakeAttached": null,
     "dailyQuotaGb": 0.05,
+    "uncappedWorkspaces": 0,
+    "quotaQueryStatus": "ok",
     "quotaSaturatedDetected": false,
     "billingAccountHeadroomStatus": "ok",
     "activityLogAlertCount": 4,
