@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FILE_HEADING = "The checked evidence file"
 SOURCE_HEADING = "Source"
 ID = re.compile(check_evidence.SCHEMA["properties"]["id"]["pattern"])  # also the file name
+UNMAPPED_METRIC = re.compile(
+    r"^metric '([a-z0-9-]{3,48})' isn't in the gold-standard registry or the checker's list$"
+)
 
 
 class Refused(Exception):
@@ -70,7 +73,12 @@ def write_evidence(doc, source, evidence_dir):
     problems = check_evidence.check(path)
     if problems:
         path.unlink()
-        raise Refused("scripts/check_evidence.py refused it: " + "; ".join(problems))
+        unmapped = [m.group(1) for p in problems for m in [UNMAPPED_METRIC.fullmatch(p)] if m]
+        hint = ""
+        if unmapped:
+            names = ", ".join(unmapped)
+            hint = f" (unmapped metric: {names}; see gaps/evidence-intake.md to propose a gap or registry entry)"
+        raise Refused("scripts/check_evidence.py refused it: " + "; ".join(problems) + hint)
     return path
 
 

@@ -1,0 +1,26 @@
+name: scoring-sensitivity
+
+# Informational C21 severity-weight sensitivity table over synthetic outcome vectors
+# (Decision 0039, avd-ops docs/assess-self-maintenance-spec.md section 4.1 T3).
+# Read-only manual trigger; opens no PRs and edits no files.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sensitivity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - name: Compute informational C21 weight sensitivity
+        run: |
+          python3 tests/check_scoring.py --sensitivity | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/build_benchmarks.py --check | tee -a "$GITHUB_STEP_SUMMARY"

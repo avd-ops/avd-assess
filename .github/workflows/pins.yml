@@ -1,48 +1,183 @@
 name: pins
 
-# Weekly pin drift report (scripts/check_pins.py): Learn pages whose commit moved, GitHub paths gone at
-# head, landing zone parameters and review checklist items not yet in the map. It opens or updates one
-# issue, closes it when a run finds no drift and nothing it couldn't check, and never edits a file; a pin
-# moves only by a reviewed pull request.
+# Phase 1 bounded self-maintenance loop (Decision 0039, avd-ops docs/assess-self-maintenance-spec.md):
+# 1) analyze (permissions: {}): fetches pinned upstream sources via check_pins.py and runs read-only
+#    audit_hygiene.py across the complete citation graph, uploading validated JSON + Markdown reports.
+# 2) report-and-propose (network-free over upstream sources): updates/closes the single "Pin drift
+#    report" issue and, when unpinned checklist short IDs exist, opens/refreshes at most one
+#    maintain/expand-rollup PR (<= 10 TODO stubs in references/review-checklists-avd.yaml) without
+#    ever touching pin, read, archive, readAt, standing, version, or code/contract/test/workflow files.
 
 on:
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: write
+permissions: {}
+
+concurrency:
+  group: maintain-expand-rollup
+  cancel-in-progress: false
 
 jobs:
-  drift:
+  analyze:
     runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.pins.outputs.items }}
+      unchecked: ${{ steps.pins.outputs.unchecked }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install pyyaml
-      - name: Compare every pin with its source
+      - name: Compare every pin with its source (read-only)
         id: pins
-        run: python3 scripts/check_pins.py --archive --write-report report.md
-      - name: Open, update or close the drift issue
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ITEMS: ${{ steps.pins.outputs.items }}
-          UNCHECKED: ${{ steps.pins.outputs.unchecked }}
+        run: |
+          mkdir -p out
+          python3 scripts/check_pins.py --archive --json out/drift.json --write-report out/report.md
+      - name: Run full-graph hygiene audit (report-only)
+        run: python3 scripts/audit_hygiene.py --json out/hygiene.json --append-report out/report.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintain-report
+          path: |
+            out/drift.json
+            out/hygiene.json
+            out/report.md
+          retention-days: 7
+
+  report-and-propose:
+    needs: analyze
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ITEMS: ${{ needs.analyze.outputs.items }}
+      UNCHECKED: ${{ needs.analyze.outputs.unchecked }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintain-report
+          path: in
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml jsonschema
+      - name: Open, update or close the drift and hygiene issue
         run: |
           title="Pin drift report"
-          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label pins --search "$title in:title" --json number --jq '.[0].number // empty')
+          number=$(gh issue list --repo "$GH_REPO" --state open --label pins --search "$title in:title" --json number --jq '.[0].number // empty')
           if [ "$ITEMS" = "0" ] && [ "$UNCHECKED" = "0" ]; then
-            # A clean run closes the issue, so a resolved report doesn't sit open until the next drift.
-            [ -n "$number" ] && gh issue close "$number" --repo "$GITHUB_REPOSITORY" --reason completed --comment "No pin drift on $(date -u +%Y-%m-%d)."
+            [ -n "$number" ] && gh issue close "$number" --repo "$GH_REPO" --reason completed --comment "No pin drift on $(date -u +%Y-%m-%d)."
             exit 0
           fi
           if [ -z "$number" ]; then
-            gh label create pins --repo "$GITHUB_REPOSITORY" --description "Pin drift reports" --color 0E8A16 2>/dev/null || true
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label pins --body-file report.md
+            gh label create pins --repo "$GH_REPO" --description "Pin drift reports" --color 0E8A16 2>/dev/null || true
+            gh issue create --repo "$GH_REPO" --title "$title" --label pins --body-file in/report.md
           else
-            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file report.md
-            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "Report refreshed on $(date -u +%Y-%m-%d) by the pins workflow."
+            gh issue edit "$number" --repo "$GH_REPO" --body-file in/report.md
+            gh issue comment "$number" --repo "$GH_REPO" --body "Report refreshed on $(date -u +%Y-%m-%d) by the pins workflow."
+          fi
+      - name: Check whether checklist stubs can be proposed safely
+        id: check-propose
+        run: |
+          unpinned=$(python3 -c "import json,sys; d=json.load(open('in/drift.json')); print(len(d['checklistDrift']['unpinnedIds']))")
+          echo "unpinned=$unpinned" >> "$GITHUB_OUTPUT"
+          if [ "$unpinned" -eq 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin
+          branch="maintain/expand-rollup"
+          pr_num=$(gh pr list --repo "$GH_REPO" --state open --head "$branch" --json number --jq '.[0].number // empty')
+          echo "pr_num=$pr_num" >> "$GITHUB_OUTPUT"
+          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            git log "origin/main..origin/$branch" --format='{"authorName":"%an","authorEmail":"%ae"}' | python3 -c "
+          import json, sys, subprocess
+          sys.path.insert(0, 'scripts')
+          import propose_expand
+          commits = [json.loads(line) for line in sys.stdin if line.strip()]
+          reviews = []
+          if '${pr_num}':
+              reviews = json.loads(subprocess.check_output(['gh', 'api', 'repos/${GH_REPO}/pulls/${pr_num}/reviews']).decode())
+          if propose_expand.has_human_activity(commits, reviews):
+              print('HUMAN_ACTIVITY=1')
+              sys.exit(2)
+          " && rc=0 || rc=$?
+            if [ "$rc" -eq 2 ]; then
+              if [ -n "$pr_num" ]; then
+                gh pr comment "$pr_num" --repo "$GH_REPO" --body "Skipped automated refresh: human commits or reviews exist on \`$branch\`."
+              fi
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            elif [ "$rc" -ne 0 ]; then
+              exit "$rc"
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Generate capped checklist stubs and verify write-set
+        if: steps.check-propose.outputs.skip == 'false'
+        id: expand
+        run: |
+          branch="maintain/expand-rollup"
+          git switch -C "$branch"
+          python3 scripts/propose_expand.py --drift-json in/drift.json --max-items 10
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 scripts/propose_expand.py --verify-write-set
+          python3 scripts/check_all.py
+          python3 scripts/bundle/build_bundle.py --check
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Diff candidate bundle against latest attested release (--history)
+        if: steps.check-propose.outputs.skip == 'false' && steps.expand.outputs.changed == 'true'
+        run: |
+          mkdir -p history out
+          python3 scripts/bundle/build_bundle.py --out out
+          gh release list --repo "$GH_REPO" --exclude-drafts --limit 200 --json tagName,publishedAt > history/list.json
+          python3 - <<'PY'
+          import json, re, sys
+          key = lambda t: tuple(int(x) for x in t[1:].split("."))
+          rel = sorted((r for r in json.load(open("history/list.json")) if re.match(r"^v\d+\.\d+\.\d+$", r["tagName"])), key=lambda r: key(r["tagName"]))
+          if not rel:
+              sys.exit("RESULT FAIL no earlier attested releases found; failing closed")
+          json.dump({r["tagName"][1:]: r["publishedAt"] for r in rel}, open("history/dates.json", "w"), indent=2)
+          open("history/previous", "w").write(rel[-1]["tagName"][1:])
+          PY
+          for v in $(python3 -c "import json; print(' '.join(json.load(open('history/dates.json'))))"); do
+            gh release download "v$v" --repo "$GH_REPO" -p "avd-assess-$v.zip" -D "history/zips"
+            gh attestation verify "history/zips/avd-assess-$v.zip" -R "$GH_REPO"
+            mkdir -p "history/$v" && (cd "history/$v" && unzip -q "../zips/avd-assess-$v.zip")
+          done
+          prev=$(cat history/previous)
+          python3 -I tools/diff_bundle.py "history/$prev" out/bundle --history history --json out/bump.json
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          python3 scripts/propose_expand.py --drift-json in/drift.json --bump-json out/bump.json --pr-body out/pr-body.md --run-url "$run_url"
+      - name: Push branch and open or update the single rollup PR
+        if: steps.check-propose.outputs.skip == 'false' && steps.expand.outputs.changed == 'true'
+        run: |
+          branch="maintain/expand-rollup"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add references index.json map.json
+          git commit -m "chore(assess): add unpinned checklist stub claims from weekly pin check"
+          git push --force-with-lease origin "$branch"
+          pr_num="${{ steps.check-propose.outputs.pr_num }}"
+          if [ -n "$pr_num" ]; then
+            gh pr edit "$pr_num" --repo "$GH_REPO" --body-file out/pr-body.md
+            gh pr comment "$pr_num" --repo "$GH_REPO" --body "Refreshed automated checklist stub PR from run ${{ github.run_id }}."
+          else
+            gh pr create --repo "$GH_REPO" --head "$branch" --base main --title "chore(assess): add unpinned checklist stub claims" --body-file out/pr-body.md
           fi
