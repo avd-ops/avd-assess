@@ -52,6 +52,21 @@ with tempfile.TemporaryDirectory() as tmp:
     for p in check_evidence.check(good_path):
         errors.append(f"valid euc-score-byo C25 should pass: {p}")
 
+    good_task = json.loads(json.dumps(good_euc))
+    good_task["extensions"]["generator"]["persona"] = "task-worker"
+    task_path = Path(tmp) / f"{good_task['id']}.json"
+    task_path.write_text(json.dumps(good_task), encoding="utf-8")
+    for p in check_evidence.check(task_path):
+        errors.append(f"valid task-worker persona C25 should pass: {p}")
+
+    bad_persona = json.loads(json.dumps(good_euc))
+    bad_persona["extensions"]["generator"]["persona"] = "author"
+    bad_persona_path = Path(tmp) / f"{bad_persona['id']}.json"
+    bad_persona_path.write_text(json.dumps(bad_persona), encoding="utf-8")
+    bad.append(bad_persona_path)
+    if not any("persona" in p for p in check_evidence.check(bad_persona_path)):
+        errors.append("out-of-schema generator persona 'author' should be refused")
+
     bad_gen = json.loads(json.dumps(good_euc))
     bad_gen["extensions"]["generator"]["licenseSelfDeclared"] = "enterprise"
     bad_gen_path = Path(tmp) / f"{bad_gen['id']}.json"
