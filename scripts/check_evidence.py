@@ -188,7 +188,7 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
                     problems.append("extensions.generator.kind must be native or euc-score-byo")
                 if not re.match(r"^(?:[0-9]+\.[0-9]+(?:\.[0-9]+)?|unknown)$", str(gen.get("version", ""))):
                     problems.append("extensions.generator.version must be semver or unknown")
-                if gen.get("persona") not in {"author", "knowledge-worker", "power-user", "media-user", "other"}:
+                if gen.get("persona") not in {"light", "medium", "heavy", "power", "knowledge-worker", "task-worker"}:
                     problems.append("extensions.generator.persona is not in the closed enum")
                 if gen.get("licenseSelfDeclared") != "community-public-results":
                     problems.append("extensions.generator.licenseSelfDeclared must be community-public-results")
