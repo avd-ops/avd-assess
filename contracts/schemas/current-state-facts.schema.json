@@ -118,6 +118,28 @@
                 "validationEnvironment": { "$ref": "#/$defs/flag" },
                 "startVmOnConnect": { "$ref": "#/$defs/flag" },
                 "diagnosticsSetting": { "enum": ["all", "required", "partial", "none"] },
+                "enabledLogCategories": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Checkpoint",
+                      "Error",
+                      "Management",
+                      "Connection",
+                      "HostRegistration",
+                      "AgentHealthStatus",
+                      "NetworkData",
+                      "ConnectionGraphicsData",
+                      "SessionHostManagement",
+                      "AutoscaleEvaluationPooled",
+                      "MultiLinkAdd",
+                      "Feed",
+                      "allLogs"
+                    ]
+                  },
+                  "description": "Enabled Azure Monitor diagnostic log categories on the host pool (category names only, never workspace IDs)"
+                },
                 "graphicsDiagnosticsEnabled": { "$ref": "#/$defs/flag", "description": "Whether the host pool's diagnostic settings send ConnectionGraphics (or allLogs) to Log Analytics" },
                 "agentUpdate": {
                   "type": "object",

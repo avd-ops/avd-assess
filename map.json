@@ -1805,7 +1805,10 @@
         "standing": "published",
         "claims": [
           "ref:avd-prerequisites#rtt-under-150",
+          "ref:avd-connection-quality#rtt-bands",
           "ref:avd-insights-glossary#input-delay-bands",
+          "ref:avd-connection-latency#graphics-bands",
+          "ref:avd-connection-latency#graphics-baseline-caveat",
           "gap:logon-target",
           "gap:client-network"
         ],
