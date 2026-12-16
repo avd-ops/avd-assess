@@ -707,7 +707,7 @@ dimensions:
     home: {decision: region, facts: [c11.insights.rttP95, c11.insights.inputDelayP95, c11.insights.timeToConnectP95, c12.group.rttMsP95, c12.group.logonSeconds.p95, c12.group.uxScoreMedian], intake: [intake.userSentiment, intake.reportedSymptoms], checks: [asm-insights-rtt-target, asm-insights-input-delay-target, asm-insights-time-to-connect]}
     baseline:
       standing: published
-      claims: [ref:avd-prerequisites#rtt-under-150, ref:avd-insights-glossary#input-delay-bands, gap:logon-target, gap:client-network]
+      claims: [ref:avd-prerequisites#rtt-under-150, ref:avd-connection-quality#rtt-bands, ref:avd-insights-glossary#input-delay-bands, ref:avd-connection-latency#graphics-bands, ref:avd-connection-latency#graphics-baseline-caveat, gap:logon-target, gap:client-network]
       says: Round trip under 150 ms, input delay bands as published, logon against the estate's own baseline (gold-standards.yaml), compared with banded user ratings and symptom chips.
     observations: [obs:region-latency-from-the-user]
     measure: measured

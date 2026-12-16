@@ -1,0 +1,14 @@
+id: avd-connection-latency
+title: Analyze connection quality in Azure Virtual Desktop
+url: https://learn.microsoft.com/azure/virtual-desktop/connection-latency
+pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17"
+read: 2026-12-16
+license: Microsoft Learn content (link only)
+areas: [benchmarks, collection]
+claims:
+  - id: graphics-bands
+    says: "ConnectionGraphicsDataPreview classifies an interval as Okay or Bad when end-to-end delay reaches 150 ms (Bad over 300 ms), or dropped frames reach 10% below 15 fps (Bad over 15%) or 20% above 15 fps (Bad over 50%)."
+    kind: published
+  - id: graphics-baseline-caveat
+    says: ConnectionGraphicsDataPreview emits at most once every two minutes only when quality is Okay or Bad, never for Good intervals, so it is not a reliable environment baseline.
+    kind: published
