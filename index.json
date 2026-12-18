@@ -6283,6 +6283,37 @@
       ]
     },
     {
+      "id": "lasr",
+      "title": "LASR - Layered Attack Surface Reduction (Nextron Labs)",
+      "url": "https://github.com/Nextron-Labs/LASR",
+      "pin": "https://github.com/Nextron-Labs/LASR/tree/2156baeee904d7e88a5de18728d652a2eceefd58",
+      "read": "2026-12-17",
+      "license": "MIT",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "claims": [
+        {
+          "id": "layered-model",
+          "says": "Maps attack surface reduction across nine architectural layers and six defensive-minimalism strategies (eliminate, restrict, isolate, choke points, substitute, limit time) rather than assigning a compliance score.",
+          "kind": "guidance"
+        },
+        {
+          "id": "starting-points",
+          "says": "Walks layers from a chosen attacker starting point, such as an anonymous internet user, a compromised user account, or a build runner, to identify high-leverage removals or choke points before hardening remaining surfaces.",
+          "kind": "guidance"
+        },
+        {
+          "id": "working-draft",
+          "says": "Published as a working draft (December 2026) whose layer boundaries and AI-assisted measures are still evolving, making it a complementary review lens rather than a fixed scoring schema.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
       "id": "log-retention",
       "title": "Manage data retention in a Log Analytics workspace",
       "url": "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure",
@@ -10352,6 +10383,10 @@
     {
       "id": "decision-readiness",
       "title": "decision readiness"
+    },
+    {
+      "id": "defensive-minimalism-starting-points",
+      "title": "defensive-minimalism starting points and high-leverage AVD attack surface reductions"
     },
     {
       "id": "deployment-dimensions",

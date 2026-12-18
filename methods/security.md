@@ -14,6 +14,7 @@ How to judge an estate's security against what Microsoft publishes for AVD. It i
 8. **Treat a deliberate trade-off as `warn` with its reason,** and a setting nobody chose as `gap`, upgrading device redirection to `gap` when the estate's compliance profile is `itar-cui`; a model never decides which (`obs:redirection-kept-for-usability`, `obs:usgov-itar-redirection-default`, `gap:scoring`).
 9. **Tag each finding twice:** the checklist item and pillar for the score, and the security benchmark control for a security reader (`ref:mcsb-avd-baseline#ES-1`, `gap:security-scope`).
 10. **Repeat on a cadence** and compare with the last run, as for every other pillar (`ref:waf-review-assessment#milestones`).
+11. **Walk high-leverage attack surface reduction from attacker starting points:** apply a defensive-minimalism lens (`ref:lasr#layered-model`, `ref:lasr#starting-points`) alongside baseline checks to evaluate a compromised user session, stolen credentials or internet access, and a compromised CI or operations agent (`gap:defensive-minimalism-starting-points`), treating the working draft as a complementary review prompt rather than a fixed score (`ref:lasr#working-draft`).
 
 ## Where security lives in the family
 
@@ -36,3 +37,4 @@ A security reviewer asked to approve deploying AVD with these repos needs a diff
 - Four security checks run (method.json version 2); the items that still need a fact, a join or a host-side read are listed in `gap:checklist-mapping`.
 - No host-side collector reads baseline drift, local administrators or app control yet (`gap:host-baseline-profile`).
 - Whether our outcomes agree with Defender for Cloud's for the same estate hasn't been tested (`ref:defender-compute-recommendations#vm-recommendations`).
+- Execution control (WDAC/AppLocker and RemoteApp substitution), mandatory session-host egress choke points, session-host managed-identity/IMDS scoping, and in-session knowledge/data compartmentalization have no automated control-plane or host-side checks yet (`gap:defensive-minimalism-starting-points`).

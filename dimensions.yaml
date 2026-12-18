@@ -1140,6 +1140,54 @@ dimensions:
     seeAlso: https://github.com/avd-ops/avd-assess/blob/719b13b9e3229bacefabede57914376c3c3fa8e0/methods/security.md
     measure: rebuild
     landingZone: [deployTripwires, tripwireAlertMinutes]
+  - id: security.execution-control
+    area: security
+    pillar: security-posture
+    title: Execution control and workload substitution
+    decides: Application allow-listing (App Control for Business / AppLocker), unneeded script-interpreter removal, and RemoteApp or browser-only substitution over full desktops.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [ref:lasr#starting-points, gap:defensive-minimalism-starting-points]
+      says: Enforce application allow-listing, strip unneeded script interpreters, and substitute RemoteApp or browser-only delivery where roles need only specific applications.
+    measure: host-side
+    landingZone: []
+  - id: security.egress-choke-point
+    area: security
+    pillar: security-posture
+    title: Session-host egress choke point
+    decides: Whether session-host outbound internet traffic routes through a controlled egress gateway or firewall rather than unrestricted default outbound access.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [ref:lasr#starting-points, gap:defensive-minimalism-starting-points]
+      says: Force session-host outbound traffic through a controlled firewall or egress gateway while preserving required AVD service-tag bypass routes.
+    measure: fact
+    landingZone: []
+  - id: security.imds-managed-identity
+    area: security
+    pillar: security-posture
+    title: Session-host managed identity and IMDS minimization
+    decides: Whether session-host VMs avoid overly broad Azure RBAC managed identities reachable from user sessions over IMDS.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [ref:lasr#starting-points, gap:defensive-minimalism-starting-points]
+      says: Keep session-host VM managed identities scoped to minimal or zero Azure RBAC permissions so compromised user sessions cannot pivot through IMDS.
+    measure: fact
+    landingZone: []
+  - id: security.session-compartmentalization
+    area: security
+    pillar: security-posture
+    title: In-session knowledge and data compartmentalization
+    decides: Per-user FSLogix share ACLs, backup isolation from user-reachable shares, admin/user identity separation, and least-privilege internal documentation access.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [ref:lasr#starting-points, gap:defensive-minimalism-starting-points]
+      says: Compartmentalize FSLogix shares, backups, admin identities, and internal shares so a compromised user session learns and reaches only what that role requires.
+    measure: intake
+    landingZone: []
 
   # Encryption
   - id: encryption.disks
