@@ -10357,6 +10357,10 @@
   ],
   "gaps": [
     {
+      "id": "aof-defensible-architecture",
+      "title": "defensible AVD architecture against agentic offensive frameworks (AOFs)"
+    },
+    {
       "id": "app-delivery-scope",
       "title": "what an app delivery and profile assessment can judge, and from where"
     },
