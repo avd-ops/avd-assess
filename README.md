@@ -4,7 +4,7 @@ Part of [avd-ops](https://avd-ops.dev/), the open toolkit for Azure Virtual Desk
 
 An open, curated methodology for assessing Azure Virtual Desktop estates: what to collect, how to judge it, what good looks like, and how to score it. It is a research index. It links to what Microsoft and the community already publish, pinned so a reader can see exactly what each source said on the day we read it. It adds what our own runs observed about those sources, and it writes new method only where nothing exists.
 
-Where it sits in the family: [avd-landing-zone](https://github.com/avd-ops/avd-landing-zone) is how an estate is built and changed from here, [avd-current-state](https://github.com/avd-ops/avd-current-state) is what is there now, and avd-assess is what it should be, and why: the map and the dictionary both engines read, from the standards to the endpoint map. It also holds the [foundation contracts](contracts/README.md), the formats those three repos exchange, which work the same with or without the layers above them.
+Where it sits in the family: [avd-landing-zone](https://github.com/avd-ops/avd-landing-zone) is how an estate is built and changed from here, [avd-current-state](https://github.com/avd-ops/avd-current-state) is what is there now, and avd-assess is what it should be, and why: the map and the dictionary both engines read, from the standards to the endpoint map. It also serves as the **public community organizational second brain** -- mapping engineers and agents directly to pinned Source-of-Truth (SOT) references wherever they live via [routing.yaml](routing.yaml), composable [recipes/](recipes/README.md), golden [routing evals](evals/routing-golden.json), and [llms.txt](llms.txt) -- and holds the [foundation contracts](contracts/README.md), the formats those three repos exchange, which work the same with or without the layers above them.
 
 > [!WARNING]
 > **Community research project. Use at your own risk. No warranty.**
@@ -98,6 +98,7 @@ python3 tests/check_use_cases.py
 python3 scripts/check_evidence.py
 python3 tests/check_wording.py
 python3 tests/check_security_review.py
+python3 tests/check_routing.py
 ```
 
 `index.json`, `map.json` and `security-review.json` are generated: after changing a reference, an observation, a gap, a pillar, a dimension, a baseline, a use case, a registry entry or the security review map, run `python3 scripts/build_index.py` and commit the result. They are the same content as JSON (contract C20, `avd-assess-index/v1`, `avd-assess-map/v1` and `avd-assess-security-review/v1`, in [contracts/](contracts/README.md)), so the brain, avd-current-state and the standards library read them without a YAML parser.

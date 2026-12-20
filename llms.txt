@@ -1,0 +1,58 @@
+# avd-assess
+
+> Public community organizational second brain for Azure Virtual Desktop and Desktop DevOps: a pinned, verifiable map to Source-of-Truth (SOT) guidance wherever it lives, plus empirical run observations, documented gaps, and foundation contracts. No tools, no copied vendor text, and no tenant data.
+
+## Start Here
+
+- [README](README.md): Overview, citation syntax, releases, and checks
+- [Routing index](routing.yaml): Deterministic intent-to-SOT routing map (`avd-brain-routing/v1`)
+- [Community recipes](recipes/README.md): Composable reasoning workflows citing pinned `ref:`, `obs:`, and `gap:` entries
+- [Golden routing evals](evals/routing-golden.json): Offline regression tests for routing accuracy
+- [Foundation contracts](contracts/README.md): Authoritative schemas (`C11`, `C15`, `C17`, `C19`-`C35`)
+
+## Compiled Knowledge Graph (JSON)
+
+- [index.json](index.json): All pinned references, claims, observations, and gaps (`avd-assess-index/v1`)
+- [map.json](map.json): Pillars, dimensions, baselines, use cases, and gold standards (`avd-assess-map/v1`)
+- [method.json](method.json): Runnable checks, fact dependencies, scoring, and remediation hints (`avd-assess-method/v1`)
+- [endpoints.json](endpoints.json): Required AVD endpoints and probe vantages (`avd-assess-endpoints/v1`)
+- [security-review.json](security-review.json): Security evidence map across public repos (`avd-assess-security-review/v1`)
+
+## Source Maps (YAML)
+
+- [dimensions.yaml](dimensions.yaml): Estate design and assessment dimensions
+- [pillars.yaml](pillars.yaml): Well-Architected pillar taxonomy
+- [baselines.yaml](baselines.yaml): Workload sizing baselines
+- [use-cases.yaml](use-cases.yaml): Common AVD persona and overlay library
+- [gold-standards.yaml](gold-standards.yaml): Reference metric standing registry
+- [endpoints.yaml](endpoints.yaml): Endpoint map source
+- [security-review.yaml](security-review.yaml): Security review map source
+- [benchmarks/profiles.yaml](benchmarks/profiles.yaml): Synthetic and observational benchmark profiles
+
+## Methods
+
+- [Collection](methods/collection.md): What to collect and privacy boundaries
+- [Assessment](methods/assessment.md): Judging collected facts against pinned guidance
+- [Remediation](methods/remediation.md): Turning findings into ordered plans (`C24`)
+- [Targets and benchmarks](methods/targets-benchmarks.md): Numeric targets and benchmark sources
+- [Scoring](methods/scoring.md): Pillar/plane roll-ups and decision readiness
+- [Sample check](methods/sample-check.md): Point-in-time user experience health check
+- [Baseline profile](methods/baseline-profile.md): Host pool baseline profiles by workload class
+- [Tune and rightsize](methods/tune-rightsize.md): Iterative rightsizing loop
+- [Use cases](methods/use-cases.md): Persona, app, and compliance mapping
+- [FinOps](methods/finops.md): Cost optimization and FinOps methodology
+- [Security](methods/security.md): Zero Trust and security review methodology
+- [Entra ID and identity](methods/entra.md): Join, SSO, Conditional Access, and Azure Files Kerberos
+- [Remote protocols](methods/remote-protocols.md): RDP transport, Shortpath, and session settings
+- [Intune and host management](methods/intune.md): Endpoint/host baselines, compliance, and updates
+- [Desktop DevOps](methods/desktop-devops.md): GitOps across AVD, Windows 365, and Intune
+- [Microsoft 365](methods/m365.md): Activation, OneDrive, and Teams optimization
+- [Power Platform](methods/power-platform.md): Low-code governance and DLP policies
+- [Diagnostics](methods/diagnostics.md): Symptom-to-SOT triage and error-code map
+- [Network](methods/network.md): Azure-side and client-side network assessment
+- [Reliability](methods/reliability.md): Zones, backup, continuity, and disaster recovery
+
+## Evidence and Gaps
+
+- [Evidence intake](evidence/README.md): Redacted `C25` benchmark submission rules
+- [Gaps index](gaps/README.md): Areas where no published source covers the method yet

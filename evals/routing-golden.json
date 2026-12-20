@@ -1,0 +1,73 @@
+{
+  "schema": "avd-brain-routing-eval/v1",
+  "cases": [
+    {
+      "query": "assess an avd estate readiness from collection to scoring and remediation plan",
+      "expected_route_id": "assess-estate-readiness",
+      "must_include_files": [
+        "methods/collection.md",
+        "methods/scoring.md",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "how to rightsize and benchmark host pool density using baselines",
+      "expected_route_id": "size-and-benchmark-pools",
+      "must_include_files": [
+        "methods/baseline-profile.md",
+        "gold-standards.yaml",
+        "recipes/rightsize-host-pool.md"
+      ]
+    },
+    {
+      "query": "review zero trust security posture and trusted launch controls",
+      "expected_route_id": "review-security-posture",
+      "must_include_files": [
+        "methods/security.md",
+        "security-review.yaml",
+        "recipes/review-security-posture.md"
+      ]
+    },
+    {
+      "query": "check entra sso conditional access mfa and azure files kerberos",
+      "expected_route_id": "entra-identity-and-kerberos",
+      "must_include_files": [
+        "methods/entra.md",
+        "contracts/fact-register.json"
+      ]
+    },
+    {
+      "query": "troubleshoot rdp shortpath endpoints and private link network transport",
+      "expected_route_id": "network-and-rdp-shortpath",
+      "must_include_files": [
+        "methods/network.md",
+        "endpoints.yaml",
+        "recipes/triage-symptom-to-sot.md"
+      ]
+    },
+    {
+      "query": "desktop devops governance for intune windows 365 m365 and power platform dlp",
+      "expected_route_id": "desktop-devops-intune-win365",
+      "must_include_files": [
+        "methods/desktop-devops.md",
+        "methods/intune.md"
+      ]
+    },
+    {
+      "query": "evaluate bcdr backup availability zones and finops budget cost optimization",
+      "expected_route_id": "reliability-bcdr-and-finops",
+      "must_include_files": [
+        "methods/reliability.md",
+        "methods/finops.md"
+      ]
+    },
+    {
+      "query": "contribute a pinned sot observation or redact evidence intake",
+      "expected_route_id": "triage-and-contribute-sot",
+      "must_include_files": [
+        "evidence/README.md",
+        "recipes/contribute-sot-or-observation.md"
+      ]
+    }
+  ]
+}
