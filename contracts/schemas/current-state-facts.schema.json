@@ -242,7 +242,7 @@
                     "arcAgentDisconnected": { "$ref": "#/$defs/count", "description": "Arc-backed session hosts whose Connected Machine agent status is not Connected" },
                     "cloudDeviceExtensionFailed": { "$ref": "#/$defs/count", "description": "Arc-backed session hosts where Microsoft.AzureVirtualDesktop.CloudDeviceExtension is not Succeeded" },
                     "gpuMaxSessionOver25": { "$ref": "#/$defs/count", "description": "NVIDIA GPU hosts in a pooled host pool whose maxSessionLimit exceeds 25 concurrent users" },
-                    "managedIdentityBroadRbac": { "$ref": "#/$defs/count", "description": "Session host VMs carrying managed identities with write or broad Azure RBAC assignments reachable via IMDS" },
+                    "managedIdentityBroadRbac": { "$ref": "#/$defs/count", "description": "Session host VMs whose managed identity holds Owner, Contributor, User Access Administrator, Role Based Access Control Administrator, any subscription- or management-group-scoped role assignment, or data-plane secret/write roles (Key Vault Secrets User/Officer/Administrator, Storage Blob Data Contributor/Owner, Virtual Machine Contributor) reachable via IMDS; excludes zero-RBAC DCR/DCE monitoring identities" },
                     "wdacOrAppLockerEnforced": { "$ref": "#/$defs/count", "description": "Session host VMs with App Control for Business (WDAC) or AppLocker enforcement verified" }
                   }
                 },
@@ -363,7 +363,9 @@
               "activityLogAlerts": { "$ref": "#/$defs/count", "description": "Total active Activity Log Alert rules in the subscription (all types, toward the 100-rule limit)" },
               "serviceHealthAlerts": { "$ref": "#/$defs/count" },
               "overQuotaAlertConfigured": { "$ref": "#/$defs/flag", "description": "Whether a real-time alert rule monitors _LogOperation OverQuota spikes" },
-              "preauthorizedContainmentEnabled": { "$ref": "#/$defs/flag", "description": "Whether opt-in deterministic non-LLM L1 single-host containment is enabled" }
+              "preauthorizedContainmentEnabled": { "$ref": "#/$defs/flag", "description": "Whether opt-in deterministic non-LLM L1 single-host containment is enabled" },
+              "canaryHostPoolCount": { "$ref": "#/$defs/count", "description": "Count of empty AVD host pools tagged avd-security-canary=true (metadata only; excluded from data-plane sweeps)" },
+              "ghostTrapCount": { "$ref": "#/$defs/count", "description": "Count of isolated Ghost Trap canary session-host fixtures tagged avd-security-canary=true (metadata only)" }
             }
           },
           "policy": {
