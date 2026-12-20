@@ -15,6 +15,7 @@ How to judge an estate's security against what Microsoft publishes for AVD. It i
 9. **Tag each finding twice:** the checklist item and pillar for the score, and the security benchmark control for a security reader (`ref:mcsb-avd-baseline#ES-1`, `gap:security-scope`).
 10. **Repeat on a cadence** and compare with the last run, as for every other pillar (`ref:waf-review-assessment#milestones`).
 11. **Walk high-leverage attack surface reduction from attacker starting points:** apply a defensive-minimalism lens (`ref:lasr#layered-model`, `ref:lasr#starting-points`) alongside baseline checks to evaluate a compromised user session, stolen credentials or internet access, and a compromised CI or operations agent (`gap:defensive-minimalism-starting-points`), treating the working draft as a complementary review prompt rather than a fixed score (`ref:lasr#working-draft`).
+12. **Apply Time-Based Security (`P > D + R`) against automated probing:** pair preventive east-west isolation and egress restriction with burst-aware capped-SIEM visibility, opt-in decoy canaries excluded from automated data-plane sweeps, and pre-authorized deterministic non-LLM single-host containment with 15-minute auto-revert and L3 token-revocation re-admission (`ref:lasr#starting-points`, `gap:aof-defensible-architecture`).
 
 ## Where security lives in the family
 

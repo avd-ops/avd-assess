@@ -2859,6 +2859,88 @@
       "landingZone": []
     },
     {
+      "id": "security.session-host-east-west-isolation",
+      "area": "security",
+      "pillar": "security-posture",
+      "title": "Session-host intra-subnet east-west isolation",
+      "decides": "Whether NSG rules deny direct host-to-host traffic inside the session-host subnet to block lateral probing.",
+      "home": {
+        "decision": "proposed:hostPool.security",
+        "facts": []
+      },
+      "baseline": {
+        "standing": "gap",
+        "claims": [
+          "ref:lasr#starting-points",
+          "gap:aof-defensible-architecture"
+        ],
+        "says": "Deny intra-subnet east-west traffic between pooled session hosts while preserving reverse-connect RDP and private-endpoint FSLogix paths."
+      },
+      "measure": "fact",
+      "landingZone": []
+    },
+    {
+      "id": "security.canary-deception",
+      "area": "security",
+      "pillar": "security-posture",
+      "title": "Canary deception with scanner exclusion",
+      "decides": "Whether opt-in Honey Key Vault decoys are deployed with control-plane alerts and excluded from automated data-plane posture sweeps.",
+      "home": {
+        "decision": "proposed:hostPool.security",
+        "facts": []
+      },
+      "baseline": {
+        "standing": "gap",
+        "claims": [
+          "gap:aof-defensible-architecture"
+        ],
+        "says": "Deploy opt-in canary resources tagged for mandatory exclusion from scheduled posture probes to catch systematic probing without false alarms."
+      },
+      "measure": "fact",
+      "landingZone": []
+    },
+    {
+      "id": "security.preauthorized-l1-containment",
+      "area": "security",
+      "pillar": "security-posture",
+      "title": "Pre-authorized deterministic L1 single-host containment",
+      "decides": "Whether an opt-in, non-LLM Azure Automation runbook is configured for dual-signal, availability-floor-checked, 15-minute auto-reverting single-host isolation.",
+      "home": {
+        "decision": "proposed:hostPool.security",
+        "facts": []
+      },
+      "baseline": {
+        "standing": "gap",
+        "claims": [
+          "gap:aof-defensible-architecture"
+        ],
+        "says": "Keep containment strictly non-LLM, single-host, reversible, and IMDS-blocking, with L3 operator confirmation before re-admitting a drained host."
+      },
+      "measure": "fact",
+      "landingZone": []
+    },
+    {
+      "id": "security.siem-burst-overquota-paging",
+      "area": "security",
+      "pillar": "monitoring",
+      "title": "SIEM burst cap-exhaustion paging and flow-log visibility",
+      "decides": "Whether unexpected Log Analytics daily-cap saturation triggers paging and whether subnet flow logs preserve client-to-host visibility.",
+      "home": {
+        "decision": "proposed:hostPool.security",
+        "facts": []
+      },
+      "baseline": {
+        "standing": "gap",
+        "claims": [
+          "ref:lasr#starting-points",
+          "gap:aof-defensible-architecture"
+        ],
+        "says": "Keep cold-lake Blob exports independent of Log Analytics daily caps, flag unexpected OverQuota spikes, and verify gateway/subnet visibility scope."
+      },
+      "measure": "fact",
+      "landingZone": []
+    },
+    {
       "id": "encryption.disks",
       "area": "encryption",
       "pillar": "security-posture",
