@@ -5,7 +5,7 @@
   "lastReviewed": "2026-12-21",
   "disclaimer": "Community research project. Not affiliated with, endorsed by, or supported by the author's employer, Liquidware, ServiceNow, or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.",
   "summary": {
-    "total": 52,
+    "total": 53,
     "byCategory": {
       "adjacent": 3,
       "app-streaming": 3,
@@ -14,7 +14,7 @@
       "enterprise-vdi-daas": 8,
       "hybrid-broker": 2,
       "managed-daas": 3,
-      "microsoft-native": 5,
+      "microsoft-native": 6,
       "microsoft-native-iac": 2,
       "native-avd-management": 7,
       "open-source-accelerator": 5,
@@ -23,27 +23,27 @@
       "specialized-vdi": 2
     },
     "byDevStatus": {
-      "acquired-active": 2,
-      "active": 32,
-      "active-ga": 7,
+      "acquired-active": 1,
+      "active": 30,
+      "active-ga": 8,
       "dormant": 1,
       "maintenance": 3,
-      "retired": 4,
-      "retiring": 1,
+      "retired": 5,
+      "retiring": 3,
       "transitioning": 1,
       "withdrawn": 1
     },
     "byBenchmarkEligibility": {
-      "eligible-phase5-byo-adapter": 24,
+      "eligible-phase5-byo-adapter": 22,
       "eligible-v1-native": 1,
       "eligible-v2-external-attach": 17,
       "out-of-scope-adjacent": 2,
-      "out-of-scope-retired": 8
+      "out-of-scope-retired": 11
     },
     "byBenchmarkStatus": {
       "adapter-ready": 6,
-      "not-applicable": 10,
-      "untested": 36
+      "not-applicable": 13,
+      "untested": 34
     }
   },
   "solutions": [
@@ -58,6 +58,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/overview",
       "notes": "Native AVD ARM; customer or tooling owns VM lifecycle; rough portal UX if you do not already know the prerequisites."
     },
     {
@@ -71,20 +72,36 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/host-pool-management-approaches",
       "notes": "Native AVD ARM manages VM lifecycle, rolling updates, and create/delete scaling; preview API/PS parity continues evolving."
     },
     {
-      "id": "avd-hybrid-azure-local",
-      "name": "AVD Hybrid (Azure Local and Windows Server 2025 via Azure Arc)",
+      "id": "avd-on-azure-local",
+      "name": "AVD on Azure Local (formerly Azure Stack HCI)",
       "category": "microsoft-native",
       "devStatus": "active-ga",
-      "devStatusDetail": "Active (GA Sep 2026; Gov/China preview)",
+      "devStatusDetail": "Active (GA; Azure Gov preview)",
       "lastReviewed": "2026-12-21",
       "controlPlane": "native-avd-hybrid",
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
-      "notes": "Azure control plane with on-prem or edge session hosts; Session Host Configuration not supported on Azure Local."
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/azure-local-overview",
+      "notes": "Azure AVD control plane with session hosts on Azure Local (23H2+); supports Windows 10/11 Enterprise multi-session; not an Arc-enabled service; Session Host Configuration not supported."
+    },
+    {
+      "id": "avd-hybrid",
+      "name": "AVD Hybrid (Azure Arc-enabled servers)",
+      "category": "microsoft-native",
+      "devStatus": "active-ga",
+      "devStatusDetail": "Active (GA Sep 2026)",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "native-avd-hybrid",
+      "benchmarkEligibility": "eligible-phase5-byo-adapter",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/hybrid-overview",
+      "notes": "Azure AVD control plane over on-prem VMs or headless servers via Azure Arc extension; does not support Windows 10/11 Enterprise multi-session, autoscale, power management, Start VM on Connect, or Session Host Configuration."
     },
     {
       "id": "avd-extended-zones",
@@ -97,6 +114,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/azure-extended-zones",
       "notes": "Native AVD ARM in metro or edge zones for low latency or data residency."
     },
     {
@@ -110,6 +128,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/powershell/module/az.desktopvirtualization/",
       "notes": "First-party CLI and scripting surface over native AVD ARM."
     },
     {
@@ -123,6 +142,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://azure.github.io/Azure-Verified-Modules/",
       "notes": "Standardized Well-Architected Bicep and Terraform resource and pattern modules."
     },
     {
@@ -136,6 +156,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/overview",
       "notes": "Direct declarative templates over native AVD ARM with full customer ownership."
     },
     {
@@ -149,6 +170,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://github.com/Azure/FederalAVD",
       "notes": "Modular Commercial/Gov/Secret/Top Secret engine migrating into Azure/avdaccelerator."
     },
     {
@@ -162,6 +184,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://github.com/Azure/avdaccelerator/issues/877",
       "notes": "Legacy monolithic release being preserved as next-gen imports FederalAVD."
     },
     {
@@ -175,6 +198,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://github.com/Azure/RDS-Templates",
       "notes": "Servicing PRs only; superseded by AVM and Accelerator for new builds."
     },
     {
@@ -188,6 +212,7 @@
       "benchmarkEligibility": "eligible-v1-native",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-sandbox-batch",
+      "sourceUrl": "https://github.com/avd-ops/avd-landing-zone",
       "notes": "Cloud-native Bicep in maintenance mode; portal and non-Azure control-plane overlays remain active."
     },
     {
@@ -201,6 +226,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://github.com/avd-ops/avd-hcl",
       "notes": "History preserved; no OpenTofu port planned. Use AVM or FederalAVD."
     },
     {
@@ -214,6 +240,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://www.itprocloud.com/",
       "notes": "Native Windows GUI utility for direct AVD provisioning and golden image workflows."
     },
     {
@@ -227,6 +254,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://github.com/srozemuller/AzAvd",
       "notes": "Community PowerShell automation module wrapping AVD workflows."
     },
     {
@@ -240,6 +268,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://getnerdio.com/",
       "notes": "Native AVD, Windows 365, and Intune automation inside customer subscriptions."
     },
     {
@@ -253,6 +282,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://www.loginvsi.com/company/company-news/login-vsi-acquires-hydra-bringing-cost-efficient-streamlined-avd-management-to-everyone/",
       "notes": "Lean web plane for AVD, Windows 365, and hybrid hosts; free community tier and concurrent licensing."
     },
     {
@@ -266,6 +296,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://atlasavd.com/",
       "notes": "Flat per-tenant pricing, image staging and rollbacks, and independent autoscaling inside customer tenants."
     },
     {
@@ -279,6 +310,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://tehama.io/",
       "notes": "Turnkey Marketplace AVD environments with perimeter governance, Entra ID, and Intune integration."
     },
     {
@@ -292,6 +324,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://mycloudit.com/",
       "notes": "Multi-tenant AVD and RDS deployment, cost tracking, and operational automation."
     },
     {
@@ -305,6 +338,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://www.flexxible.com/",
       "notes": "Digital workspace automation, provisioning, and DEX telemetry for AVD."
     },
     {
@@ -318,6 +352,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://www.trugrid.com/",
       "notes": "Zero-trust MFA access and simplified AD/gateway setup in front of Azure multi-session VMs."
     },
     {
@@ -331,7 +366,8 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "citrix-daas",
-      "notes": "Vendor control plane (MCS/PVS) and HDX protocol; Microsoft-approved multi-session integration."
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/windows-multisession-faq",
+      "notes": "Vendor control plane (MCS/PVS) and HDX protocol; Microsoft-approved multi-session provider alongside Omnissa."
     },
     {
       "id": "omnissa-horizon-cloud-azure",
@@ -344,7 +380,8 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "omnissa-horizon",
-      "notes": "Spun out from Broadcom; Blast Extreme, App Volumes, and hybrid Horizon bridging on Azure."
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/windows-multisession-faq",
+      "notes": "Spun out from Broadcom; Blast Extreme, App Volumes, and hybrid Horizon bridging on Azure; Microsoft-approved multi-session provider alongside Citrix DaaS."
     },
     {
       "id": "parallels-ras",
@@ -357,20 +394,22 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "parallels-ras",
+      "sourceUrl": "https://www.parallels.com/",
       "notes": "Integrates with native AVD or runs its own RAS delivery plane with concurrent licensing."
     },
     {
       "id": "parallels-secure-workspace",
       "name": "Parallels Secure Workspace (formerly Awingu)",
       "category": "enterprise-vdi-daas",
-      "devStatus": "acquired-active",
-      "devStatusDetail": "Active (acquired by Alludo 2022; rebranded 2023)",
+      "devStatus": "retiring",
+      "devStatusDetail": "Approaching EOL (new licenses ended Oct 31, 2026; final EOL Nov 30, 2028)",
       "lastReviewed": "2026-12-21",
       "controlPlane": "vendor-control-plane",
-      "benchmarkEligibility": "eligible-phase5-byo-adapter",
-      "benchmarkStatus": "untested",
-      "targetAdapter": "byo-external-attach",
-      "notes": "Browser-based unified workspace and secure remote access complementing Parallels RAS."
+      "benchmarkEligibility": "out-of-scope-retired",
+      "benchmarkStatus": "not-applicable",
+      "targetAdapter": "none",
+      "sourceUrl": "https://kb.parallels.com/en/129392",
+      "notes": "Browser-based unified workspace (formerly Awingu) approaching EOL; Parallels directs customers to Parallels RAS or Parallels Browser Isolation."
     },
     {
       "id": "workspot",
@@ -383,6 +422,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.workspot.com/",
       "notes": "Cloud-native multi-region SaaS control plane orchestrating pooled, persistent, and GPU Azure desktops."
     },
     {
@@ -396,6 +436,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.dizzion.com/",
       "notes": "Multi-cloud, browser-first DaaS control plane spanning Azure and other clouds."
     },
     {
@@ -409,6 +450,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://leostream.com/",
       "notes": "Vendor-agnostic broker spanning Azure VMs, hybrid hypervisors, and physical workstations."
     },
     {
@@ -422,6 +464,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://udsenterprise.com/",
       "notes": "Multi-platform VDI broker with native Azure and AVD integration."
     },
     {
@@ -435,6 +478,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.accops.com/",
       "notes": "Digital workspace and ZTNA gateway suite supporting Azure-hosted apps and desktops."
     },
     {
@@ -448,6 +492,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.inuvika.com/",
       "notes": "Lighter-weight virtual app and desktop delivery platform supporting Azure workloads."
     },
     {
@@ -461,6 +506,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.anunta.com/platforms/desktopready/",
       "notes": "Turnkey managed DaaS and AVD deployment and operations platform built on Azure."
     },
     {
@@ -474,6 +520,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.dincloud.com/",
       "notes": "Managed cloud desktop and workspace delivery integrated into ATSG's portfolio."
     },
     {
@@ -487,6 +534,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://v2cloud.com/",
       "notes": "Turnkey SMB/MSP cloud desktops (Windows and Ubuntu Linux) with automated VM management."
     },
     {
@@ -500,6 +548,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.apporto.com/",
       "notes": "Fully managed, zero-client HTML5 cloud workspaces and virtual labs."
     },
     {
@@ -513,33 +562,36 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.cameyo.com/",
       "notes": "Cloud-native Windows app publishing directly to HTML5 browsers and ChromeOS from Azure."
     },
     {
       "id": "hp-anyware",
       "name": "HP Anyware (formerly Teradici)",
       "category": "specialized-vdi",
-      "devStatus": "active",
-      "devStatusDetail": "Active",
+      "devStatus": "retiring",
+      "devStatusDetail": "End of life (new sales ended May 7, 2026; final EOL Oct 31, 2029)",
       "lastReviewed": "2026-12-21",
       "controlPlane": "vendor-control-plane",
-      "benchmarkEligibility": "eligible-phase5-byo-adapter",
-      "benchmarkStatus": "untested",
-      "targetAdapter": "byo-external-attach",
-      "notes": "PCoIP streaming for GPU-heavy CAD/VFX/media workstations on Azure VMs (alternative to native AVD)."
+      "benchmarkEligibility": "out-of-scope-retired",
+      "benchmarkStatus": "not-applicable",
+      "targetAdapter": "none",
+      "sourceUrl": "https://anyware.hp.com/hp-anyware-end-of-life",
+      "notes": "PCoIP workstation streaming (formerly Teradici) in end-of-life phase; renewals through Oct 31, 2027 (1-yr max) and multi-year support ends Oct 31, 2029."
     },
     {
       "id": "cloudalize",
       "name": "Cloudalize",
       "category": "specialized-vdi",
-      "devStatus": "active",
-      "devStatusDetail": "Active (GPU cloud / edge aligned)",
+      "devStatus": "retired",
+      "devStatusDetail": "Bankrupt (Feb 9, 2024; assets acquired by Radian Arc)",
       "lastReviewed": "2026-12-21",
-      "controlPlane": "vendor-control-plane",
-      "benchmarkEligibility": "eligible-phase5-byo-adapter",
-      "benchmarkStatus": "untested",
-      "targetAdapter": "byo-external-attach",
-      "notes": "GPU-powered cloud workstations for CAD, BIM, and 3D rendering."
+      "controlPlane": "legacy-retired",
+      "benchmarkEligibility": "out-of-scope-retired",
+      "benchmarkStatus": "not-applicable",
+      "targetAdapter": "none",
+      "sourceUrl": "https://www.faillissementsdossier.be/faillissement/1790854/cloudalize",
+      "notes": "Cloudalize NV entered bankruptcy in Ghent on Feb 9, 2024; technology and GPU cloud assets were acquired out of insolvency by Radian Arc."
     },
     {
       "id": "thinfinity",
@@ -552,6 +604,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.cybelesoft.com/",
       "notes": "Clientless HTML5 remote access and multi-cloud VDI alternative."
     },
     {
@@ -565,6 +618,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.graphon.com/",
       "notes": "Alternative Windows app publishing platform without full native RDS/AVD session layers."
     },
     {
@@ -578,6 +632,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.tsplus.net/",
       "notes": "Lightweight remote access and HTML5 app publishing for Windows hosts."
     },
     {
@@ -591,6 +646,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://kasmweb.com/",
       "notes": "Container-streaming and DLP/isolation layer that can front-end AVD and Windows 365."
     },
     {
@@ -604,6 +660,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://guacamole.apache.org/",
       "notes": "Actively maintained clientless HTML5 gateway for RDP, SSH, and VNC."
     },
     {
@@ -617,6 +674,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://github.com/cedrozor/myrtille",
       "notes": "Reference open-source HTML5/WebSocket RDP gateway; no recent upstream commits."
     },
     {
@@ -630,6 +688,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/whats-new",
       "notes": "Original non-ARM AVD control plane; superseded by ARM-based AVD."
     },
     {
@@ -643,6 +702,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://learn.microsoft.com/en-us/lifecycle/products/azure-remoteapp",
       "notes": "Early Microsoft hosted RemoteApp service; predecessor era to WVD/AVD."
     },
     {
@@ -656,6 +716,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://learn.microsoft.com/azure/lab-services/lab-services-overview",
       "notes": "Managed classroom/training labs; Microsoft directs adopters to AVD or Windows 365."
     },
     {
@@ -669,6 +730,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://www.crn.com/news/cloud/netapp-shuts-down-its-spot-pc-vdi-business",
       "notes": "Discontinued prior to Flexera's 2025 Spot FinOps acquisition."
     },
     {
@@ -682,6 +744,7 @@
       "benchmarkEligibility": "out-of-scope-retired",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://www.ericom.com/support",
       "notes": "Virtualization suite withdrawn from sale; vendor pivoted to Zero Trust / RBI."
     },
     {
@@ -695,6 +758,7 @@
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "windows365",
+      "sourceUrl": "https://learn.microsoft.com/windows-365/",
       "notes": "Fixed-price managed Cloud PCs; distinct service from AVD host pools, tracked for Phase 5 comparison."
     },
     {
@@ -708,6 +772,7 @@
       "benchmarkEligibility": "out-of-scope-adjacent",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://www.venn.com/",
       "notes": "Local endpoint app isolation alternative to hosting remote Azure VDI desktops."
     },
     {
@@ -721,6 +786,7 @@
       "benchmarkEligibility": "out-of-scope-adjacent",
       "benchmarkStatus": "not-applicable",
       "targetAdapter": "none",
+      "sourceUrl": "https://www.igel.com/about-us/press-releases/igel-acquires-stratodesk-expanding-its-customer-base-and-strengthening-its-team-in-secure-endpoint-computing/",
       "notes": "Hardware-agnostic Linux endpoint OS supporting AVD and Windows 365 clients."
     }
   ]

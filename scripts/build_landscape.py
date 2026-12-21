@@ -129,8 +129,11 @@ def render_markdown(payload):
         cat = CATEGORY_LABELS.get(item["category"], item["category"])
         el = ELIGIBILITY_LABELS.get(item["benchmarkEligibility"], item["benchmarkEligibility"])
         st = STATUS_LABELS.get(item["benchmarkStatus"], item["benchmarkStatus"])
+        name_cell = _esc_md(item["name"])
+        if item.get("sourceUrl"):
+            name_cell = f"[{name_cell}]({item['sourceUrl']})"
         lines.append(
-            f"| {_esc_md(item['name'])} | {_esc_md(cat)} | {_esc_md(item['devStatusDetail'])} | "
+            f"| {name_cell} | {_esc_md(cat)} | {_esc_md(item['devStatusDetail'])} | "
             f"{_esc_md(el)} | {_esc_md(st)} | `{item['targetAdapter']}` | {_esc_md(item['notes'])} |"
         )
     lines.extend([
