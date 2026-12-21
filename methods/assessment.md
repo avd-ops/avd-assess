@@ -7,14 +7,14 @@ How to judge what was collected against published recommendations. avd-current-s
 Microsoft publishes no single AVD assessment standard, so the method starts from three public sources, each for one job (the numbers a healthy estate should hit are the separate [baseline profile](baseline-profile.md)):
 
 - **Scope** (what an assessment must answer): the Cloud Adoption Framework's AVD assessment questions (`ref:caf-avd-assess`). Microsoft is retiring that page; the pin keeps it.
-- **Items** (what to check, with short IDs, pillar and severity): the AVD review checklist (`ref:review-checklists-avd`), with APRL through WARA for reliability (`ref:aprl-desktop-virtualization`, `ref:wara`).
+- **Items** (what to check, with short IDs, pillar and severity): the AVD review checklist (`ref:review-checklists-avd`), with APRL resource and workload recommendations through WARA for reliability (`ref:aprl-desktop-virtualization`, `ref:aprl-specialized-avd`, `ref:wara`).
 - **Questionnaire** (the design-choice self-assessment): the Well-Architected Review, core plus the AVD workload review (`ref:waf-review-assessment#avd-workload-review`).
 
 Everything else here builds on those three: evidence mapped to items, measured targets, scoring and our own observations.
 
 ## Method
 
-1. **Start from Microsoft's lists, not ours:** the AVD review checklist for all pillars (`ref:review-checklists-avd`) and APRL through WARA for reliability (`ref:aprl-desktop-virtualization`, `ref:wara#collector-avd-json`).
+1. **Start from Microsoft's lists, not ours:** the AVD review checklist for all pillars (`ref:review-checklists-avd`) and APRL resource and workload recommendations through WARA for reliability (`ref:aprl-desktop-virtualization`, `ref:aprl-specialized-avd`, `ref:wara#collector-avd-json`).
    Where PSRule for Azure, which avd-landing-zone runs on its templates, has a rule for the same item, cite its rule ID beside the item so both name one thing (`ref:psrule-azure`, `gap:checklist-mapping`).
 2. **Map each item to the facts that decide it**, and leave the rest `unknown` with the data they would need (`gap:checklist-mapping`).
 3. **Give each check one of five outcomes:** pass, warn (a trade-off to review), gap, unknown, or not-applicable (when the check's control plane was not collected or was scoped out via intake). Unknown is never guessed, and a model never decides an outcome (`gap:scoring`).
