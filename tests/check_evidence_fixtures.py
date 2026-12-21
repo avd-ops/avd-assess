@@ -183,6 +183,39 @@ with tempfile.TemporaryDirectory() as tmp:
     if not any("cannot be self-declared" in p for p in check_evidence.check(self_fv_path)):
         errors.append("self-declared experiment.maturity 'field-validated' must be refused")
 
+    # Verify additive FederalAVD C25 environment fields and enum validation
+    good_fed = json.loads(json.dumps(base_c25))
+    good_fed["environment"].update(
+        {
+            "cloud": "usgov",
+            "hostPoolManagement": "standard",
+            "securityType": "ConfidentialVM",
+            "diskEncryption": "cvm-cmk",
+            "stigBaseline": "dod-stig",
+            "fslogixContainerMode": "ProfileOfficeContainer",
+            "profileStorageSku": "PremiumV2_ZRS",
+            "profileAuth": "entra-kerberos-cloud-only",
+            "wdotProfile": "federalavd-optimize",
+            "privateLinkTopology": "enabled-for-clients-only",
+        }
+    )
+    fed_path = Path(tmp) / f"{good_fed['id']}.json"
+    fed_path.write_text(json.dumps(good_fed), encoding="utf-8")
+    for p in check_evidence.check(fed_path):
+        errors.append(f"valid FederalAVD-aligned C25 should pass: {p}")
+
+    bad_fed = json.loads(json.dumps(good_fed))
+    bad_fed["environment"]["cloud"] = "invalid"
+    bad_fed["environment"]["hostPoolManagement"] = "custom"
+    bad_fed_path = Path(tmp) / f"{bad_fed['id']}.json"
+    bad_fed_path.write_text(json.dumps(bad_fed), encoding="utf-8")
+    bad.append(bad_fed_path)
+    bad_fed_probs = check_evidence.check(bad_fed_path)
+    if not any("cloud" in p for p in bad_fed_probs):
+        errors.append("invalid C25 environment.cloud should be refused")
+    if not any("hostPoolManagement" in p for p in bad_fed_probs):
+        errors.append("invalid C25 environment.hostPoolManagement should be refused")
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")

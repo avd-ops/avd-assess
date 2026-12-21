@@ -243,8 +243,35 @@
             "custom-unoptimized"
           ]
         },
+        "cloud": {
+          "enum": ["commercial", "usgov", "ussec", "usnat"]
+        },
+        "hostPoolManagement": {
+          "enum": ["standard", "automated"]
+        },
+        "securityType": {
+          "enum": ["Standard", "TrustedLaunch", "ConfidentialVM"]
+        },
+        "diskEncryption": {
+          "enum": ["pmk", "cmk", "pmk-and-cmk", "cvm-cmk"]
+        },
+        "stigBaseline": {
+          "enum": ["none", "dod-stig", "cis", "custom"]
+        },
+        "fslogixContainerMode": {
+          "enum": [
+            "ProfileContainer",
+            "ProfileOfficeContainer",
+            "CloudCacheProfileContainer",
+            "CloudCacheProfileOfficeContainer",
+            "none"
+          ]
+        },
+        "privateLinkTopology": {
+          "enum": ["none", "enabled-for-clients-only", "private-only"]
+        },
         "wdotProfile": {
-          "enum": ["avd-ops-reviewed-v1", "wdot-default", "none", "other"]
+          "enum": ["avd-ops-reviewed-v1", "federalavd-optimize", "wdot-default", "none", "other"]
         },
         "defenderCacheMaintained": {
           "type": "boolean"
@@ -266,6 +293,10 @@
             "Standard_LRS",
             "Standard_GZRS",
             "Standard_GRS",
+            "StandardV2_LRS",
+            "StandardV2_ZRS",
+            "PremiumV2_LRS",
+            "PremiumV2_ZRS",
             "ANF_Standard",
             "ANF_Premium",
             "ANF_Ultra",
@@ -273,7 +304,15 @@
           ]
         },
         "profileAuth": {
-          "enum": ["entra-kerberos", "ad-ds", "entra-ds", "none"]
+          "enum": [
+            "entra-kerberos",
+            "entra-kerberos-cloud-only",
+            "entra-kerberos-hybrid",
+            "ad-ds",
+            "entra-ds",
+            "storage-key",
+            "none"
+          ]
         },
         "smbChannelEncryption": {
           "enum": [
