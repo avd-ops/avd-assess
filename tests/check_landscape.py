@@ -53,6 +53,11 @@ if not errors:
         elig = s.get("benchmarkEligibility")
         status = s.get("benchmarkStatus")
         adapter = s.get("targetAdapter")
+        source_url = s.get("sourceUrl")
+        expect(
+            isinstance(source_url, str) and source_url.startswith("https://"),
+            f"{sid}: missing or invalid https:// sourceUrl",
+        )
         if elig.startswith("out-of-scope-"):
             expect(status == "not-applicable", f"{sid}: out-of-scope must have benchmarkStatus=not-applicable, got {status}")
             expect(adapter == "none", f"{sid}: out-of-scope must have targetAdapter=none, got {adapter}")
