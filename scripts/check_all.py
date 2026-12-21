@@ -21,6 +21,8 @@ CHECKS = [
     ["scripts/check_evidence.py"],
     ["scripts/build_benchmarks.py", "--check"],
     ["tests/check_benchmarks.py"],
+    ["scripts/build_landscape.py", "--check"],
+    ["tests/check_landscape.py"],
     ["tests/check_evidence_fixtures.py"],
     ["tests/check_evidence_issue.py"],
     ["tests/check_pin_check.py"],

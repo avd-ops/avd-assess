@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-deployment-landscape/v1.json",
+  "title": "avd-deployment-landscape/v1: maintained catalog of AVD deployment options and benchmark coverage",
+  "description": "Catalog of active, transitioning, retired, and adjacent Azure Virtual Desktop deployment solutions, tracking development status alongside avd-benchmark eligibility, adapter mapping, and empirical coverage. Neutral technical identification only per avd-ops Decision 0036.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "lastReviewed",
+    "disclaimer",
+    "summary",
+    "solutions"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "avd-deployment-landscape/v1"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lastReviewed": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "byCategory",
+        "byDevStatus",
+        "byBenchmarkEligibility",
+        "byBenchmarkStatus"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "byCategory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "byDevStatus": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "byBenchmarkEligibility": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "byBenchmarkStatus": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "solutions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "category",
+          "devStatus",
+          "devStatusDetail",
+          "lastReviewed",
+          "controlPlane",
+          "benchmarkEligibility",
+          "benchmarkStatus",
+          "targetAdapter",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "microsoft-native",
+              "microsoft-native-iac",
+              "open-source-accelerator",
+              "community-tool",
+              "native-avd-management",
+              "enterprise-vdi-daas",
+              "hybrid-broker",
+              "managed-daas",
+              "browser-first-daas",
+              "app-streaming",
+              "specialized-vdi",
+              "open-source-gateway",
+              "retired-legacy",
+              "adjacent"
+            ]
+          },
+          "devStatus": {
+            "enum": [
+              "active-ga",
+              "active",
+              "transitioning",
+              "maintenance",
+              "dormant",
+              "retiring",
+              "retired",
+              "withdrawn",
+              "acquired-active"
+            ]
+          },
+          "devStatusDetail": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lastReviewed": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "controlPlane": {
+            "enum": [
+              "native-avd-arm",
+              "native-avd-hybrid",
+              "vendor-control-plane",
+              "hybrid-broker",
+              "html5-gateway",
+              "saas-enclave-adjacent",
+              "legacy-retired"
+            ]
+          },
+          "benchmarkEligibility": {
+            "enum": [
+              "eligible-v1-native",
+              "eligible-v2-external-attach",
+              "eligible-phase5-byo-adapter",
+              "out-of-scope-retired",
+              "out-of-scope-adjacent"
+            ]
+          },
+          "benchmarkStatus": {
+            "enum": [
+              "adapter-ready",
+              "untested",
+              "pilot",
+              "replicated",
+              "not-applicable"
+            ]
+          },
+          "targetAdapter": {
+            "enum": [
+              "avd-sandbox-batch",
+              "avd-external-attach",
+              "windows365",
+              "citrix-daas",
+              "omnissa-horizon",
+              "parallels-ras",
+              "byo-external-attach",
+              "none"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "corpusGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "deprecated": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "since",
+              "replacedBy"
+            ],
+            "properties": {
+              "since": {
+                "type": "string",
+                "minLength": 1
+              },
+              "replacedBy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

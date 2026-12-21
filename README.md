@@ -35,6 +35,7 @@ Where it sits in the family: [avd-landing-zone](https://github.com/avd-ops/avd-l
 | [Assessment](methods/assessment.md) | How to judge what was collected against published recommendations |
 | [Remediation](methods/remediation.md) | How reviewed findings become an ordered plan of landing zone changes (contract C24) |
 | [Targets and benchmarks](methods/targets-benchmarks.md) | What good looks like, as numbers with their sources |
+| [AVD deployment landscape](benchmarks/deployment-landscape.md) | Maintained catalog of active, retired, and adjacent AVD deployment options, dev statuses, and `avd-benchmark` eligibility/coverage ([JSON](benchmarks/deployment-landscape.json)) |
 | [Scoring](methods/scoring.md) | How outcomes roll up, and which design decisions the evidence can support |
 | [Sample check](methods/sample-check.md) | A short, point-in-time health check of measured user experience, built on the four above |
 | [Baseline profile](methods/baseline-profile.md) | What good looks like for a host pool of each workload class: experience, utilization, density |
