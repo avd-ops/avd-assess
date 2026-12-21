@@ -36,6 +36,7 @@ PROFILE = "avd-assess-bundle/v1"
 # a folder; '**' crosses folders.
 INCLUDE = [
     "index.json", "method.json", "map.json", "security-review.json", "endpoints.json",
+    "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
     "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
     "methods/*.md", "gaps/*.md", "contracts/README.md", "README.md", "LICENSE", "NOTICE",
@@ -59,6 +60,7 @@ DOCUMENTS = {
     "contracts/fact-register.json": ("fact-register", ["/facts/*/id", "/decisions/*/id"]),
     "contracts/run-use-cases.json": ("run-use-cases", ["/useCases/*/id"]),
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),
+    "benchmarks/deployment-landscape.json": ("deployment-landscape", ["/solutions/*/id"]),
 }
 # Schemas whose documents carry no top-level schema string (a journal line has 'v' instead).
 SCHEMA_NAMES = {"contracts/schemas/run-journal.schema.json": "avd-run-journal",
@@ -271,9 +273,12 @@ def allowlist(files, path):
 
 def leak_scan(files, wording):
     """GUIDs not in tests/public-ids.txt, emails, IPv4 addresses not in tests/public-ipv4.txt, non-ASCII
-    bytes, and the third-party product names in tests/wording.json (section 7, step 4)."""
+    bytes, and any banned names or prohibited endorsement/SLA phrases in tests/wording.json."""
     ids, ips = allowlist(files, "tests/public-ids.txt"), allowlist(files, "tests/public-ipv4.txt")
-    banned = re.compile(r"(?<![\w-])(" + "|".join(re.escape(t) for t in wording["banned"]) + r")(?![\w-])", re.I)
+    banned_terms = wording.get("banned") or []
+    claim_terms = wording.get("prohibitedClaims") or []
+    banned = re.compile(r"(?<![\w-])(" + "|".join(re.escape(t) for t in banned_terms) + r")(?![\w-])", re.IGNORECASE) if banned_terms else None
+    claims = re.compile(r"(?<![\w-])(" + "|".join(re.escape(t) for t in claim_terms) + r")(?![\w-])", re.IGNORECASE) if claim_terms else None
     errors = []
     for p, b in sorted(files.items()):
         bad = next((i for i, c in enumerate(b) if c > 127), None)
@@ -289,9 +294,14 @@ def leak_scan(files, wording):
             for ip in IPV4.findall(line):
                 if all(int(o) <= 255 for o in ip.split(".")) and ip not in ips:
                     errors.append(f"{p}:{n}: IPv4 address {ip} is not in tests/public-ipv4.txt")
-            m = banned.search(line)
-            if m:
-                errors.append(f"{p}:{n}: names {m.group(1)!r} (tests/wording.json)")
+            if banned:
+                m = banned.search(line)
+                if m:
+                    errors.append(f"{p}:{n}: names {m.group(1)!r} (tests/wording.json)")
+            if claims:
+                m = claims.search(line)
+                if m:
+                    errors.append(f"{p}:{n}: prohibited endorsement/SLA phrase {m.group(1)!r} (tests/wording.json)")
     return errors
 
 

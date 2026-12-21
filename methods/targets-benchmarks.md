@@ -15,6 +15,7 @@ What good looks like, as numbers with their sources. A benchmark is `published` 
 9. **Reliability and recovery targets** are the workload's own, set first (`ref:waf-reliability-checklist#RE:04`).
 10. **Before the estate has users,** a pilot or scripted load test replaces the users-per-vCPU and size priors for a class; how it is run and where its result goes is ours, because no open workload or pass threshold is published (`gap:workload-benchmark`, `ref:review-checklists-avd#C01.10`).
 11. **Together, per workload class,** these numbers make the [baseline profile](baseline-profile.md), with the utilization bands a host should run in (`gap:baseline-profile`).
+12. **Across deployment platforms,** the maintained [AVD deployment landscape matrix](../benchmarks/deployment-landscape.md) tracks active, transitioning, retired, and adjacent deployment options alongside their development status and `avd-benchmark` eligibility and empirical coverage (`gap:workload-benchmark`).
 
 ## Not yet known
 
