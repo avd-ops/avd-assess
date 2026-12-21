@@ -19,7 +19,7 @@ solutions:
     benchmarkEligibility: eligible-v2-external-attach
     benchmarkStatus: adapter-ready
     targetAdapter: avd-external-attach
-    notes: "Native AVD ARM; customer or tooling owns VM lifecycle."
+    notes: "Native AVD ARM; customer or tooling owns VM lifecycle; rough portal UX if you do not already know the prerequisites."
 
   - id: avd-automated-host-pools
     name: "AVD Automated Host Pools (Session Host Configuration and Dynamic Autoscale)"

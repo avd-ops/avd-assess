@@ -25,7 +25,7 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 
 | Solution | Category | Dev status | Benchmark eligibility | Benchmark status | Target adapter | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Azure Portal and Quickstart (Standard Host Pools) | Microsoft native | Active (GA) | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Native AVD ARM; customer or tooling owns VM lifecycle. |
+| Azure Portal and Quickstart (Standard Host Pools) | Microsoft native | Active (GA) | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Native AVD ARM; customer or tooling owns VM lifecycle; rough portal UX if you do not already know the prerequisites. |
 | AVD Automated Host Pools (Session Host Configuration and Dynamic Autoscale) | Microsoft native | Active (GA Jun 2026; Commercial pooled) | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Native AVD ARM manages VM lifecycle, rolling updates, and create/delete scaling; preview API/PS parity continues evolving. |
 | AVD Hybrid (Azure Local and Windows Server 2025 via Azure Arc) | Microsoft native | Active (GA Sep 2026; Gov/China preview) | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Azure control plane with on-prem or edge session hosts; Session Host Configuration not supported on Azure Local. |
 | AVD on Azure Extended Zones | Microsoft native | Active (GA) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Native AVD ARM in metro or edge zones for low latency or data residency. |
@@ -80,6 +80,6 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 
 ## Maintaining this catalog
 
-Edit `benchmarks/deployment-landscape.yaml`, regenerate outputs with `python3 scripts/build_landscape.py`, and run `python3 scripts/check_all.py` before opening a pull request. Missing an active vendor or spotted a status change? Open an issue or PR in [avd-ops/avd-assess](https://github.com/avd-ops/avd-assess/issues).
+Edit `benchmarks/deployment-landscape.yaml`, regenerate outputs with `python3 scripts/build_landscape.py`, and run `python3 scripts/check_all.py` before opening a pull request. Missing an active vendor, disagree with an entry, or spotted a status change? Open an issue or PR in [avd-ops/avd-assess](https://github.com/avd-ops/avd-assess/issues) -- or, if you are not on GitHub, reach out via the [contact form](https://prignano.ai/contact).
 
 Machine-readable output: [`benchmarks/deployment-landscape.json`](deployment-landscape.json) (schema: [`contracts/schemas/deployment-landscape.schema.json`](../contracts/schemas/deployment-landscape.schema.json)).

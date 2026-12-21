@@ -137,7 +137,7 @@ def render_markdown(payload):
         "",
         "## Maintaining this catalog",
         "",
-        "Edit `benchmarks/deployment-landscape.yaml`, regenerate outputs with `python3 scripts/build_landscape.py`, and run `python3 scripts/check_all.py` before opening a pull request. Missing an active vendor or spotted a status change? Open an issue or PR in [avd-ops/avd-assess](https://github.com/avd-ops/avd-assess/issues).",
+        "Edit `benchmarks/deployment-landscape.yaml`, regenerate outputs with `python3 scripts/build_landscape.py`, and run `python3 scripts/check_all.py` before opening a pull request. Missing an active vendor, disagree with an entry, or spotted a status change? Open an issue or PR in [avd-ops/avd-assess](https://github.com/avd-ops/avd-assess/issues) -- or, if you are not on GitHub, reach out via the [contact form](https://prignano.ai/contact).",
         "",
         "Machine-readable output: [`benchmarks/deployment-landscape.json`](deployment-landscape.json) (schema: [`contracts/schemas/deployment-landscape.schema.json`](../contracts/schemas/deployment-landscape.schema.json)).",
         "",
