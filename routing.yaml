@@ -1,0 +1,249 @@
+schema: avd-brain-routing/v1
+scope: avd-assess-community-sot-map
+description: Public community organizational second brain routing index mapping AVD and Desktop DevOps intents to pinned Source-of-Truth (SOT) references, methods, recipes, and checks.
+
+routes:
+  - id: assess-estate-readiness
+    intent: Assess an AVD estate from collected facts through scoring and an ordered remediation plan
+    keywords: [assess, readiness, collect, collection, scoring, score, remediation, plan, review, c21, c24]
+    position_files:
+      - methods/collection.md
+      - methods/assessment.md
+      - methods/scoring.md
+      - methods/remediation.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+      - contracts/cloud-environments.json
+    sot_references:
+      - ref:review-checklists-avd
+      - ref:waf-review-assessment
+      - gap:collection-map
+      - gap:decision-readiness
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+      - asm-pooled-host-redundancy
+      - asm-policy-guardrails-assigned
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_method.py
+      - tests/check_scoring.py
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: size-and-benchmark-pools
+    intent: Size, baseline, benchmark, and rightsize host pools against workload profiles and empirical evidence
+    keywords: [size, sizing, rightsize, benchmark, baseline, density, profile, concurrency, c25, c27, use case]
+    position_files:
+      - methods/targets-benchmarks.md
+      - methods/baseline-profile.md
+      - methods/tune-rightsize.md
+      - methods/use-cases.md
+      - baselines.yaml
+      - gold-standards.yaml
+      - benchmarks/profiles.yaml
+    taxonomy_files:
+      - use-cases.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:session-host-sizing
+      - ref:waf-performance-targets
+      - ref:waf-performance-testing
+      - gap:baseline-profile
+      - gap:gold-standards
+      - gap:use-case-library
+    method_checks:
+      - asm-insights-rtt-target
+      - asm-insights-input-delay-target
+      - asm-insights-time-to-connect
+    recipes:
+      - recipes/rightsize-host-pool.md
+    gateway_checks:
+      - tests/check_baselines.py
+      - tests/check_use_cases.py
+      - tests/check_benchmarks.py
+      - scripts/check_evidence.py
+
+  - id: review-security-posture
+    intent: Review AVD security posture, Zero Trust controls, policy guardrails, and defensible architecture
+    keywords: [security, zero trust, posture, defender, trusted launch, encryption, aof, attack surface, policy, c34]
+    position_files:
+      - methods/security.md
+      - security-review.yaml
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:zero-trust-avd
+      - ref:defender-endpoint-avd
+      - ref:defender-endpoint-vdi
+      - gap:aof-defensible-architecture
+      - gap:security-scope
+    method_checks:
+      - asm-hosts-trusted-launch
+      - asm-hosts-encryption-at-host
+      - asm-defender-servers
+      - asm-drive-usb-redirection-off
+      - asm-policy-enforced
+    recipes:
+      - recipes/review-security-posture.md
+    gateway_checks:
+      - tests/check_security_review.py
+      - scripts/check_routing.py
+
+  - id: entra-identity-and-kerberos
+    intent: Verify Entra ID join, single sign-on, Conditional Access, MFA, and Azure Files Kerberos
+    keywords: [entra, identity, sso, conditional access, mfa, kerberos, break glass, rbac, files auth]
+    position_files:
+      - methods/entra.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:avd-sso
+      - ref:avd-mfa-conditional-access
+      - ref:files-entra-kerberos
+      - ref:entra-kerberos-usgov
+      - ref:fslogix-entra-profile
+      - obs:device-records-outlive-hosts
+    method_checks:
+      - asm-entra-no-direct-user-rbac
+      - asm-entra-sso-enabled
+      - asm-entra-ca-avd-mfa
+      - asm-entra-ca-break-glass-excluded
+      - asm-entra-files-kerberos-ready
+      - asm-files-smb-gcm
+    recipes:
+      - recipes/review-security-posture.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: network-and-rdp-shortpath
+    intent: Assess AVD network design, Private Link, required endpoints, and RDP Shortpath transport
+    keywords: [network, shortpath, rdp, endpoint, endpoints, private link, private endpoint, protocol, transport, rtt]
+    position_files:
+      - methods/network.md
+      - methods/remote-protocols.md
+      - endpoints.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/cloud-environments.json
+    sot_references:
+      - ref:configure-rdp-shortpath
+      - ref:troubleshoot-rdp-shortpath
+      - ref:troubleshoot-service-connection
+      - gap:endpoint-map
+    method_checks:
+      - asm-files-private-endpoint
+      - asm-hosts-accelerated-networking
+      - asm-insights-connection-reliability
+    recipes:
+      - recipes/triage-symptom-to-sot.md
+    gateway_checks:
+      - tests/check_endpoints.py
+      - scripts/check_routing.py
+
+  - id: desktop-devops-intune-win365
+    intent: Apply Desktop DevOps governance across AVD, Windows 365, Intune, Microsoft 365, and Power Platform
+    keywords: [desktop devops, intune, win365, windows 365, cloud pc, m365, onedrive, teams, power platform, dlp]
+    position_files:
+      - methods/intune.md
+      - methods/desktop-devops.md
+      - methods/m365.md
+      - methods/power-platform.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:intune-avd-multisession
+      - ref:intune-avd-personal
+      - ref:intune-compliance
+      - ref:win365-gov
+      - ref:power-platform-dlp
+      - ref:power-platform-vnet
+      - gap:desktop-devops-scope
+    method_checks:
+      - asm-intune-hosts-managed
+      - asm-intune-hosts-compliant
+      - asm-intune-fslogix-catalog-profile
+      - asm-intune-no-orphaned-devices
+      - asm-m365-onedrive-kfm
+      - asm-m365-shared-computer-activation
+      - asm-m365-teams-vdi-optimization
+      - asm-pp-dedicated-environment
+      - asm-pp-dlp-blocks-unapproved
+      - asm-pp-vnet-enterprise-policy
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: reliability-bcdr-and-finops
+    intent: Judge availability zones, backup, disaster recovery, scaling plans, and FinOps cost optimization
+    keywords: [reliability, bcdr, backup, disaster recovery, zone, zones, finops, cost, budget, autoscale, scaling, disk]
+    position_files:
+      - methods/reliability.md
+      - methods/finops.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:waf-reliability-checklist
+      - ref:waf-disaster-recovery
+      - ref:waf-cost-optimization-checklist
+      - ref:azure-files-backup
+      - ref:fslogix-bcdr
+      - ref:finops-framework
+      - ref:cost-management-budgets
+      - obs:budget-alert-needs-a-lock
+      - obs:estimate-before-deploy
+    method_checks:
+      - asm-files-zone-redundant
+      - asm-files-backup-protected
+      - asm-hosts-zone-redundant
+      - asm-pooled-autoscale-attached
+      - asm-personal-start-vm-on-connect
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: triage-and-contribute-sot
+    intent: Triage symptoms to primary SOT sources, log empirical observations, or propose new pinned references
+    keywords: [triage, diagnose, symptom, troubleshoot, error, observation, contribute, evidence, pin, gap, sot]
+    position_files:
+      - methods/diagnostics.md
+      - methods/sample-check.md
+      - evidence/README.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/README.md
+    sot_references:
+      - ref:troubleshoot-overview
+      - ref:troubleshoot-agent
+      - ref:troubleshoot-autoscale
+      - ref:troubleshoot-entra-joined
+      - ref:troubleshoot-insights
+      - ref:troubleshoot-session-host-vm
+      - obs:agent-update-window-while-hosts-off
+      - obs:alerts-silent-without-receivers
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+      - asm-hosts-insights-agent
+      - asm-hostpool-scheduled-agent-updates
+    recipes:
+      - recipes/triage-symptom-to-sot.md
+      - recipes/contribute-sot-or-observation.md
+    gateway_checks:
+      - scripts/audit_hygiene.py
+      - scripts/check_evidence.py
+      - scripts/check_routing.py
+      - tests/check_wording.py
