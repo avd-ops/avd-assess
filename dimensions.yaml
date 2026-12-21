@@ -1236,6 +1236,42 @@ dimensions:
       says: Keep cold-lake Blob exports independent of Log Analytics daily caps, flag unexpected OverQuota spikes, and verify gateway/subnet visibility scope.
     measure: fact
     landingZone: []
+  - id: security.service-principal-containment-hygiene
+    area: security
+    pillar: identity
+    title: Service principal containment and Tenant Root Key Vault hygiene
+    decides: Whether service principals use least privilege, certificates or federated credentials, Workload Identity Conditional Access, zero Tenant Root Key Vault assignments, and a 90-minute deactivation discipline.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [gap:aof-defensible-architecture]
+      says: Keep service principals off Tenant Root Key Vault roles, prefer certificates or federated credentials, and hold compromised apps deactivated for 90 minutes so 60-minute bearer tokens expire.
+    measure: directory
+    landingZone: []
+  - id: security.control-plane-persistence-hygiene
+    area: security
+    pillar: security-posture
+    title: Control-plane persistence hygiene (Automation, Bastion, Billing, Arc)
+    decides: Whether Azure Automation local authentication is disabled, Azure Bastion hosts are inventoried, Billing Scope and Tenant Root RBAC are constrained, and Storage keys and Arc hybrid nodes are audited.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [gap:aof-defensible-architecture]
+      says: Disable Azure Automation local auth, review Bastion hosts and RBAC ACLs for unauthorized remote access, and audit Billing Scope, Tenant Root, Storage keys, and Arc hybrid nodes.
+    measure: fact
+    landingZone: []
+  - id: security.tier0-isolation-and-immutable-backup
+    area: security
+    pillar: security-posture
+    title: Tier 0 cloud resource-group isolation and immutable backups
+    decides: Whether Tier 0 identity, PKI, federation, and sync infrastructure lives in dedicated resource groups separate from AVD session hosts with immutable Recovery Services vault backups.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [gap:aof-defensible-architecture]
+      says: Never commingle Tier 0 cloud assets with AVD session-host resource groups, and enable immutability on Recovery Services vaults protecting Tier 0 infrastructure.
+    measure: fact
+    landingZone: []
 
   # Encryption
   - id: encryption.disks
