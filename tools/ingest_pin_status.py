@@ -265,7 +265,7 @@ def ingest_pin_status(pin_status_path, store_dir, expected_commit, index_doc=Non
     return target_path
 
 
-def _load_trusted_ref_status(store_dir, expected_commit, index_doc, now_utc=None, max_age_days=MAX_AGE_DAYS):
+def _read_store_record(store_dir, expected_commit, index_doc, now_utc=None, max_age_days=MAX_AGE_DAYS):
     """Offline-only reader: loads strictly from trusted store_dir (no caller digest parameter)."""
     now = now_utc or datetime.now(UTC)
     try:
@@ -320,8 +320,8 @@ def _load_trusted_ref_status(store_dir, expected_commit, index_doc, now_utc=None
 
 
 def load_trusted_pin_status(store_dir, expected_commit, index_doc, now_utc=None, max_age_days=MAX_AGE_DAYS):
-    """Public alias for _load_trusted_ref_status."""
-    return _load_trusted_ref_status(store_dir, expected_commit, index_doc, now_utc=now_utc, max_age_days=max_age_days)
+    """Public alias for _read_store_record."""
+    return _read_store_record(store_dir, expected_commit, index_doc, now_utc=now_utc, max_age_days=max_age_days)
 
 
 def main(argv=None):
@@ -351,11 +351,12 @@ def main(argv=None):
         return 0
 
     index_doc = json.loads(Path(args.index).read_text(encoding="utf-8"))
-    status_doc, err = _load_trusted_ref_status(args.store_dir, args.expected_commit, index_doc)
-    if err:
-        print(f"RESULT FAIL {err}", file=sys.stderr)
+    status_doc, err = _read_store_record(args.store_dir, args.expected_commit, index_doc)
+    if err is not None:
+        print("RESULT FAIL pin-status-unavailable", file=sys.stderr)
         return 1
-    print(f"RESULT PASS trusted ref-status valid ({status_doc['eligibleRefCount']} refs, checked {status_doc['checkedAtUtc']})")
+    ref_count = int(status_doc["eligibleRefCount"])
+    print(f"RESULT PASS store record valid ({ref_count} refs)")
     return 0
 
 
