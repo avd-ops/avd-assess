@@ -1,8 +1,8 @@
 id: asr-zone-to-zone
 title: Enable Azure VM disaster recovery between availability zones (Site Recovery)
 url: https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery
-pin: "Learn git_commit_id 5e88feaf574a0f668f71c00fbea1026485d672c0, updated_at 2026-09-03"
-read: 2026-10-21
+pin: "Learn git_commit_id 555a19ff6253a5b0a0a65079a48ee7afc86acf4e, updated_at 2026-11-29"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [reliability]

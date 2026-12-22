@@ -1,8 +1,8 @@
 id: avd-data-locations
 title: Data locations for Azure Virtual Desktop
 url: https://learn.microsoft.com/azure/virtual-desktop/data-locations
-pin: "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04"
-read: 2026-11-09
+pin: "Learn git_commit_id 059ef3f3c544b25f530b091dd108dc08414b3369, updated_at 2026-11-17"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [capacity, governance]
