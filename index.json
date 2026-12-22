@@ -2425,7 +2425,7 @@
       "id": "avd-multimedia-redirection",
       "title": "Multimedia redirection for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/multimedia-redirection-intro",
-      "pin": "Learn git_commit_id 84dfb095e42f6dc6d0aecb9cbe2fd592ded66c6c, updated_at 2026-11-13",
+      "pin": "Learn git_commit_id 84dfb095e42f6dc6d0aec0b9cbe2fd592ded66c6, updated_at 2026-11-13",
       "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
@@ -5600,8 +5600,8 @@
       "id": "fslogix-container-types",
       "title": "FSLogix container types (profile and ODFC)",
       "url": "https://learn.microsoft.com/fslogix/concepts-container-types",
-      "pin": "Learn git_commit_id a61f79d84d87883c6088858f14e9627d6f5eddaa, updated_at 2026-03-30",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5641,9 +5641,9 @@
     {
       "id": "fslogix-entra-profile",
       "title": "Store FSLogix profile containers on Azure Files using Microsoft Entra ID",
-      "url": "https://learn.microsoft.com/azure/virtual-desktop/create-profile-container-azure-ad",
-      "pin": "Learn git_commit_id b1b5fd27f1ff1027ec449c2018637a69453fc11d, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "url": "https://learn.microsoft.com/fslogix/how-to-configure-profile-container-entra-id-hybrid",
+      "pin": "Learn git_commit_id 939720a21a3c90bb0ab96e770b76adc601a7711b, updated_at 2026-12-11",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -5670,8 +5670,8 @@
       "id": "fslogix-gpo-templates",
       "title": "How to use FSLogix Group Policy template files",
       "url": "https://learn.microsoft.com/fslogix/how-to-use-group-policy-templates",
-      "pin": "Learn git_commit_id a61f79d84d87883c6088858f14e9627d6f5eddaa, updated_at 2026-03-30",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5692,8 +5692,8 @@
       "id": "fslogix-logs",
       "title": "Troubleshooting with logging and diagnostics (FSLogix)",
       "url": "https://learn.microsoft.com/fslogix/troubleshooting-events-logs-diagnostics",
-      "pin": "Learn git_commit_id a61f79d84d87883c6088858f14e9627d6f5eddaa, updated_at 2026-03-30",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -5864,8 +5864,8 @@
       "id": "fslogix-storage-options",
       "title": "FSLogix container storage options",
       "url": "https://learn.microsoft.com/fslogix/concepts-container-storage-options",
-      "pin": "Learn git_commit_id 6110649daa9e8855bc6a333cada7625a74e8c7a5, updated_at 2026-05-20",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "benchmarks"
@@ -5945,14 +5945,15 @@
     },
     {
       "id": "graphics-encoding",
-      "title": "Graphics encoding over the Remote Desktop Protocol",
+      "title": "Graphics encoding over Direct Stream",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/graphics-encoding",
-      "pin": "Learn git_commit_id 34b4f1177eec73ab664c0f680483b2f3e295cce7, updated_at 2025-10-23",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
       ],
+      "notes": "Renamed on Learn from \"Graphics encoding over the Remote Desktop Protocol\" to \"Graphics encoding over Direct Stream\" (checked 2026-12-22).",
       "claims": [
         {
           "id": "software-default",
@@ -5970,8 +5971,8 @@
       "id": "gsa-known-limitations",
       "title": "Known limitations for Global Secure Access",
       "url": "https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations",
-      "pin": "Learn git_commit_id 866f302a2dc3c5cf66a6fdc76cd575e3fe766e79, updated_at 2026-11-06",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 7df325d1b7f1421030d46e2b972e3ae4dfea859b, updated_at 2026-12-19",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6008,21 +6009,22 @@
       "id": "hostpool-api-changelog",
       "title": "API version change log for Microsoft.DesktopVirtualization/hostPools",
       "url": "https://learn.microsoft.com/azure/templates/microsoft.desktopvirtualization/change-log/hostpools",
-      "pin": "Learn git_commit_id e25edbce7381401d96892e5e31f1ed4130be233c, updated_at 2026-06-29",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 02a2f1eb59d5d363467d95468ef5aae168d0effa, updated_at 2026-12-01",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection"
       ],
+      "notes": "Verified against the 2026-04-16 GA hostPools reference on 2026-12-22; directUDP, managedPrivateUDP, publicUDP, relayUDP, and allowRDPShortPathWithPrivateLink are present in GA 2026-04-16.",
       "claims": [
         {
           "id": "udp-switches-preview-only",
-          "says": "The host pool UDP switches (managedPrivateUDP, directUDP, publicUDP, relayUDP) appear in preview API versions and were removed again in the GA versions 2024-04-03 and 2025-10-10.",
+          "says": "The host pool UDP switches (managedPrivateUDP, directUDP, publicUDP, relayUDP) appeared in preview API versions, were absent from GA 2024-04-03 and 2025-10-10, returned in 2025-11-01-preview, and are present in GA 2026-04-16.",
           "kind": "published"
         },
         {
           "id": "private-link-udp-preview-only",
-          "says": "The Private Link UDP flag (allowRDPShortPathWithPrivateLink) was added in a 2025 preview API version and is absent from GA 2025-10-10.",
+          "says": "The Private Link UDP flag (allowRDPShortPathWithPrivateLink) was added in 2025-09-01-preview, absent from GA 2025-10-10, re-added in 2025-11-01-preview, and is present in GA 2026-04-16.",
           "kind": "published"
         }
       ]
@@ -6031,8 +6033,8 @@
       "id": "intune-avd-multisession",
       "title": "Using Azure Virtual Desktop multi-session with Microsoft Intune",
       "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop-multi-session",
-      "pin": "Learn git_commit_id f135b395f4c4439bbe70e73f519d9e4927b52e8e, updated_at 2026-11-03",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 48ae92fac7214baf8058b86ea9a73e21cd023255, updated_at 2026-12-02",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -6154,8 +6156,8 @@
       "id": "intune-avd-personal",
       "title": "Using Azure Virtual Desktop with Microsoft Intune (single session)",
       "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop",
-      "pin": "Learn git_commit_id 33abeb2a1b2ebf656960ad63747edf509b3f019e, updated_at 2026-07-31",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 9bae8e203a6b8787f4ec1e3575c1c01c406b3ef6, updated_at 2026-12-04",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6190,8 +6192,8 @@
       "id": "intune-compliance",
       "title": "Device compliance policies in Microsoft Intune",
       "url": "https://learn.microsoft.com/intune/device-security/compliance/overview",
-      "pin": "Learn git_commit_id 1b83f6d870d809f066d936cd87c37634c74b283d, updated_at 2026-07-27",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id cf855a60b0adce78f2842be5bab7945ff3f1a438, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -6227,8 +6229,8 @@
       "id": "intune-device-actions",
       "title": "Device actions in Microsoft Intune",
       "url": "https://learn.microsoft.com/intune/device-management/actions/",
-      "pin": "Learn git_commit_id 73d3f16e19f4e30a39496fe4bb4ff0be85c4f296, updated_at 2026-09-28",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id d8eea94d91f477f6919985fd61dbdc9207f9ae10, updated_at 2026-12-08",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6248,8 +6250,8 @@
       "id": "intune-group-policy-analytics",
       "title": "Analyze on-premises Group Policy Objects with Group Policy analytics in Microsoft Intune",
       "url": "https://learn.microsoft.com/intune/device-configuration/import-group-policy-analytics",
-      "pin": "Learn git_commit_id a60f43f6f562ded6195ddd8d888335f2d8e11e73, updated_at 2026-07-01",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id af11b8ae7b2492dabf386c7974724f0d8d585ee5, updated_at 2026-11-11",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6274,8 +6276,8 @@
       "id": "intune-reports",
       "title": "Microsoft Intune reports",
       "url": "https://learn.microsoft.com/intune/device-management/reports/overview",
-      "pin": "Learn git_commit_id 0b2a8eb4fa304e6e4396b94abe89559824e6f48d, updated_at 2026-11-06",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id cf855a60b0adce78f2842be5bab7945ff3f1a438, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection"
@@ -6295,8 +6297,8 @@
       "id": "intune-security-baselines",
       "title": "Intune security baselines for Windows devices",
       "url": "https://learn.microsoft.com/intune/device-security/security-baselines/overview",
-      "pin": "Learn git_commit_id 63ff44f43d17d04e8cbcf5c1ab60f7614f49762e, updated_at 2026-10-05",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 7f717b0f333894d6cc4d2b7ac9a677976c6909ec, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6352,8 +6354,8 @@
       "id": "intune-update-rings",
       "title": "Manage Windows update rings in Microsoft Intune",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-update-rings",
-      "pin": "Learn git_commit_id 8fc35ccd02eee458dd0759b2199a819235e09924, updated_at 2026-05-21",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id d4aaf747efad00adc30421e20f943a5aafe0b4a7, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6371,10 +6373,10 @@
     },
     {
       "id": "intune-usgov-endpoints",
-      "title": "Microsoft Intune US Government endpoints and service description",
-      "url": "https://learn.microsoft.com/mem/intune/fundamentals/intune-us-government-endpoints",
-      "pin": "Learn git_commit_id 5a9183e4b702c619d483f012a9e74b65c3018f22, updated_at 2026-10-14",
-      "read": "2026-11-09",
+      "title": "Network endpoints for US government deployments",
+      "url": "https://learn.microsoft.com/intune/fundamentals/endpoints-us-government",
+      "pin": "Learn git_commit_id 7a13700de02899fc9393c1ad4424524baa1b82e5, updated_at 2026-07-22",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -6395,10 +6397,10 @@
     },
     {
       "id": "kerberos-clock-skew",
-      "title": "Maximum tolerance for computer clock synchronization",
-      "url": "https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization",
-      "pin": "Learn git_commit_id 3781a3939e77300af0299d25b3e16928184faa07, updated_at 2026-04-27",
-      "read": "2026-11-20",
+      "title": "Kerberos Authentication Troubleshooting Guidance",
+      "url": "https://learn.microsoft.com/troubleshoot/windows-server/windows-security/kerberos-authentication-troubleshooting-guidance",
+      "pin": "Learn git_commit_id ed7cab329190354c13deaa07ea15b6165bbd32fd, updated_at 2026-02-19",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6406,7 +6408,7 @@
       "pillars": [
         "identity"
       ],
-      "notes": "Kerberos ticket timestamp tolerance for clock skew between client and domain controller.",
+      "notes": "Replaced retired previous-versions security-policy-settings URL (returned HTTP 404 on 2026-12-22); covers Kerberos ticket timestamp clock skew tolerance between client, target server, and domain controller.",
       "claims": [
         {
           "id": "five-minute-default",
@@ -6450,8 +6452,8 @@
       "id": "log-retention",
       "title": "Manage data retention in a Log Analytics workspace",
       "url": "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure",
-      "pin": "Learn git_commit_id dda53ebc0c46430cded570bdc06e9ff266fa5ef3, updated_at 2026-09-29",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 2494f072402cd5eab7c016e177986840361e4c8c, updated_at 2026-12-11",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -6653,8 +6655,8 @@
       "id": "mdm-wins-over-gp",
       "title": "Policy CSP - ControlPolicyConflict (MDMWinsOverGP)",
       "url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-controlpolicyconflict",
-      "pin": "Learn git_commit_id 6e5887a2f20ef9f4a897a01f069534e71a53d71e, updated_at 2026-10-23",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 56b86b10d274254edca2d46a4948c70f53f4014a, updated_at 2026-12-07",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -6690,8 +6692,8 @@
       "id": "multimedia-redirection",
       "title": "Multimedia redirection for video playback and calls in a remote session",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/multimedia-redirection-video-playback-calls",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 84dfb095e42f6dc6d0aec0b9cbe2fd592ded66c6, updated_at 2026-11-13",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -6735,8 +6737,8 @@
       "id": "nat-gateway",
       "title": "What is Azure NAT Gateway?",
       "url": "https://learn.microsoft.com/azure/nat-gateway/nat-overview",
-      "pin": "Learn git_commit_id 340c2b0beaf485b403a2e3e2af1a068ec8981e27, updated_at 2026-09-29",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 53e0bc095e8f54a0ba9f2d83a773e8eca2fb20ed, updated_at 2026-12-21",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -9068,8 +9070,8 @@
       "id": "waf-disaster-recovery",
       "title": "Architecture strategies for disaster recovery (Well-Architected Framework, RE:09)",
       "url": "https://learn.microsoft.com/azure/well-architected/reliability/disaster-recovery",
-      "pin": "Learn git_commit_id f28b7d43eeabdd2fc945944b071c1109b20b75d1, updated_at 2026-08-20",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 316736829fdb02d7b7d8ef4bfeb0752c3f8201d8, updated_at 2026-12-21",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -9144,8 +9146,8 @@
       "id": "waf-performance-targets",
       "title": "Architecture strategies for defining performance targets (Azure Well-Architected Framework)",
       "url": "https://learn.microsoft.com/azure/well-architected/performance-efficiency/performance-targets",
-      "pin": "Learn git_commit_id 28a78d22523542beeafc7de5eaa11fad791559b6, updated_at 2025-10-30",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id f74572fbfbe3e660699b55ce01c817e31f487f4e, updated_at 2026-12-22",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "benchmarks"

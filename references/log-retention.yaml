@@ -1,8 +1,8 @@
 id: log-retention
 title: Manage data retention in a Log Analytics workspace
 url: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
-pin: "Learn git_commit_id dda53ebc0c46430cded570bdc06e9ff266fa5ef3, updated_at 2026-09-29"
-read: 2026-10-21
+pin: "Learn git_commit_id 2494f072402cd5eab7c016e177986840361e4c8c, updated_at 2026-12-11"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment, benchmarks]
 pillars: [monitoring]

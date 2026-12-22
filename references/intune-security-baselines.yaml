@@ -1,8 +1,8 @@
 id: intune-security-baselines
 title: Intune security baselines for Windows devices
 url: https://learn.microsoft.com/intune/device-security/security-baselines/overview
-pin: "Learn git_commit_id 63ff44f43d17d04e8cbcf5c1ab60f7614f49762e, updated_at 2026-10-05"
-read: 2026-10-21
+pin: "Learn git_commit_id 7f717b0f333894d6cc4d2b7ac9a677976c6909ec, updated_at 2026-11-17"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [intune]

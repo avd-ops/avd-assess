@@ -6,7 +6,7 @@
 
 | Evidence | What it shows | Needs |
 |---|---|---|
-| Control plane | Host pool RDP properties (redirection, `ref:rdp-properties#redirection-properties`); the four UDP switches and the Private Link UDP flag, only through a preview API version (`ref:hostpool-api-changelog#udp-switches-preview-only`) | Reader |
+| Control plane | Host pool RDP properties (redirection, `ref:rdp-properties#redirection-properties`); the four UDP switches and the Private Link UDP flag, readable via GA `2026-04-16` or preview API versions (`ref:hostpool-api-changelog#udp-switches-preview-only`) | Reader |
 | Host | UDP forced off by policy (`ref:configure-rdp-shortpath#select-transport-policy`), the managed-network listener and its port, the client port range, QoS policies, graphics and codec policy, session time limits and lock behavior | A host-side read, which no family collector does yet |
 | Logs | The transport each connection used, RTT and bandwidth estimates, frame drops by cause, client type and version | Diagnostic settings sending those categories (`ref:connection-quality-data#diagnostic-tables`) and Log Analytics Reader |
 | Client | App and version, platform support for Shortpath and Multipath (`ref:windows-app-platforms#shortpath-by-platform`) | Logs, or the operator |

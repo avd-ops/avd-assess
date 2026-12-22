@@ -1,12 +1,12 @@
 id: kerberos-clock-skew
-title: Maximum tolerance for computer clock synchronization
-url: https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization
-pin: "Learn git_commit_id 3781a3939e77300af0299d25b3e16928184faa07, updated_at 2026-04-27"
-read: 2026-11-20
+title: Kerberos Authentication Troubleshooting Guidance
+url: https://learn.microsoft.com/troubleshoot/windows-server/windows-security/kerberos-authentication-troubleshooting-guidance
+pin: "Learn git_commit_id ed7cab329190354c13deaa07ea15b6165bbd32fd, updated_at 2026-02-19"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [identity]
-notes: Kerberos ticket timestamp tolerance for clock skew between client and domain controller.
+notes: Replaced retired previous-versions security-policy-settings URL (returned HTTP 404 on 2026-12-22); covers Kerberos ticket timestamp clock skew tolerance between client, target server, and domain controller.
 claims:
   - id: five-minute-default
     says: Kerberos timestamps tolerate up to five minutes of clock skew by default between client and domain controller before authentication fails.

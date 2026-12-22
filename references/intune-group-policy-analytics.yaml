@@ -1,8 +1,8 @@
 id: intune-group-policy-analytics
 title: Analyze on-premises Group Policy Objects with Group Policy analytics in Microsoft Intune
 url: https://learn.microsoft.com/intune/device-configuration/import-group-policy-analytics
-pin: "Learn git_commit_id a60f43f6f562ded6195ddd8d888335f2d8e11e73, updated_at 2026-07-01"
-read: 2026-10-21
+pin: "Learn git_commit_id af11b8ae7b2492dabf386c7974724f0d8d585ee5, updated_at 2026-11-11"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [intune]
