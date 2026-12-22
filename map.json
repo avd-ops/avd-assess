@@ -90,7 +90,7 @@
         "C02.01",
         "F01.11"
       ],
-      "status": "partial"
+      "status": "mapped"
     },
     {
       "id": "protocol",
@@ -102,7 +102,7 @@
         "B03.02",
         "F01.11"
       ],
-      "status": "partial"
+      "status": "mapped"
     },
     {
       "id": "endpoints",
@@ -245,8 +245,8 @@
     }
   ],
   "landingZone": {
-    "commit": "00867a37d1a20d2880feb2c79023a2a297f4b1f6",
-    "source": "https://github.com/avd-ops/avd-landing-zone/blob/00867a37d1a20d2880feb2c79023a2a297f4b1f6/bicep/main.bicep",
+    "commit": "c5f2aa61b97e4dfa5f757aeeae7b3e2d3268729b",
+    "source": "https://github.com/avd-ops/avd-landing-zone/blob/c5f2aa61b97e4dfa5f757aeeae7b3e2d3268729b/bicep/main.bicep",
     "parameters": [
       "namePrefix",
       "environmentName",
@@ -319,7 +319,18 @@
       "deployTripwires",
       "tripwireSecretName",
       "tripwireAlertMinutes",
-      "topology"
+      "topology",
+      "batchId",
+      "cloud",
+      "collectProcessInputDelay",
+      "complianceProfile",
+      "denySessionHostEastWest",
+      "existingLogAnalyticsWorkspaceId",
+      "existingPrivateEndpointSubnetId",
+      "existingProfileShareUncPath",
+      "existingSessionHostSubnetId",
+      "logDailyQuotaGb",
+      "restrictSessionHostEgress"
     ],
     "notDimensions": {
       "namePrefix": "Naming only.",
@@ -335,7 +346,8 @@
       "hostPoolStateTags": "The rotation script's own state, carried from one deployment to the next; not a design choice.",
       "jumpboxExists": "Deployment state that deploy.sh sets, not a design choice.",
       "jumpboxAdminPassword": "A secret, random per deployment and never carried.",
-      "tripwireSecretName": "Caller-chosen decoy secret name, stored as a secure parameter and never carried."
+      "tripwireSecretName": "Caller-chosen decoy secret name, stored as a secure parameter and never carried.",
+      "batchId": "Optional sandbox batch label included in resource names and tags; not a design choice."
     }
   },
   "dimensions": [
@@ -838,7 +850,8 @@
       },
       "measure": "fact",
       "landingZone": [
-        "profileStorageSku"
+        "profileStorageSku",
+        "existingProfileShareUncPath"
       ]
     },
     {
@@ -1868,6 +1881,7 @@
           "ref:avd-proxy#client-proxy-support",
           "ref:avd-proxy#same-geography",
           "ref:thin-clients#reproduce-on-windows-app",
+          "ref:review-checklists-avd#C02.01",
           "ref:review-checklists-avd#C02.04",
           "gap:endpoint-map"
         ],
@@ -2742,9 +2756,12 @@
         "facts": []
       },
       "baseline": {
-        "standing": "owned",
-        "claims": [],
-        "says": "Owned by the security method."
+        "standing": "guidance",
+        "claims": [
+          "ref:review-checklists-avd#C02.05",
+          "ref:avd-security-guide#device-redirection"
+        ],
+        "says": "Assess and document RDP redirection settings per user group, restricting drives, clipboard, printers and USB to what the role needs (owned by the security method)."
       },
       "seeAlso": "https://github.com/avd-ops/avd-assess/blob/719b13b9e3229bacefabede57914376c3c3fa8e0/methods/security.md",
       "measure": "rebuild",
@@ -2803,7 +2820,9 @@
       "decides": "Whether session-host outbound internet traffic routes through a controlled egress gateway or firewall rather than unrestricted default outbound access.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.network.sessionHostEgressRestricted"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -2814,7 +2833,9 @@
         "says": "Force session-host outbound traffic through a controlled firewall or egress gateway while preserving required AVD service-tag bypass routes."
       },
       "measure": "fact",
-      "landingZone": []
+      "landingZone": [
+        "restrictSessionHostEgress"
+      ]
     },
     {
       "id": "security.imds-managed-identity",
@@ -2824,7 +2845,9 @@
       "decides": "Whether session-host VMs avoid overly broad Azure RBAC managed identities reachable from user sessions over IMDS.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.hostPool.sessionHosts.managedIdentityBroadRbac"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -2866,7 +2889,9 @@
       "decides": "Whether NSG rules deny direct host-to-host traffic inside the session-host subnet to block lateral probing.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.network.sessionHostEastWestDenied"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -2877,7 +2902,9 @@
         "says": "Deny intra-subnet east-west traffic between pooled session hosts while preserving reverse-connect RDP and private-endpoint FSLogix paths."
       },
       "measure": "fact",
-      "landingZone": []
+      "landingZone": [
+        "denySessionHostEastWest"
+      ]
     },
     {
       "id": "security.canary-deception",
@@ -2887,7 +2914,11 @@
       "decides": "Whether opt-in Honey Key Vault decoys are deployed with control-plane alerts and excluded from automated data-plane posture sweeps.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.keyVaults.canaryCount",
+          "c11.monitoring.canaryHostPoolCount",
+          "c11.monitoring.ghostTrapCount"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -2948,7 +2979,9 @@
       "decides": "Whether service principals use least privilege, certificates or federated credentials, Workload Identity Conditional Access, zero Tenant Root Key Vault assignments, and a 90-minute deactivation discipline.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.keyVaults.tenantRootServicePrincipalRoles"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -2968,7 +3001,11 @@
       "decides": "Whether Azure Automation local authentication is disabled, Azure Bastion hosts are inventoried, Billing Scope and Tenant Root RBAC are constrained, and Storage keys and Arc hybrid nodes are audited.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.monitoring.automationAccounts",
+          "c11.monitoring.automationLocalAuthEnabled",
+          "c11.network.bastionHosts"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -2988,7 +3025,10 @@
       "decides": "Whether Tier 0 identity, PKI, federation, and sync infrastructure lives in dedicated resource groups separate from AVD session hosts with immutable Recovery Services vault backups.",
       "home": {
         "decision": "proposed:hostPool.security",
-        "facts": []
+        "facts": [
+          "c11.recoveryVaults.total",
+          "c11.recoveryVaults.immutableVaults"
+        ]
       },
       "baseline": {
         "standing": "gap",
@@ -3482,7 +3522,8 @@
       "measure": "fact",
       "landingZone": [
         "location",
-        "allowedLocations"
+        "allowedLocations",
+        "cloud"
       ]
     },
     {
@@ -3985,7 +4026,9 @@
         "deployImageBuildSubnets",
         "imageBuildSubnetPrefix",
         "imageBuildAciSubnetPrefix",
-        "jumpboxSubnetPrefix"
+        "jumpboxSubnetPrefix",
+        "existingSessionHostSubnetId",
+        "existingPrivateEndpointSubnetId"
       ]
     },
     {
@@ -4777,7 +4820,8 @@
       },
       "measure": "fact",
       "landingZone": [
-        "logRetentionDays"
+        "logRetentionDays",
+        "existingLogAnalyticsWorkspaceId"
       ]
     },
     {
@@ -4803,7 +4847,10 @@
         "says": "An example host ingests about 92 to 145 MB a day, mostly counters; trim counters, never the AVD diagnostics, which are under 1% of the cost."
       },
       "measure": "measured",
-      "landingZone": []
+      "landingZone": [
+        "collectProcessInputDelay",
+        "logDailyQuotaGb"
+      ]
     },
     {
       "id": "ops.advisor",
@@ -6003,7 +6050,8 @@
       },
       "measure": "intake",
       "landingZone": [
-        "enableDefenderForCloud"
+        "enableDefenderForCloud",
+        "complianceProfile"
       ]
     },
     {
