@@ -17,8 +17,8 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 | Eligible (v2 ExternalAttach) | 18 |
 | Eligible (Phase 5 BYO adapter) | 27 |
 | Out of scope (retired/dormant/adjacent) | 15 |
-| Benchmark adapter ready | 6 |
-| Eligible and untested | 40 |
+| Benchmark adapter ready | 7 |
+| Eligible and untested | 39 |
 | Pilot / replicated runs recorded | 0 |
 
 ## Solutions matrix
@@ -40,7 +40,7 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 | [avd-ops/avd-hcl](https://github.com/avd-ops/avd-hcl) | Open-source accelerator | Retired (read-only) | Out of scope (retired/dormant) | N/A | `none` | History preserved; no OpenTofu port planned. Use AVM or FederalAVD. |
 | [WVDAdmin (Marcel Meurer / ITProCloud)](https://www.itprocloud.com/) | Community tool | Active | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Native Windows GUI utility for direct AVD provisioning and golden image workflows. |
 | [Az.Avd (srozemuller/AzAvd)](https://github.com/srozemuller/AzAvd) | Community tool | Maintained (low-cadence; last commit Dec 2025) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Community PowerShell automation module wrapping AVD workflows. |
-| [Linux Broker for AVD Access (microsoft/LinuxBrokerForAVDAccess)](https://github.com/microsoft/LinuxBrokerForAVDAccess) | Open-source accelerator | Active (MIT; last push Dec 2026) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Official Microsoft open-source broker for managing and scaling user access to Linux VMs via AVD. |
+| [Linux Broker for AVD Access (microsoft/LinuxBrokerForAVDAccess)](https://github.com/microsoft/LinuxBrokerForAVDAccess) | Open-source accelerator | Active (MIT; last push Dec 2026) | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Official Microsoft open-source broker for managing and scaling user access to Linux VMs via AVD. |
 | [Nerdio Manager for Enterprise and Nerdio Manager for MSP](https://getnerdio.com/) | Native-AVD management | Active | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Native AVD, Windows 365, and Intune automation inside customer subscriptions. |
 | [Hydra for AVD (Login VSI, formerly ITProCloud)](https://www.loginvsi.com/company/company-news/login-vsi-acquires-hydra-bringing-cost-efficient-streamlined-avd-management-to-everyone/) | Native-AVD management | Active (Hydra 3.0, Nov 2026; AVD Hybrid Hyper-V GA v2.8.0, vSphere preview) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Lean web plane for AVD, Windows 365, and hybrid hosts (AVD Hybrid on Hyper-V GA Sep 2026; VMware vSphere/ESXi preview); free community tier and concurrent licensing. |
 | [Atlas AVD](https://atlasavd.com/) | Native-AVD management | Active | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Flat per-tenant pricing, image staging and rollbacks, and independent autoscaling inside customer tenants. |

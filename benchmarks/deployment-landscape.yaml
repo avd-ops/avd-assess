@@ -213,7 +213,7 @@ solutions:
     lastReviewed: "2026-12-21"
     controlPlane: native-avd-arm
     benchmarkEligibility: eligible-v2-external-attach
-    benchmarkStatus: untested
+    benchmarkStatus: adapter-ready
     targetAdapter: avd-external-attach
     sourceUrl: "https://github.com/microsoft/LinuxBrokerForAVDAccess"
     notes: "Official Microsoft open-source broker for managing and scaling user access to Linux VMs via AVD."
