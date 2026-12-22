@@ -5,45 +5,46 @@
   "lastReviewed": "2026-12-21",
   "disclaimer": "Community research project. Not affiliated with, endorsed by, or supported by the author's employer, Liquidware, ServiceNow, or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.",
   "summary": {
-    "total": 53,
+    "total": 61,
     "byCategory": {
-      "adjacent": 3,
+      "adjacent": 4,
       "app-streaming": 3,
       "browser-first-daas": 3,
       "community-tool": 2,
-      "enterprise-vdi-daas": 8,
-      "hybrid-broker": 2,
+      "enterprise-vdi-daas": 11,
+      "hybrid-broker": 3,
       "managed-daas": 3,
       "microsoft-native": 6,
       "microsoft-native-iac": 2,
       "native-avd-management": 7,
-      "open-source-accelerator": 5,
+      "open-source-accelerator": 6,
       "open-source-gateway": 2,
-      "retired-legacy": 5,
+      "retired-legacy": 7,
       "specialized-vdi": 2
     },
     "byDevStatus": {
       "acquired-active": 1,
-      "active": 30,
-      "active-ga": 8,
+      "active": 34,
+      "active-ga": 9,
       "dormant": 1,
       "maintenance": 3,
-      "retired": 5,
-      "retiring": 3,
+      "preview": 1,
+      "retired": 6,
+      "retiring": 4,
       "transitioning": 1,
       "withdrawn": 1
     },
     "byBenchmarkEligibility": {
-      "eligible-phase5-byo-adapter": 22,
+      "eligible-phase5-byo-adapter": 27,
       "eligible-v1-native": 1,
-      "eligible-v2-external-attach": 17,
+      "eligible-v2-external-attach": 18,
       "out-of-scope-adjacent": 2,
-      "out-of-scope-retired": 11
+      "out-of-scope-retired": 13
     },
     "byBenchmarkStatus": {
       "adapter-ready": 6,
-      "not-applicable": 13,
-      "untested": 34
+      "not-applicable": 15,
+      "untested": 40
     }
   },
   "solutions": [
@@ -87,7 +88,7 @@
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
       "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/azure-local-overview",
-      "notes": "Azure AVD control plane with session hosts on Azure Local (23H2+); supports Windows 10/11 Enterprise multi-session; not an Arc-enabled service; Session Host Configuration not supported."
+      "notes": "Azure AVD control plane with session hosts on Azure Local (23H2+); supports Windows 10/11 Enterprise multi-session; runs only on Azure Local clusters (hosts require the Arc agent); Session Host Configuration not supported."
     },
     {
       "id": "avd-hybrid",
@@ -161,7 +162,7 @@
     },
     {
       "id": "azure-federalavd",
-      "name": "Azure/FederalAVD (incoming AVD Accelerator v2 engine)",
+      "name": "Azure/FederalAVD (planned AVD Accelerator v2 engine)",
       "category": "open-source-accelerator",
       "devStatus": "active",
       "devStatusDetail": "Active (MIT; active daily/weekly commits)",
@@ -171,7 +172,7 @@
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-external-attach",
       "sourceUrl": "https://github.com/Azure/FederalAVD",
-      "notes": "Modular Commercial/Gov/Secret/Top Secret engine migrating into Azure/avdaccelerator."
+      "notes": "Modular Commercial/Gov/Secret/Top Secret engine; planned migration into Azure/avdaccelerator per issue #877."
     },
     {
       "id": "azure-avdaccelerator-v1",
@@ -258,6 +259,20 @@
       "notes": "Community PowerShell automation module wrapping AVD workflows."
     },
     {
+      "id": "microsoft-linux-broker-avd",
+      "name": "Linux Broker for AVD Access (microsoft/LinuxBrokerForAVDAccess)",
+      "category": "open-source-accelerator",
+      "devStatus": "active",
+      "devStatusDetail": "Active (MIT; last push Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "native-avd-arm",
+      "benchmarkEligibility": "eligible-v2-external-attach",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "avd-external-attach",
+      "sourceUrl": "https://github.com/microsoft/LinuxBrokerForAVDAccess",
+      "notes": "Official Microsoft open-source broker for managing and scaling user access to Linux VMs via AVD."
+    },
+    {
       "id": "nerdio-manager",
       "name": "Nerdio Manager for Enterprise and Nerdio Manager for MSP",
       "category": "native-avd-management",
@@ -276,14 +291,14 @@
       "name": "Hydra for AVD (Login VSI, formerly ITProCloud)",
       "category": "native-avd-management",
       "devStatus": "active",
-      "devStatusDetail": "Active (Hydra 3.0, Nov 2026; AVD Hybrid preview)",
+      "devStatusDetail": "Active (Hydra 3.0, Nov 2026; AVD Hybrid Hyper-V GA v2.8.0, vSphere preview)",
       "lastReviewed": "2026-12-21",
       "controlPlane": "native-avd-arm",
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
       "sourceUrl": "https://www.loginvsi.com/company/company-news/login-vsi-acquires-hydra-bringing-cost-efficient-streamlined-avd-management-to-everyone/",
-      "notes": "Lean web plane for AVD, Windows 365, and hybrid hosts; free community tier and concurrent licensing."
+      "notes": "Lean web plane for AVD, Windows 365, and hybrid hosts (AVD Hybrid on Hyper-V GA Sep 2026; VMware vSphere/ESXi preview); free community tier and concurrent licensing."
     },
     {
       "id": "atlas-avd",
@@ -315,7 +330,7 @@
     },
     {
       "id": "mycloudit",
-      "name": "MyCloudIT",
+      "name": "MyCloud Manager (MyCloud Services, formerly MyCloudIT)",
       "category": "native-avd-management",
       "devStatus": "active",
       "devStatusDetail": "Active",
@@ -324,7 +339,7 @@
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
-      "sourceUrl": "https://mycloudit.com/",
+      "sourceUrl": "https://mycloudit.com/mycloud-manager/",
       "notes": "Multi-tenant AVD and RDS deployment, cost tracking, and operational automation."
     },
     {
@@ -342,18 +357,18 @@
       "notes": "Digital workspace automation, provisioning, and DEX telemetry for AVD."
     },
     {
-      "id": "trugrid-securerdp",
-      "name": "TruGrid (SecureRDP)",
+      "id": "liquidware-fleetctrl",
+      "name": "Liquidware FleetCTRL",
       "category": "native-avd-management",
-      "devStatus": "active",
-      "devStatusDetail": "Active",
+      "devStatus": "preview",
+      "devStatusDetail": "Announced / Pre-release (Ignite Nov 17, 2026; preview Q1 2027; GA 2027)",
       "lastReviewed": "2026-12-21",
       "controlPlane": "native-avd-arm",
       "benchmarkEligibility": "eligible-v2-external-attach",
       "benchmarkStatus": "untested",
       "targetAdapter": "avd-external-attach",
-      "sourceUrl": "https://www.trugrid.com/",
-      "notes": "Zero-trust MFA access and simplified AD/gateway setup in front of Azure multi-session VMs."
+      "sourceUrl": "https://www.liquidware.com/fleetctrl",
+      "notes": "Tenant-resident or on-prem orchestration platform for native AVD and Windows 365 (image lifecycle, automated scaling, cost control, and host drift remediation); preview scheduled Q1 2027."
     },
     {
       "id": "citrix-daas-azure",
@@ -367,7 +382,21 @@
       "benchmarkStatus": "untested",
       "targetAdapter": "citrix-daas",
       "sourceUrl": "https://learn.microsoft.com/azure/virtual-desktop/windows-multisession-faq",
-      "notes": "Vendor control plane (MCS/PVS) and HDX protocol; Microsoft-approved multi-session provider alongside Omnissa."
+      "notes": "Vendor control plane (MCS/PVS) and HDX protocol (also supports Citrix HDX Plus for AVD); Microsoft-approved multi-session provider alongside Omnissa."
+    },
+    {
+      "id": "citrix-cvad-azure",
+      "name": "Citrix Virtual Apps and Desktops (CVAD, self-managed) on Microsoft Azure",
+      "category": "enterprise-vdi-daas",
+      "devStatus": "active",
+      "devStatusDetail": "Active",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "vendor-control-plane",
+      "benchmarkEligibility": "eligible-phase5-byo-adapter",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://docs.citrix.com/us/en/citrix-virtual-apps-desktops/current-release/install-configure/install-prepare/azure.html",
+      "notes": "Customer-managed Delivery Controllers and StoreFront hosted on Azure VMs (distinct from SaaS Citrix DaaS); uses MCS and HDX over Azure compute."
     },
     {
       "id": "omnissa-horizon-cloud-azure",
@@ -384,6 +413,20 @@
       "notes": "Spun out from Broadcom; Blast Extreme, App Volumes, and hybrid Horizon bridging on Azure; Microsoft-approved multi-session provider alongside Citrix DaaS."
     },
     {
+      "id": "omnissa-horizon-8-avs",
+      "name": "Omnissa Horizon 8 on Azure VMware Solution (AVS)",
+      "category": "enterprise-vdi-daas",
+      "devStatus": "active",
+      "devStatusDetail": "Active",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "vendor-control-plane",
+      "benchmarkEligibility": "eligible-phase5-byo-adapter",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "omnissa-horizon",
+      "sourceUrl": "https://learn.microsoft.com/azure/azure-vmware/azure-vmware-solution-horizon",
+      "notes": "Customer-managed Horizon 8 with Instant Clones and App Volumes running on AVS private clouds; distinct from Horizon Cloud next-gen on native Azure."
+    },
+    {
       "id": "parallels-ras",
       "name": "Parallels RAS (Remote Application Server)",
       "category": "enterprise-vdi-daas",
@@ -396,6 +439,20 @@
       "targetAdapter": "parallels-ras",
       "sourceUrl": "https://www.parallels.com/",
       "notes": "Integrates with native AVD or runs its own RAS delivery plane with concurrent licensing."
+    },
+    {
+      "id": "parallels-daas",
+      "name": "Parallels DaaS",
+      "category": "enterprise-vdi-daas",
+      "devStatus": "active",
+      "devStatusDetail": "Active",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "vendor-control-plane",
+      "benchmarkEligibility": "eligible-phase5-byo-adapter",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.parallels.com/products/daas/",
+      "notes": "Cloud-native DaaS control plane (daas.parallels.com) supporting Windows 11 multi-session and Windows App Web; separate from Parallels RAS and retiring Secure Workspace."
     },
     {
       "id": "parallels-secure-workspace",
@@ -466,6 +523,20 @@
       "targetAdapter": "byo-external-attach",
       "sourceUrl": "https://udsenterprise.com/",
       "notes": "Multi-platform VDI broker with native Azure and AVD integration."
+    },
+    {
+      "id": "trugrid-securerdp",
+      "name": "TruGrid (SecureRDP)",
+      "category": "hybrid-broker",
+      "devStatus": "active",
+      "devStatusDetail": "Active",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "hybrid-broker",
+      "benchmarkEligibility": "eligible-phase5-byo-adapter",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://www.trugrid.com/",
+      "notes": "Zero-trust MFA broker (TruGrid Sentry) and fleet manager (RDSM) that bypasses native AVD agents/control plane to publish and manage Azure multi-session VMs."
     },
     {
       "id": "accops",
@@ -706,6 +777,20 @@
       "notes": "Early Microsoft hosted RemoteApp service; predecessor era to WVD/AVD."
     },
     {
+      "id": "omnissa-horizon-cloud-first-gen",
+      "name": "Omnissa Horizon Cloud Service - first-gen on Microsoft Azure",
+      "category": "retired-legacy",
+      "devStatus": "retired",
+      "devStatusDetail": "Retired (EOL Jan 31, 2025; final regional shutdown Jan 31, 2026)",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "legacy-retired",
+      "benchmarkEligibility": "out-of-scope-retired",
+      "benchmarkStatus": "not-applicable",
+      "targetAdapter": "none",
+      "sourceUrl": "https://kb.omnissa.com/s/article/92424",
+      "notes": "First-gen Horizon Cloud control plane on Azure; EOA Oct 31, 2023, EOL Jan 31, 2025, final regional control-plane shutdowns completed Jan 31, 2026 (Omnissa KB 92424 / 6000900). Superseded by Horizon Cloud next-gen."
+    },
+    {
       "id": "azure-lab-services",
       "name": "Azure Lab Services",
       "category": "retired-legacy",
@@ -718,6 +803,20 @@
       "targetAdapter": "none",
       "sourceUrl": "https://learn.microsoft.com/azure/lab-services/lab-services-overview",
       "notes": "Managed classroom/training labs; Microsoft directs adopters to AVD or Windows 365."
+    },
+    {
+      "id": "microsoft-dev-box",
+      "name": "Microsoft Dev Box",
+      "category": "retired-legacy",
+      "devStatus": "retiring",
+      "devStatusDetail": "Retiring (closing down Sep 14, 2026; retires Sep 18, 2028)",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "legacy-retired",
+      "benchmarkEligibility": "out-of-scope-retired",
+      "benchmarkStatus": "not-applicable",
+      "targetAdapter": "none",
+      "sourceUrl": "https://learn.microsoft.com/azure/dev-box/dev-box-retirement-guide",
+      "notes": "Managed Azure developer workstations entering close-down Sep 14, 2026 and retiring Sep 18, 2028; Microsoft directs teams to transition to Windows 365."
     },
     {
       "id": "netapp-spot-pc",
@@ -760,6 +859,20 @@
       "targetAdapter": "windows365",
       "sourceUrl": "https://learn.microsoft.com/windows-365/",
       "notes": "Fixed-price managed Cloud PCs; distinct service from AVD host pools, tracked for Phase 5 comparison."
+    },
+    {
+      "id": "windows-server-rds-azure",
+      "name": "Windows Server Remote Desktop Services (RDS) on Azure IaaS",
+      "category": "adjacent",
+      "devStatus": "active-ga",
+      "devStatusDetail": "Active (GA)",
+      "lastReviewed": "2026-12-21",
+      "controlPlane": "vendor-control-plane",
+      "benchmarkEligibility": "eligible-phase5-byo-adapter",
+      "benchmarkStatus": "untested",
+      "targetAdapter": "byo-external-attach",
+      "sourceUrl": "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/welcome-to-rds",
+      "notes": "Customer-managed Windows Server RD Broker, Gateway, and Web Access on Azure VMs (what Azure/RDS-Templates deploys); distinct from native AVD ARM."
     },
     {
       "id": "venn-blue-border",
