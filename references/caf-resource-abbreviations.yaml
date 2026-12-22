@@ -1,8 +1,8 @@
 id: caf-resource-abbreviations
 title: Abbreviation recommendations for Azure resources (Cloud Adoption Framework)
 url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations
-pin: https://github.com/MicrosoftDocs/cloud-adoption-framework/blob/14d01c53b40e503f650ad504a2eba9a279a60fe7/docs/ready/azure-best-practices/resource-abbreviations.md
-read: 2026-10-21
+pin: "Learn git_commit_id ae6282a26e8e0bfa26d2991ce61ece10c280db77, updated_at 2026-12-01"
+read: 2026-12-21
 license: CC-BY-4.0 (MicrosoftDocs/cloud-adoption-framework); link only, our wording
 areas: [assessment]
 pillars: [governance]

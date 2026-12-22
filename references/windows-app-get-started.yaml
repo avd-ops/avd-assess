@@ -1,8 +1,8 @@
 id: windows-app-get-started
 title: Get started with Windows App to connect to devices and apps
 url: https://learn.microsoft.com/windows-app/get-started-connect-devices-desktops-apps?pivots=azure-virtual-desktop
-pin: "Learn git_commit_id 8ae87154de50be359c80866c1ba0de8abc4d4428, updated_at 2026-11-04"
-read: 2026-11-09
+pin: "Learn git_commit_id 9ed42868e81a1979a301c45998d71f8c973b2ff7, updated_at 2026-12-18"
+read: 2026-12-21
 license: Microsoft Learn content (link only)
 areas: [assessment, collection]
 pillars: [endpoints]

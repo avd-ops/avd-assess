@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -37,8 +38,29 @@ CHECKLIST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$")
 UUID_LIKE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 UA = {"User-Agent": "avd-assess pin check (https://github.com/avd-ops/avd-assess)"}
 TIMEOUT = 20
-WORKERS = 4
+WORKERS = 2
 RETRY_CAP = 30  # seconds; the longest Retry-After we honor before the one retry
+HOST_DELAYS = {
+    "learn.microsoft.com": 0.4,
+    "archive.org": 1.2,
+    "web.archive.org": 1.2,
+}
+_HOST_LOCK = threading.Lock()
+_HOST_NEXT = {}
+
+
+def _pace(url):
+    """Spaces requests to rate-limited hosts (Learn, Wayback) so weekly runs avoid HTTP 429 storms."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    delay = HOST_DELAYS.get(host, 0.0)
+    if delay <= 0:
+        return
+    with _HOST_LOCK:
+        now = time.monotonic()
+        wait = max(0.0, _HOST_NEXT.get(host, now) - now)
+        _HOST_NEXT[host] = max(now, _HOST_NEXT.get(host, now)) + delay
+    if wait > 0:
+        time.sleep(wait)
 
 
 def retry_after(error):
@@ -59,6 +81,7 @@ def fetch(url, method="GET"):
     Learn rate-limits a weekly run of every page, and a transient error is not drift."""
     req = urllib.request.Request(url, headers=UA, method=method)
     for attempt in (1, 2):
+        _pace(url)
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 return r.read().decode("utf-8", "replace") if method == "GET" else ""
