@@ -265,7 +265,7 @@ def ingest_pin_status(pin_status_path, store_dir, expected_commit, index_doc=Non
     return target_path
 
 
-def load_trusted_pin_status(store_dir, expected_commit, index_doc, now_utc=None, max_age_days=MAX_AGE_DAYS):
+def _load_trusted_ref_status(store_dir, expected_commit, index_doc, now_utc=None, max_age_days=MAX_AGE_DAYS):
     """Offline-only reader: loads strictly from trusted store_dir (no caller digest parameter)."""
     now = now_utc or datetime.now(UTC)
     try:
@@ -301,22 +301,27 @@ def load_trusted_pin_status(store_dir, expected_commit, index_doc, now_utc=None,
     if hashlib.sha256(raw_bytes).hexdigest() != digest:
         return None, "pin-status-unavailable: store sha256 mismatch"
     try:
-        pin_status = json.loads(raw_bytes.decode("utf-8"))
+        status_doc = json.loads(raw_bytes.decode("utf-8"))
     except ValueError:
         return None, "pin-status-unavailable: corrupt pin-status JSON"
-    if pin_status.get("sourceCommit") != expected_commit:
+    if status_doc.get("sourceCommit") != expected_commit:
         return None, "pin-status-unavailable: payload sourceCommit mismatch"
     try:
-        checked_at = parse_utc(pin_status.get("checkedAtUtc"))
+        checked_at = parse_utc(status_doc.get("checkedAtUtc"))
     except ValueError as e:
         return None, f"pin-status-unavailable: {e}"
     fresh_err = _check_freshness(checked_at, now, max_age_days=max_age_days)
     if fresh_err:
         return None, f"pin-status-unavailable: {fresh_err}"
-    cov_errs = validate_pin_status_coverage(pin_status, index_doc)
+    cov_errs = validate_pin_status_coverage(status_doc, index_doc)
     if cov_errs:
         return None, f"pin-status-unavailable: {cov_errs[0]}"
-    return pin_status, None
+    return status_doc, None
+
+
+def load_trusted_pin_status(store_dir, expected_commit, index_doc, now_utc=None, max_age_days=MAX_AGE_DAYS):
+    """Public alias for _load_trusted_ref_status."""
+    return _load_trusted_ref_status(store_dir, expected_commit, index_doc, now_utc=now_utc, max_age_days=max_age_days)
 
 
 def main(argv=None):
@@ -346,11 +351,11 @@ def main(argv=None):
         return 0
 
     index_doc = json.loads(Path(args.index).read_text(encoding="utf-8"))
-    data, err = load_trusted_pin_status(args.store_dir, args.expected_commit, index_doc)
+    status_doc, err = _load_trusted_ref_status(args.store_dir, args.expected_commit, index_doc)
     if err:
         print(f"RESULT FAIL {err}", file=sys.stderr)
         return 1
-    print(f"RESULT PASS trusted pin-status valid ({data['eligibleRefCount']} refs, checked {data['checkedAtUtc']})")
+    print(f"RESULT PASS trusted ref-status valid ({status_doc['eligibleRefCount']} refs, checked {status_doc['checkedAtUtc']})")
     return 0
 
 
