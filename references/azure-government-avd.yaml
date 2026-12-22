@@ -1,8 +1,8 @@
 id: azure-government-avd
 title: Deploy Azure Virtual Desktop in Azure Government
-url: https://learn.microsoft.com/azure/virtual-desktop/azure-gov-overview
-pin: "Learn git_commit_id 8c4a129e0b31d47e95a0123b8f742651c0d98e41, updated_at 2026-10-15"
-read: 2026-11-09
+url: https://learn.microsoft.com/azure/azure-government/compare-azure-government-global-azure
+pin: "Learn git_commit_id b766d7c19d1ddc44f442b02f0816e4b82a1131a6, updated_at 2026-11-25"
+read: 2026-12-21
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [governance, security-posture, networking-azure, capacity]

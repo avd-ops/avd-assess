@@ -1116,8 +1116,8 @@
       "id": "avd-authentication",
       "title": "Supported identities and authentication methods for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/authentication",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1579,8 +1579,8 @@
       "id": "avd-entra-joined-hosts",
       "title": "Microsoft Entra joined session hosts in Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/azure-ad-joined-session-hosts",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -2683,8 +2683,8 @@
       "id": "avd-prerequisites",
       "title": "Prerequisites for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/prerequisites",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "benchmarks",
@@ -2781,8 +2781,8 @@
       "id": "avd-private-link",
       "title": "Azure Private Link with Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/private-link-overview",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -2931,8 +2931,8 @@
       "id": "avd-required-fqdn",
       "title": "Required FQDNs and endpoints for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/required-fqdn-endpoint",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -3047,8 +3047,8 @@
       "id": "avd-security-guide",
       "title": "Security recommendations for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/security-guide",
-      "pin": "Learn git_commit_id 033104598fa925b1260d4d3d83012e0692c949a3, updated_at 2026-10-21",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -3306,8 +3306,8 @@
       "id": "avd-sso",
       "title": "Configure single sign-on for Azure Virtual Desktop using Microsoft Entra ID",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/configure-single-sign-on",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -3545,8 +3545,8 @@
       "id": "avd-whats-new",
       "title": "What's new in Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/whats-new",
-      "pin": "Learn git_commit_id 9f188d1eb9303ec2326038144e80606e4d67ed4f, updated_at 2026-10-23",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 99ba82db9673e24797a646339064d78a6be1a1e4, updated_at 2026-12-18",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -3643,8 +3643,8 @@
       "id": "azure-files-vdi",
       "title": "Azure Files guidance for virtual desktop workloads",
       "url": "https://learn.microsoft.com/azure/storage/files/virtual-desktop-workloads",
-      "pin": "Learn git_commit_id ac4bcb1eb41ca6e2ace58e626de7d186ea80bb00, updated_at 2026-10-26",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 9c6c6c67526a84f858d3cf311a5b498c5fce2247, updated_at 2026-12-16",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "benchmarks"
@@ -3670,9 +3670,9 @@
     {
       "id": "azure-government-avd",
       "title": "Deploy Azure Virtual Desktop in Azure Government",
-      "url": "https://learn.microsoft.com/azure/virtual-desktop/azure-gov-overview",
-      "pin": "Learn git_commit_id 8c4a129e0b31d47e95a0123b8f742651c0d98e41, updated_at 2026-10-15",
-      "read": "2026-11-09",
+      "url": "https://learn.microsoft.com/azure/azure-government/compare-azure-government-global-azure",
+      "pin": "Learn git_commit_id b766d7c19d1ddc44f442b02f0816e4b82a1131a6, updated_at 2026-11-25",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -4267,8 +4267,8 @@
       "id": "caf-resource-abbreviations",
       "title": "Abbreviation recommendations for Azure resources (Cloud Adoption Framework)",
       "url": "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations",
-      "pin": "https://github.com/MicrosoftDocs/cloud-adoption-framework/blob/14d01c53b40e503f650ad504a2eba9a279a60fe7/docs/ready/azure-best-practices/resource-abbreviations.md",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id ae6282a26e8e0bfa26d2991ce61ece10c280db77, updated_at 2026-12-01",
+      "read": "2026-12-21",
       "license": "CC-BY-4.0 (MicrosoftDocs/cloud-adoption-framework); link only, our wording",
       "areas": [
         "assessment"
@@ -4392,8 +4392,8 @@
       "id": "configure-rdp-shortpath",
       "title": "Configure RDP Shortpath for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/configure-rdp-shortpath",
-      "pin": "Learn git_commit_id c98b985e983759944496d809ce1e7f603b9093f6, updated_at 2026-10-16",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -5200,8 +5200,8 @@
       "id": "files-entra-kerberos",
       "title": "Microsoft Entra Kerberos authentication for Azure Files",
       "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable",
-      "pin": "Learn git_commit_id 0edc2293e31d70060489c0caa331c73379574a8a, updated_at 2026-09-22",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -5510,8 +5510,8 @@
       "id": "fslogix-bcdr",
       "title": "Business continuity and disaster recovery options for FSLogix",
       "url": "https://learn.microsoft.com/fslogix/concepts-container-recovery-business-continuity",
-      "pin": "Learn git_commit_id a61f79d84d87883c6088858f14e9627d6f5eddaa, updated_at 2026-03-30",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7040,8 +7040,8 @@
       "id": "rdp-multipath",
       "title": "Use RDP Multipath to improve connection reliability to Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-multipath",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -7187,8 +7187,8 @@
       "id": "rdp-shortpath",
       "title": "RDP Shortpath for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -8443,9 +8443,9 @@
     {
       "id": "teams-vdi-gov",
       "title": "Microsoft Teams VDI optimization in US Government clouds (GCC High and DoD)",
-      "url": "https://learn.microsoft.com/microsoftteams/rooms/vdi-2",
-      "pin": "Learn git_commit_id 2c8301f9a472e518b604d923c715a840e291b650, updated_at 2026-10-19",
-      "read": "2026-11-09",
+      "url": "https://learn.microsoft.com/microsoftteams/vdi-2",
+      "pin": "Learn git_commit_id ef1eed0f05fa94d6c0e5eddeee2773df74c68722, updated_at 2026-12-21",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -9372,9 +9372,9 @@
     {
       "id": "win365-gov",
       "title": "Windows 365 Government overview and networking requirements",
-      "url": "https://learn.microsoft.com/windows-365/enterprise/windows-365-government-overview",
-      "pin": "Learn git_commit_id 9e4012b7c385a610d492f831b605e724a193c540, updated_at 2026-10-20",
-      "read": "2026-11-09",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/set-up-tenants-windows-365-gcc",
+      "pin": "Learn git_commit_id 4c7b203f6d6a8a7b51a186cfc079da1c62d93adf, updated_at 2025-01-17",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -9510,8 +9510,8 @@
       "id": "windows-app-get-started",
       "title": "Get started with Windows App to connect to devices and apps",
       "url": "https://learn.microsoft.com/windows-app/get-started-connect-devices-desktops-apps?pivots=azure-virtual-desktop",
-      "pin": "Learn git_commit_id 8ae87154de50be359c80866c1ba0de8abc4d4428, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 9ed42868e81a1979a301c45998d71f8c973b2ff7, updated_at 2026-12-18",
+      "read": "2026-12-21",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",

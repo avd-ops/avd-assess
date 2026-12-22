@@ -1,8 +1,8 @@
 id: avd-whats-new
 title: What's new in Azure Virtual Desktop
 url: https://learn.microsoft.com/azure/virtual-desktop/whats-new
-pin: "Learn git_commit_id 9f188d1eb9303ec2326038144e80606e4d67ed4f, updated_at 2026-10-23"
-read: 2026-10-29
+pin: "Learn git_commit_id 99ba82db9673e24797a646339064d78a6be1a1e4, updated_at 2026-12-18"
+read: 2026-12-21
 license: Microsoft Learn content (link only)
 areas: [assessment]
 claims:

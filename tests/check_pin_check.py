@@ -118,4 +118,28 @@ if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
     sys.exit(1)
-print("RESULT PASS (pin check retries: 9 errors classified, 3 fetch sequences, archive checks passed)")
+
+# Per-host pacing sleeps only for rate-limited hosts in HOST_DELAYS, never for arbitrary hosts like example.invalid.
+pace_sleeps = []
+orig_sleep, orig_mono = check_pins.time.sleep, check_pins.time.monotonic
+fake_now = [100.0]
+try:
+    check_pins._HOST_NEXT.clear()
+    check_pins.time.sleep = pace_sleeps.append
+    check_pins.time.monotonic = lambda: fake_now[0]
+    check_pins._pace("https://example.invalid/page")
+    if pace_sleeps:
+        errors.append(f"_pace slept for unconfigured host: {pace_sleeps}")
+    check_pins._pace("https://learn.microsoft.com/a")
+    check_pins._pace("https://learn.microsoft.com/b")
+    if len(pace_sleeps) != 1 or abs(pace_sleeps[0] - check_pins.HOST_DELAYS["learn.microsoft.com"]) > 1e-6:
+        errors.append(f"_pace expected one {check_pins.HOST_DELAYS['learn.microsoft.com']}s sleep for learn.microsoft.com, got {pace_sleeps}")
+finally:
+    check_pins.time.sleep, check_pins.time.monotonic = orig_sleep, orig_mono
+    check_pins._HOST_NEXT.clear()
+
+if errors:
+    print("\n".join(errors))
+    print(f"RESULT FAIL ({len(errors)} errors)")
+    sys.exit(1)
+print("RESULT PASS (pin check retries: 9 errors classified, 3 fetch sequences, archive and pacing checks passed)")
