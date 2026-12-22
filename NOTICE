@@ -2,7 +2,7 @@ avd-assess: the AVD assessment map
 Copyright (c) the avd-assess contributors. Licensed under the MIT License (LICENSE).
 
 Personal project, not for production, provided as is. Not affiliated with, endorsed by or supported
-by the author's employer, Liquidware or Microsoft. Azure Virtual Desktop is a trademark of its owner.
+by the author's employer, Liquidware, ServiceNow or Microsoft. Azure Virtual Desktop is a trademark of its owner.
 
 What the data is made of
 
@@ -13,8 +13,8 @@ What the data is made of
 - The Azure Virtual Desktop review checklist is cited by item short ID (such as A01.01), never
   reproduced. Cloud Adoption Framework content (CC BY 4.0) is linked, never reproduced.
 - A reader who reproduces a source's text must follow that source's license, not this one.
-- Third-party products appear only as categories, never by name. Liquidware, the one partner the
-  family names, appears only in this notice and the partner rule.
+- Third-party products appear only as categories, never by name. Liquidware and ServiceNow, the
+  partners the family names, appear only in this notice and the partner rule.
 - No tenant, customer, user or machine data is in the map.
 
 tests/public-ids.txt and tests/public-ipv4.txt list the published Microsoft identifiers and

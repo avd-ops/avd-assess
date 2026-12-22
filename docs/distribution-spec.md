@@ -1,6 +1,9 @@
 # Spec: the portable avd-assess map
 
-> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer, Liquidware or Microsoft. Azure Virtual Desktop is a trademark of its owner.
+> [!NOTE]
+> **Historical design spec (2026-10-21).** Release bundling is active and immutable attested releases are published on `v*` tags (`v4.5.0`+); consumers pin `datapackage.json` hashes via `PINS.json`. See [README.md](../README.md) for current usage.
+
+> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer, Liquidware, ServiceNow or Microsoft. Azure Virtual Desktop is a trademark of its owner.
 
 - **Status:** phase 1 built (section 17): the builder, both verifiers, the diff, the release and Pages workflow. Red-teamed by Fable (section 15). No release is cut and no consumer changes until the owner says go; the owner tags releases from Cloud Shell.
 - **Date:** 2026-10-21
