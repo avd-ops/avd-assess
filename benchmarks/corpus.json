@@ -66,13 +66,183 @@
       "version": "1.0.0",
       "tier": "observational",
       "title": "Longitudinal AVD Insights and PerfMon telemetry benchmark",
-      "recordCount": 0,
-      "distinctRunCount": 0,
+      "recordCount": 1,
+      "distinctRunCount": 1,
       "estateCount": 0,
-      "maturity": "untested"
+      "maturity": "pilot"
     }
   ],
-  "groups": [],
+  "groups": [
+    {
+      "profileId": "insights-observational",
+      "profileMajorVersion": 1,
+      "vmSku": "Standard_D2as_v6",
+      "osDiskType": "Premium_LRS",
+      "wdotProfile": "unspecified",
+      "joinType": "entra-joined",
+      "workloadClass": "unspecified",
+      "recordIds": [
+        "bm-20261222-insights-observational-d2asv6"
+      ],
+      "recordCount": 1,
+      "distinctRunCount": 1,
+      "sources": {
+        "sandbox": 1
+      },
+      "maturity": "pilot",
+      "metrics": {
+        "connectionFailureRatePct": {
+          "runs": 1,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cpuPct": {
+          "runs": 1,
+          "p50Median": 18.77,
+          "p50Iqr": 0.0,
+          "p95Median": 63.76,
+          "p95Iqr": 0.0,
+          "p95Min": 63.76,
+          "p95Max": 63.76
+        },
+        "inputDelayMs": {
+          "runs": 1,
+          "p50Median": 0.0,
+          "p50Iqr": 0.0,
+          "p95Median": 0.0,
+          "p95Iqr": 0.0,
+          "p95Min": 0.0,
+          "p95Max": 0.0
+        },
+        "rttMs": {
+          "runs": 1,
+          "p50Median": 68.0,
+          "p50Iqr": 0.0,
+          "p95Median": 68.0,
+          "p95Iqr": 0.0,
+          "p95Min": 68.0,
+          "p95Max": 68.0
+        },
+        "shortpathUdpSharePct": {
+          "runs": 1,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "timeToConnectMs": {
+          "runs": 1,
+          "p50Median": 88647.2,
+          "p50Iqr": 0.0,
+          "p95Median": 88647.2,
+          "p95Iqr": 0.0,
+          "p95Min": 88647.2,
+          "p95Max": 88647.2
+        },
+        "turnRelaySharePct": {
+          "runs": 1,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    }
+  ],
   "pairedComparisons": [],
-  "records": []
+  "records": [
+    {
+      "id": "bm-20261222-insights-observational-d2asv6",
+      "date": "2026-12-22",
+      "source": "sandbox",
+      "tier": "observational",
+      "runRecordRef": "runs@a3c4ddb43757b815217431ee5fedfc81de6fb630#run-20261222-1836-cueh",
+      "hasStatisticalDispersion": false,
+      "profile": {
+        "id": "insights-observational",
+        "version": "1.0.0",
+        "assessCommit": "c041ed8ff79412add3193fe94e7d4921878f146b"
+      },
+      "environment": {
+        "vmSku": "Standard_D2as_v6",
+        "vcpu": 2,
+        "memoryGiB": 8.0,
+        "osDiskType": "Premium_LRS",
+        "joinType": "entra-joined",
+        "sampleHostsBand": "1-2",
+        "sampleSessionsBand": "1-2",
+        "windowHours": 24,
+        "profileStorageSku": "Premium_LRS",
+        "profileAuth": "entra-kerberos",
+        "networkEgress": "nat-gateway"
+      },
+      "experiment": {
+        "maturity": "pilot",
+        "runRecordRef": "runs@a3c4ddb43757b815217431ee5fedfc81de6fb630#run-20261222-1836-cueh",
+        "rawArtifactSha256": "5f3665510a194afd5da8b2b14382bca863a92c0a6f04aedc5f597c55226d6301"
+      },
+      "metrics": {
+        "cpuPct": {
+          "p50": 18.77,
+          "p90": 57.95,
+          "p95": 63.76,
+          "p99": 78.84,
+          "min": 8.74,
+          "max": 84.9
+        },
+        "inputDelayMs": {
+          "p50": 0.0,
+          "p90": 0.0,
+          "p95": 0.0,
+          "p99": 34.71,
+          "min": 0.0,
+          "max": 907.0
+        },
+        "rttMs": {
+          "p50": 68.0,
+          "p90": 68.0,
+          "p95": 68.0,
+          "p99": 68.0,
+          "min": 68.0,
+          "max": 68.0
+        },
+        "timeToConnectMs": {
+          "p50": 88647.17,
+          "p90": 88647.17,
+          "p95": 88647.17,
+          "p99": 88647.17,
+          "min": 88647.17,
+          "max": 88647.17
+        },
+        "connectionFailureRatePct": 0.0,
+        "shortpathUdpSharePct": 0.0,
+        "turnRelaySharePct": 0.0
+      },
+      "verdict": {
+        "experienceGate": "pass",
+        "claims": [
+          {
+            "claim": "ref:avd-prerequisites#rtt-under-150",
+            "verdict": "agrees"
+          },
+          {
+            "claim": "ref:avd-insights-glossary#input-delay-bands",
+            "verdict": "agrees"
+          },
+          {
+            "claim": "ref:rdp-shortpath#symmetric-nat-means-turn",
+            "observation": "obs:symmetric-nat-egress-means-turn",
+            "verdict": "extends"
+          },
+          {
+            "claim": "gap:insights-facts",
+            "verdict": "agrees"
+          },
+          {
+            "claim": "gap:baseline-profile",
+            "verdict": "agrees"
+          }
+        ]
+      }
+    }
+  ]
 }

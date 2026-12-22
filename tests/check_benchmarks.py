@@ -26,8 +26,10 @@ def expect(cond, msg):
 corpus = json.loads(build_benchmarks.build_corpus())
 expect(corpus["schema"] == "avd-benchmark-corpus/v1", "schema must be avd-benchmark-corpus/v1")
 expect(len(corpus["profiles"]) == 7, f"expected 7 profiles, got {len(corpus['profiles'])}")
-expect(len(corpus["records"]) == 0, f"expected 0 records after provenance triage, got {len(corpus['records'])}")
-expect(all(p["maturity"] == "untested" for p in corpus["profiles"]), "all profiles should be untested until real runs exist")
+expect(len(corpus["records"]) >= 1, f"expected at least 1 real record with valid provenance, got {len(corpus['records'])}")
+expect(all(r.get("experiment", {}).get("runRecordRef") and r.get("experiment", {}).get("rawArtifactSha256") for r in corpus["records"]), "every real corpus record must carry runRecordRef and rawArtifactSha256")
+expect(all(p["maturity"] == "untested" for p in corpus["profiles"] if p.get("recordCount", 0) == 0), "profiles with 0 records should remain untested")
+expect(all(p["maturity"] == "pilot" for p in corpus["profiles"] if 0 < p.get("recordCount", 0) < 5), "profiles with <5 distinct runRecordRefs must stay pilot")
 
 sample = json.loads((ROOT / "tests" / "fixtures" / "evidence" / "good" / "bm-20261028-multisession-density-e4sv5.json").read_text(encoding="utf-8"))
 for m in sample["metrics"].values():
