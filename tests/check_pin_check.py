@@ -31,8 +31,8 @@ for err, want in ((http(429, "12"), 12), (http(429, "600"), check_pins.RETRY_CAP
         errors.append(f"retry_after({err!r}) is {got}, want {want}")
 
 
-def run(answers):
-    """fetch() against a scripted urlopen; returns (result or exception, calls, sleeps)."""
+def run(answers, url="https://learn.microsoft.com/azure/virtual-desktop/overview"):
+    """fetch() against scripted http_policy hooks; returns (result or exception, calls, sleeps)."""
     calls, sleeps = [], []
 
     class Response(io.BytesIO):
@@ -42,21 +42,35 @@ def run(answers):
         def __exit__(self, *a):
             return False
 
-    def urlopen(req, timeout):
+    def open_once(req, timeout):
         calls.append(req.full_url)
         answer = answers[len(calls) - 1]
         if isinstance(answer, BaseException):
             raise answer
         return Response(answer.encode())
 
-    real = check_pins.urllib.request.urlopen, check_pins.time.sleep
-    check_pins.urllib.request.urlopen, check_pins.time.sleep = urlopen, sleeps.append
+    real = (
+        check_pins.http_policy._resolve_host,
+        check_pins.http_policy._open_once,
+        check_pins.time.sleep,
+        check_pins._pace,
+    )
+    public_ip = ".".join(["93", "184", "216", "34"])
+    check_pins.http_policy._resolve_host = lambda host: [public_ip]
+    check_pins.http_policy._open_once = open_once
+    check_pins.time.sleep = sleeps.append
+    check_pins._pace = lambda _url: None
     try:
-        result = check_pins.fetch("https://example.invalid/page")
+        result = check_pins.fetch(url)
     except Exception as e:  # noqa: BLE001
         result = e
     finally:
-        check_pins.urllib.request.urlopen, check_pins.time.sleep = real
+        (
+            check_pins.http_policy._resolve_host,
+            check_pins.http_policy._open_once,
+            check_pins.time.sleep,
+            check_pins._pace,
+        ) = real
     return result, len(calls), sleeps
 
 
@@ -69,6 +83,9 @@ if not isinstance(result, urllib.error.HTTPError) or calls != 2:
 result, calls, sleeps = run([http(404)])
 if not isinstance(result, urllib.error.HTTPError) or calls != 1 or sleeps:
     errors.append(f"a 404 should fail at once, got {result!r} after {calls} calls")
+result, calls, sleeps = run(["never-called"], url="https://example.invalid/page")
+if not isinstance(result, check_pins.http_policy.PolicyError) or calls != 0 or sleeps:
+    errors.append(f"disallowed URL should raise PolicyError with 0 opens/retries, got {result!r}, {calls} calls")
 
 # Archive-on-read checks: missing_archives filters out GitHub commit pins, deprecated refs, and archived refs;
 # wayback_available normalizes http -> https and rejects malformed snapshot URLs.

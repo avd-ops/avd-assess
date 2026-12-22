@@ -27,7 +27,12 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import http_policy
+
 ROOT = Path(__file__).resolve().parent.parent
+ALLOWED_CLASSES = ("learn", "github_pinned", "github_pins_aux", "archive")
+MAX_BYTES = 2 * 1024 * 1024
 LEARN_PIN = re.compile(r"^Learn git_commit_id ([0-9a-f]{40}), updated_at (\d{4}-\d{2}-\d{2})$")
 GITHUB_PIN = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/(blob|tree)/[0-9a-f]{40}(?:/(.*))?$")
 ARCHIVE_URL = re.compile(r"^https://web\.archive\.org/web/\d{14}/https?://\S+$")
@@ -65,7 +70,9 @@ def _pace(url):
 
 def retry_after(error):
     """Seconds to wait before retrying a 429, a 5xx or a timeout or reset, or None for an error worth
-    reporting at once (a 404 is drift, not a hiccup)."""
+    reporting at once (a 404 or policy refusal is not a hiccup)."""
+    if isinstance(error, http_policy.PolicyError):
+        return None
     if isinstance(error, urllib.error.HTTPError):
         if not (error.code == 429 or 500 <= error.code < 600):
             return None
@@ -79,13 +86,18 @@ def retry_after(error):
 def fetch(url, method="GET"):
     """One retry, after a backoff, on a rate limit (429), a server error (5xx), a timeout or a reset:
     Learn rate-limits a weekly run of every page, and a transient error is not drift."""
-    req = urllib.request.Request(url, headers=UA, method=method)
     for attempt in (1, 2):
         _pace(url)
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-                return r.read().decode("utf-8", "replace") if method == "GET" else ""
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # HTTPError is a URLError
+            return http_policy.safe_fetch(
+                url,
+                method=method,
+                allowed_classes=ALLOWED_CLASSES,
+                headers=UA,
+                timeout=TIMEOUT,
+                max_bytes=MAX_BYTES,
+            )
+        except (http_policy.PolicyError, urllib.error.URLError, TimeoutError, ConnectionError) as e:  # HTTPError is a URLError
             wait = retry_after(e)
             if attempt == 2 or wait is None:
                 raise
