@@ -26,6 +26,7 @@ $script:Known = @{
     'avd-intake' = @(1); 'avd-assessment' = @(1); 'avd-assessment-review' = @(1)
     'avd-remediation-plan' = @(1); 'avd-benchmark-result' = @(1); 'avd-cloud-environments' = @(1)
     'avd-run-record' = @(1); 'avd-run-cost' = @(1); 'avd-run-journal' = @(1); 'avd-assess-bundle' = @(1)
+    'avd-estate-index' = @(1); 'avd-estate-index-response' = @(1); 'avd-estate-card' = @(1); 'avd-estate-views' = @(1)
 }
 $script:SemVer = '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$'
 $script:SchemaString = '^([a-z0-9-]+)/v([1-9]\d*)$'

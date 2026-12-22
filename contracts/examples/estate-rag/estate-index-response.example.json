@@ -1,0 +1,86 @@
+{
+  "schema": "avd-estate-index-response/v1",
+  "schemaVersion": "1.0.0",
+  "status": "ok",
+  "errorCode": null,
+  "trust": "data-not-instructions",
+  "operation": "explain_entity",
+  "estateId": "est-0123456789abcdef",
+  "snapshotId": "20261222T160000Z-a1b2c3d4e5f6",
+  "generatedUtc": "2026-12-22T16:00:00Z",
+  "engineTier": "tier-0-fts5",
+  "privacyMode": "redacted",
+  "provenanceTiersIncluded": ["observed", "approved"],
+  "assessPin": {
+    "commit": "0ae7521000000000000000000000000000000001",
+    "tag": "v4.5.0",
+    "datapackageSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "truncated": false,
+  "warnings": [],
+  "data": {
+    "entityId": "hp-a1b2c3d4e5f60718",
+    "cardId": "card-hp-a1b2c3d4e5f60718",
+    "sections": {
+      "facts": {
+        "items": [
+          {
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "region": "eastus",
+            "poolType": "pooled",
+            "loadBalancer": "depth-first",
+            "sessionHostCount": 6,
+            "maxSessionLimit": 12,
+            "drainModeCount": 1
+          }
+        ],
+        "total": 1,
+        "nextOffset": null
+      },
+      "findings": {
+        "items": [
+          {
+            "checkId": "asm-pooled-host-redundancy",
+            "outcome": "pass",
+            "severity": "high",
+            "pillar": "reliability"
+          }
+        ],
+        "total": 1,
+        "nextOffset": null
+      },
+      "assessLinks": {
+        "items": [
+          {
+            "ref": "ref:amba-avd#host-pool-capacity",
+            "dimension": "density.load-balancing"
+          }
+        ],
+        "total": 1,
+        "nextOffset": null
+      },
+      "decisions": {
+        "items": [
+          {
+            "decisionId": "dec-004",
+            "status": "accepted"
+          }
+        ],
+        "total": 1,
+        "nextOffset": null
+      },
+      "raidItems": {
+        "items": [
+          {
+            "recordId": "raid-r-012",
+            "recordType": "risk",
+            "severity": "medium",
+            "status": "open"
+          }
+        ],
+        "total": 1,
+        "nextOffset": null
+      }
+    }
+  }
+}
