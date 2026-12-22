@@ -1,0 +1,66 @@
+name: verify-pins-pr
+
+# Fork-safe two-job Layer A PR pin verification (avd-ops/docs/sot-claim-verification-spec.md section 3.3).
+# Job 1 (fetch-pins): permissions: {}, no pull_request_target, checks live HEAD git_commit_id and
+#   declared anchors via scripts/http_policy.py, persists zero raw HTML, uploads JSON metadata only.
+# Job 2 (report-pins): checks out trusted base branch only, validates Job 1's JSON strictly before
+#   reading any field, and writes the step summary without executing PR-submitted code.
+
+on:
+  pull_request:
+    paths:
+      - 'references/**'
+      - 'scripts/http_policy.py'
+      - 'scripts/verify_pins_pr.py'
+      - '.github/workflows/verify-pins-pr.yml'
+
+permissions: {}
+
+jobs:
+  fetch-pins:
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - name: Check added/updated reference pins (metadata only, zero raw HTML)
+        run: python3 scripts/verify_pins_pr.py --mode fetch --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" --out out/layer-a-report.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: layer-a-report
+          path: out/layer-a-report.json
+          if-no-files-found: error
+          retention-days: 3
+
+  report-pins:
+    needs: fetch-pins
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.base_ref }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: layer-a-report
+          path: in
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate Job 1 JSON artifact and render summary (trusted base code only)
+        run: |
+          if [ ! -f scripts/verify_pins_pr.py ]; then
+            echo "Layer A report verifier not yet present on base branch; bootstrap pass."
+            exit 0
+          fi
+          python3 scripts/verify_pins_pr.py --mode report --in in/layer-a-report.json --summary-out "$GITHUB_STEP_SUMMARY"
