@@ -1,8 +1,8 @@
 id: cost-management-budgets
 title: Tutorial, create and manage budgets (Microsoft Cost Management)
 url: https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets
-pin: "Learn git_commit_id 981d4c7a114a9026e67c1ac75226043c035d2ab5, updated_at 2025-09-26"
-read: 2026-10-20
+pin: "Learn git_commit_id 85f7c352ceecb53d9942f9ee350511d0c3db154f, updated_at 2026-11-18"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 claims:

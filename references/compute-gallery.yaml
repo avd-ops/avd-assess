@@ -1,8 +1,8 @@
 id: compute-gallery
 title: Store and share resources in an Azure Compute Gallery
 url: https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery
-pin: "Learn git_commit_id 40aaa64a2771acda033ca09289e1e777241f201e, updated_at 2026-06-24"
-read: 2026-10-21
+pin: "Learn git_commit_id 59b79ab9d306aaa18546120b32ad2c82b05ed15f, updated_at 2026-11-20"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [images, reliability]

@@ -1,8 +1,8 @@
 id: power-platform-usgov
 title: Power Platform US Government (GCC, GCC High and DoD) service description
 url: https://learn.microsoft.com/power-platform/admin/powerapps-us-government
-pin: "Learn git_commit_id 6f1290d4e831a527c904b182d635f710a482c960, updated_at 2026-10-16"
-read: 2026-11-09
+pin: "Learn git_commit_id df994913ec797a352533b816f660dffe1f04210c, updated_at 2026-12-10"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [governance, networking-azure]

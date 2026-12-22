@@ -5,8 +5,8 @@
       "id": "accelerated-networking",
       "title": "Accelerated Networking overview",
       "url": "https://learn.microsoft.com/azure/virtual-network/accelerated-networking-overview",
-      "pin": "Learn git_commit_id 12abaa80882d937c25bddcc8a9793b357e9551ee, updated_at 2026-09-25",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 7f88f0e516d1d8b991d5cc37aec0150a120f3413, updated_at 2026-12-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -42,8 +42,8 @@
       "id": "activity-log",
       "title": "Activity log in Azure Monitor",
       "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log",
-      "pin": "Learn git_commit_id a07b757d650e1215708e13f8546d4359adb8c38c, updated_at 2026-11-05",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 5fefb90fd5716e894fede0ae32e8b4c6c1121186, updated_at 2026-11-11",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -685,8 +685,8 @@
       "id": "arc-servers-run-command",
       "title": "Run command on Azure Arc-enabled servers",
       "url": "https://learn.microsoft.com/azure/azure-arc/servers/run-command",
-      "pin": "Learn git_commit_id a5faa4c9f98e83533dce5b2581a2a19116f7d874, updated_at 2026-02-24",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id c75c6dcd48cc9582299909380ecfebda225d697f, updated_at 2026-12-10",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -712,8 +712,8 @@
       "id": "arch-avd-design-guide",
       "title": "Azure Architecture Center, Azure Virtual Desktop landing zone design guide",
       "url": "https://learn.microsoft.com/azure/architecture/landing-zones/azure-virtual-desktop/design-guide",
-      "pin": "Learn git_commit_id dd1873a40db49a7541996af5597d94969aa63444, updated_at 2026-10-27",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 6a0c26433953a0fe862782d4a9ba1d2c7cf86e11, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -821,8 +821,8 @@
       "id": "autopatch-avd",
       "title": "Register devices with Windows Autopatch groups (Azure Virtual Desktop workloads)",
       "url": "https://learn.microsoft.com/windows/deployment/windows-autopatch/deploy/windows-autopatch-register-devices",
-      "pin": "Learn git_commit_id 3a73c6400cf417288a011312fa6705789ba33114, updated_at 2026-05-14",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id eb963ac4f6734198242bfaceb8d721ccd2a5b382, updated_at 2026-12-01",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1838,8 +1838,8 @@
       "id": "avd-gpu-acceleration",
       "title": "Enable GPU acceleration for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/graphics-enable-gpu-acceleration",
-      "pin": "Learn git_commit_id 4f40ccf54f4fb78f6d54951def316b2021aa2064, updated_at 2025-08-29",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -2241,8 +2241,8 @@
       "id": "avd-language-packs",
       "title": "Add languages to a Windows 11 Enterprise image",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/windows-11-language-packs",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -3602,8 +3602,8 @@
       "id": "azure-files-networking",
       "title": "Azure Files networking considerations",
       "url": "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview",
-      "pin": "Learn git_commit_id ac4bcb1eb41ca6e2ace58e626de7d186ea80bb00, updated_at 2026-10-26",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4288,8 +4288,8 @@
       "id": "capacity-reservation",
       "title": "On-demand capacity reservation in Azure",
       "url": "https://learn.microsoft.com/azure/virtual-machines/capacity-reservation-overview",
-      "pin": "Learn git_commit_id df3374f199244806e2eb8f52b25fcd3afd9c3f8c, updated_at 2026-09-22",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id e8bdc5817dcfe5fb929c0d0d273fabe00e9ae441, updated_at 2026-11-23",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4339,8 +4339,8 @@
       "id": "compute-gallery",
       "title": "Store and share resources in an Azure Compute Gallery",
       "url": "https://learn.microsoft.com/azure/virtual-machines/azure-compute-gallery",
-      "pin": "Learn git_commit_id 40aaa64a2771acda033ca09289e1e777241f201e, updated_at 2026-06-24",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 59b79ab9d306aaa18546120b32ad2c82b05ed15f, updated_at 2026-11-20",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4452,8 +4452,8 @@
       "id": "connection-monitor",
       "title": "Connection monitor overview",
       "url": "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview",
-      "pin": "Learn git_commit_id 9f0b848a5da3b238f1273bf4155e46eb84d86521, updated_at 2026-08-27",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 39af200e7221fa86aaab5997ffc4496c72ea4632, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -4495,8 +4495,8 @@
       "id": "contact-center-voice-avd",
       "title": "Dynamics 365 Contact Center, use Azure Virtual Desktop to access the voice channel",
       "url": "https://learn.microsoft.com/dynamics365/contact-center/administer/configure-voice-avd",
-      "pin": "Learn git_commit_id da8a5d941ae9bd45b4d2a22e77d12268ce64b59e, updated_at 2026-07-21",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 9d8a32a2de4b16ed30acba99f827d92c9e8bc5a3, updated_at 2026-11-30",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -4548,8 +4548,8 @@
       "id": "cost-management-budgets",
       "title": "Tutorial, create and manage budgets (Microsoft Cost Management)",
       "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
-      "pin": "Learn git_commit_id 981d4c7a114a9026e67c1ac75226043c035d2ab5, updated_at 2025-09-26",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 85f7c352ceecb53d9942f9ee350511d0c3db154f, updated_at 2026-11-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4622,8 +4622,8 @@
       "id": "default-outbound",
       "title": "Default outbound access in Azure",
       "url": "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access",
-      "pin": "Learn git_commit_id e8c3f40845eb970c6a231bf67fbdd8132fe63e79, updated_at 2026-09-10",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id e991635dfc0374ffe37a6f094f114ed03a25d641, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -4651,8 +4651,8 @@
       "id": "defender-av-compatibility",
       "title": "Microsoft Defender Antivirus compatibility with other security products",
       "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-compatibility",
-      "pin": "Learn git_commit_id ad3972b20dc3eb4ed0a821b852962545a0335bdf, updated_at 2026-09-11",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id c3a952da8627492c800d5688ad91d6bbb7bcba54, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -4689,8 +4689,8 @@
       "id": "defender-av-vdi",
       "title": "Configure Microsoft Defender Antivirus on a remote desktop or virtual desktop infrastructure environment",
       "url": "https://learn.microsoft.com/defender-endpoint/deployment-vdi-microsoft-defender-antivirus",
-      "pin": "Learn git_commit_id f785aeabb1b2f510738a8b2cd07f06b3dbdfc19c, updated_at 2026-08-21",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 83334d16e18efdeed66ec15e50c8163fe58ce29d, updated_at 2026-12-05",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4746,8 +4746,8 @@
       "id": "defender-cloud-edr-settings",
       "title": "Assess Defender for Endpoint EDR settings (Defender for Cloud)",
       "url": "https://learn.microsoft.com/azure/defender-for-cloud/endpoint-detection-response",
-      "pin": "Learn git_commit_id f07c691cf167c5e961559bb8949081f07aae8bc2, updated_at 2026-08-08",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 7c76331f5bac51614a598a3c26e38b4c82246bc5, updated_at 2026-12-14",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -4793,8 +4793,8 @@
       "id": "defender-endpoint-avd",
       "title": "Onboard Windows devices in Azure Virtual Desktop (Microsoft Defender for Endpoint)",
       "url": "https://learn.microsoft.com/defender-endpoint/onboard-windows-multi-session-device",
-      "pin": "Learn git_commit_id 1921f1568b8048d2412095738e2d5043c926f7ca, updated_at 2026-05-22",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id f18484c8d5779ed91661338618f978588e292ee7, updated_at 2026-12-14",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4830,8 +4830,8 @@
       "id": "defender-endpoint-vdi",
       "title": "Onboard non-persistent VDI devices to Microsoft Defender for Endpoint",
       "url": "https://learn.microsoft.com/defender-endpoint/configure-endpoints-vdi",
-      "pin": "Learn git_commit_id 0509959827002d2bcd212896fe9f5385ee82fe62, updated_at 2026-09-22",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 9f91d7b05d15b26f43ff3bf190433e23b5277b50, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4889,8 +4889,8 @@
       "id": "defender-side-by-side",
       "title": "Microsoft Defender for Endpoint alongside other security solutions",
       "url": "https://learn.microsoft.com/defender-endpoint/mde-side-by-side",
-      "pin": "Learn git_commit_id e5e024df2189c2f05c8a7a66f60fff59a0c0bfd8, updated_at 2026-04-13",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 9f91d7b05d15b26f43ff3bf190433e23b5277b50, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4978,8 +4978,8 @@
       "id": "disk-encryption-options",
       "title": "Overview of managed disk encryption options",
       "url": "https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview",
-      "pin": "Learn git_commit_id 4c94d59bd43d07cc39673f0220789f3e366df966, updated_at 2026-10-29",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id d049c1e44c613d4a2b00767291ca75d1e946ba09, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5029,8 +5029,8 @@
       "id": "entra-device-identity-vdi",
       "title": "Device identity and desktop virtualization",
       "url": "https://learn.microsoft.com/entra/identity/devices/howto-device-identity-virtual-desktop-infrastructure",
-      "pin": "Learn git_commit_id 1af636bd75a78a050c1698ca296ddfaca7ede9c1, updated_at 2026-06-24",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 97a8a8dd21041ed2a4762a7ee82663ef71d02390, updated_at 2026-12-08",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5414,8 +5414,8 @@
       "id": "firewall-avd",
       "title": "Use Azure Firewall to protect Azure Virtual Desktop deployments",
       "url": "https://learn.microsoft.com/azure/firewall/protect-azure-virtual-desktop",
-      "pin": "Learn git_commit_id 772cf26f1a9370cf46ba8d85a3b64700d8dc6faf, updated_at 2026-03-23",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id c940df72503e05dba9131c4de29e2da9d4c17a69, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5437,8 +5437,8 @@
       "id": "firewall-fqdn-tags",
       "title": "Azure Firewall FQDN tags overview",
       "url": "https://learn.microsoft.com/azure/firewall/fqdn-tags",
-      "pin": "Learn git_commit_id 6b093aa6bcf09d0c5aba838dc0b36b4c93b86e35, updated_at 2026-10-30",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id c940df72503e05dba9131c4de29e2da9d4c17a69, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6847,8 +6847,8 @@
       "id": "policy-built-ins",
       "title": "Azure Policy built-in policy definitions",
       "url": "https://learn.microsoft.com/azure/governance/policy/samples/built-in-policies",
-      "pin": "Learn git_commit_id d0416576c874e0530c249dcaa635cac518dc3d15, updated_at 2026-10-28",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 8699582f2ccb0b7c7dfcd2dae3560f429ae70741, updated_at 2026-11-23",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -6917,8 +6917,8 @@
       "id": "power-platform-usgov",
       "title": "Power Platform US Government (GCC, GCC High and DoD) service description",
       "url": "https://learn.microsoft.com/power-platform/admin/powerapps-us-government",
-      "pin": "Learn git_commit_id 6f1290d4e831a527c904b182d635f710a482c960, updated_at 2026-10-16",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id df994913ec797a352533b816f660dffe1f04210c, updated_at 2026-12-10",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -6941,8 +6941,8 @@
       "id": "power-platform-vnet",
       "title": "Virtual Network support overview for Power Platform",
       "url": "https://learn.microsoft.com/power-platform/admin/vnet-support-overview",
-      "pin": "Learn git_commit_id c998a642c96d92bafb78d5c9350b26eea0f4c9d0, updated_at 2026-10-05",
-      "read": "2026-10-27",
+      "pin": "Learn git_commit_id 11a1f364a3132b0dfaaf47f068d2dcde1e8f2d45, updated_at 2026-11-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -6969,8 +6969,8 @@
       "id": "private-endpoint-dns",
       "title": "Azure private endpoint DNS configuration",
       "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns",
-      "pin": "Learn git_commit_id 3e5a15284eb79de0cba78c4dc29ece41a2db44d2, updated_at 2026-08-11",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id b766d7c19d1ddc44f442b02f0816e4b82a1131a6, updated_at 2026-11-25",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -7012,8 +7012,8 @@
       "id": "rdp-bandwidth",
       "title": "Remote Desktop Protocol (RDP) bandwidth requirements",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-bandwidth",
-      "pin": "Learn git_commit_id f2b8fc269ef10993c35918c2b14890ecb52de9c0, updated_at 2026-05-25",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "benchmarks"
@@ -7079,8 +7079,8 @@
       "id": "rdp-printer-redirection",
       "title": "Configure printer redirection over the Remote Desktop Protocol",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/redirection-configure-printers",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id bd89aaafddced43fb195f25fc927a1eecaa75ec2, updated_at 2026-12-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7115,8 +7115,8 @@
       "id": "rdp-properties",
       "title": "Supported RDP properties",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-properties",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -7135,8 +7135,8 @@
       "id": "rdp-qos",
       "title": "Implement Quality of Service (QoS) for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-quality-of-service-qos",
-      "pin": "Learn git_commit_id f2b8fc269ef10993c35918c2b14890ecb52de9c0, updated_at 2026-05-25",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7163,8 +7163,8 @@
       "id": "rdp-redirection",
       "title": "Peripheral and resource redirection over the Remote Desktop Protocol",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/redirection-remote-desktop-protocol",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7245,8 +7245,8 @@
       "id": "rdp-traffic-optimization",
       "title": "Optimization of RDP traffic (Windows 365 and Azure Virtual Desktop)",
       "url": "https://learn.microsoft.com/windows-365/enterprise/optimization-of-rdp",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 68238b96239c4f497652b9bf42d7a7225cb9f92b, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7298,8 +7298,8 @@
       "id": "reliability-virtual-machines",
       "title": "Reliability in Azure Virtual Machines",
       "url": "https://learn.microsoft.com/azure/reliability/reliability-virtual-machines",
-      "pin": "Learn git_commit_id 9ea41d3dff532f82f59b5077dea7917e443ca5ad, updated_at 2026-09-30",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 27bad16a8200e35e5599e4b9527a26a855b2a40f, updated_at 2026-12-08",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7381,8 +7381,8 @@
       "id": "reservations",
       "title": "What are Azure Reservations? (Microsoft Cost Management)",
       "url": "https://learn.microsoft.com/azure/cost-management-billing/reservations/save-compute-costs-reservations",
-      "pin": "Learn git_commit_id a96eb393ee50b26b38845d3baaa553f217cf9c17, updated_at 2026-08-18",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id eecc4ab590268dcf3b4eae5c47ae4b545a4803e6, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -7409,8 +7409,8 @@
       "id": "resource-graph-tables",
       "title": "Azure Resource Graph table and resource type reference",
       "url": "https://learn.microsoft.com/azure/governance/resource-graph/reference/supported-tables-resources",
-      "pin": "Learn git_commit_id 464ed4ceba6ca2e5a8d7b97d8c130dc3807b355c, updated_at 2025-10-06",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id c720b1bf95d10d67e5f3a18b2757e7e043083d0b, updated_at 2026-11-24",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection"
@@ -8362,8 +8362,8 @@
       "id": "session-lock-behavior",
       "title": "Configure the session lock behavior for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/configure-session-lock-behavior",
-      "pin": "Learn git_commit_id 03257492ddb1b15cbf3020f363795b9fd954faf9, updated_at 2025-06-21",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -8421,8 +8421,8 @@
       "id": "teams-on-avd",
       "title": "Use Microsoft Teams on Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/teams-on-avd",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -8915,8 +8915,8 @@
       "id": "virtual-wan",
       "title": "What is Azure Virtual WAN?",
       "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about",
-      "pin": "Learn git_commit_id 8a916a7601334517d863bc72d2059b2e76e2612f, updated_at 2026-09-21",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id c940df72503e05dba9131c4de29e2da9d4c17a69, updated_at 2026-12-16",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -8961,8 +8961,8 @@
       "id": "vnet-flow-logs",
       "title": "Virtual network flow logs",
       "url": "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview",
-      "pin": "Learn git_commit_id 1d0b93ef19bb0828f1c6fae226f485b631826be7, updated_at 2026-11-03",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 2064b53247448a2c6943ed646b3c90c5d4329de0, updated_at 2026-12-07",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -8980,8 +8980,8 @@
       "id": "waf-continuous-performance",
       "title": "Architecture strategies for continuous performance optimization (Azure Well-Architected Framework)",
       "url": "https://learn.microsoft.com/azure/well-architected/performance-efficiency/continuous-performance-optimize",
-      "pin": "Learn git_commit_id 28a78d22523542beeafc7de5eaa11fad791559b6, updated_at 2025-10-30",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id c68d7eaed1bb1c18559c8bf97c99f7b4c66d2fb0, updated_at 2026-12-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -9167,8 +9167,8 @@
       "id": "waf-performance-testing",
       "title": "Architecture strategies for performance testing (Azure Well-Architected Framework)",
       "url": "https://learn.microsoft.com/azure/well-architected/performance-efficiency/performance-test",
-      "pin": "Learn git_commit_id c96d7decedaf65e86add6d4c063c6b380c1535ef, updated_at 2026-08-04",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 6a0b363a935ba66bdf35a417a883f575aa6b4e2d, updated_at 2026-12-01",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -9403,8 +9403,8 @@
       "id": "windows-365-intune",
       "title": "Windows 365 Cloud PC provisioning, user settings and Intune assignment filters",
       "url": "https://learn.microsoft.com/windows-365/enterprise/create-provisioning-policy",
-      "pin": "Learn git_commit_id 86ad7dff1efc212b09e59e501b123c85dc17b3f6, updated_at 2026-10-15",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 9e2ada76d2adb8a05c729798bf1a7bee542e2f0f, updated_at 2026-12-12",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -9478,8 +9478,8 @@
       "id": "windows-app-device-compliance",
       "title": "Require local client device security compliance with Intune and Conditional Access for Windows App",
       "url": "https://learn.microsoft.com/windows-app/require-device-security-compliance-intune",
-      "pin": "Learn git_commit_id c09348fcde75580f3bd615935b370033eb6065c4, updated_at 2026-04-27",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 777c2b70c2e2b7447a0eb0981349631a3620ac14, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -9569,8 +9569,8 @@
       "id": "windows-app-platforms",
       "title": "Compare Windows App features across platforms and devices",
       "url": "https://learn.microsoft.com/windows-app/compare-platforms-features",
-      "pin": "Learn git_commit_id a379bb39d1db951ad024bf18188b53d627c11a99, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 3815f543c315cb452b2e86c2874321dbed827245, updated_at 2026-12-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -9604,8 +9604,8 @@
       "id": "windows-app-redirection-intune",
       "title": "Manage Windows App redirection settings with Microsoft Intune",
       "url": "https://learn.microsoft.com/windows-app/manage-device-redirection-intune",
-      "pin": "Learn git_commit_id c09348fcde75580f3bd615935b370033eb6065c4, updated_at 2026-04-27",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 1de419f2e01c77419b074171a7e71f86908d865b, updated_at 2026-11-27",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -9673,8 +9673,8 @@
       "id": "windows-security-baselines",
       "title": "Windows security baselines guide",
       "url": "https://learn.microsoft.com/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines",
-      "pin": "Learn git_commit_id 88a2de288ae38d082d8d9dcb8b14b4d0a3ddb318, updated_at 2025-08-18",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 909b3f84d4a447b8f9e80f4b86c49716dc1bfac7, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"

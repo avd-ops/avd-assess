@@ -1,8 +1,8 @@
 id: avd-gpu-acceleration
 title: Enable GPU acceleration for Azure Virtual Desktop
 url: https://learn.microsoft.com/azure/virtual-desktop/graphics-enable-gpu-acceleration
-pin: "Learn git_commit_id 4f40ccf54f4fb78f6d54951def316b2021aa2064, updated_at 2025-08-29"
-read: 2026-10-20
+pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment, benchmarks]
 notes: On 2026-10-20 the supported-size table still listed the NVv3 and NVv4 series, which the NV family page says retired on 2026-09-30, and didn't list NVads V710 v5. Read the table together with the current VM size pages before choosing a size.
