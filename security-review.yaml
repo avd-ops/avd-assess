@@ -18,18 +18,18 @@
 #   relative to the repo at pins.<repo>, with an optional #anchor; for avd-assess it is this repo.
 # Nothing here is a security audit, a compliance attestation or a penetration test.
 schema: avd-assess-security-review/v1
-checked: 2026-11-11
+checked: 2026-12-21
 pins:
-  avd-landing-zone: 3ccbceefb14782d4aab12812f5f1506d4793701f
+  avd-landing-zone: c5f2aa61b97e4dfa5f757aeeae7b3e2d3268729b
   avd-entra: 3a6132c2146a58a7c5feb44cbeab3581d750d3fc
   avd-intune: f64c56a84f7f53bcb7aeb398a456e0853d877633
   avd-m365: f18b14f9866cce604b92738c92afa390e14ee7fc
   avd-azure: a10a845627805d645888d1bf8c981b0d3e42ef5a
   avd-power-platform: 454335695e8db154dd71550788e1ce3694b59e7e
-  avd-current-state: 605cbb348714dccd769532a1c41f2e5a6b838cdf
-  avd-second-brain: 26e40d8e1346c617ab0659f97a05603399f7db41
-  avd-swarm: b8378574df59fee914a927526d5cb2a37121a05d
-  avd-ops: 1b9f4b40ae9cb756168111202e44b3b6390d2e66
+  avd-current-state: b371c580941fbcac053924b6186c302a0231908e
+  avd-second-brain: ec0ea679e3393caad9b865074f000adf7e4fe411
+  avd-swarm: c513a48faf4e788a94d20e318704ed4ba30e3d7c
+  avd-ops: 53195781c067e632a64fcfe32c5fc3b069cc0916
 maturity:
   source: {repo: avd-ops, path: docs/roadmap-spec.md#6-proven-pre-beta-and-design, kind: doc}
   repos:
@@ -121,6 +121,7 @@ areas:
           - {repo: avd-entra, path: policies/conditional-access/avd-require-mfa.json, kind: code}
           - {repo: avd-entra, path: scripts/Deploy-AvdEntra.ps1, kind: code}
           - {repo: avd-entra, path: .github/workflows/validate.yml, kind: ci}
+        note: Standalone plane module retained as reference; under avd-ops decision 0034 active control-plane deployment consolidated into avd-landing-zone/planes/.
       - id: cs-reader-only
         repo: avd-current-state
         says: The collector and validator need Reader (Desktop Virtualization Reader recommended) and no write role; they read through Resource Graph and REST GET, every request is listed in rebuild/scope.json, and files are written only to the local output folder.
@@ -363,6 +364,13 @@ areas:
         standing: guarded
         evidence:
           - {repo: avd-current-state, path: tests/PortalState.Tests.ps1#L43, kind: test}
+      - id: cs-security-posture-c34
+        repo: avd-current-state
+        says: Read-only C34 posture reporting evaluates near-zero SIEM caps and isolation, AOF defensible-architecture controls, canary exclusion guards, and DART 4582026 hygiene checks from redacted C11 facts with offline schema tests.
+        standing: guarded
+        evidence:
+          - {repo: avd-current-state, path: Export-AvdSecurityPosture.ps1, kind: code}
+          - {repo: avd-current-state, path: tests/SecurityPosture.Tests.ps1, kind: test}
       - id: brain-layers
         repo: avd-second-brain
         says: Public knowledge holds generalized knowledge only; one customer's estate data lives in that customer's private vault repo, and knowledge changes only by a reviewed pull request that a leak check passes.
@@ -462,6 +470,15 @@ areas:
           - {repo: avd-assess, path: scripts/check_pins.py, kind: code}
           - {repo: avd-assess, path: contracts/README.md#how-other-repos-use-these-files, kind: doc}
           - {repo: avd-current-state, path: tests/Facts.Tests.ps1#L203, kind: test}
+      - id: ops-centralized-gates
+        repo: avd-ops
+        says: Active family repositories inherit SHA-pinned reusable CI security (CVE, CodeQL, SBOM) and hygiene (UTF-8, PowerShell help parity, agent-safety) workflows from avd-ops under decisions 0038 and 0046.
+        standing: guarded
+        evidence:
+          - {repo: avd-ops, path: .github/workflows/reusable-security.yml, kind: ci}
+          - {repo: avd-ops, path: .github/workflows/reusable-hygiene.yml, kind: ci}
+          - {repo: avd-ops, path: docs/knowledge/decisions/0038-ci-security-gates-and-sbom-automation.md, kind: decision}
+          - {repo: avd-ops, path: docs/knowledge/decisions/0046-centralized-script-and-report-guardrails.md, kind: decision}
 
   - id: agents
     title: Agents and automation
@@ -551,7 +568,7 @@ checklist:
     see: [lz-profile-share, op-ntfs, lz-last-copy]
   - id: rc-hosts
     ask: How are hosts hardened, checked for drift and protected?
-    see: [lz-trusted-launch, lz-encryption-at-host, lz-host-baseline, lz-defender-intune, intune-host-profiles, m365-vdi-baseline, op-trust-boundary, op-host-baseline, op-endpoint-protection]
+    see: [lz-trusted-launch, lz-encryption-at-host, lz-host-baseline, lz-defender-intune, intune-host-profiles, m365-vdi-baseline, cs-security-posture-c34, op-trust-boundary, op-host-baseline, op-endpoint-protection]
   - id: rc-session
     ask: What can move between the user's device and the session?
     see: [lz-redirection, usgov-cloud-profile, op-redirection]
@@ -563,10 +580,10 @@ checklist:
     see: [lz-policy, lz-budget-shutdown, pp-dlp-baseline, usgov-cloud-profile, op-platform-policy, op-logging]
   - id: rc-data
     ask: What do the tools collect, where does it go, and what leaves the browser or the tenant?
-    see: [cs-reader-only, cs-graph-readonly, cs-facts-redaction, cs-portal-state, lz-portal-local, lz-portal-report, brain-layers, family-no-ids, op-pseudonym-key]
+    see: [cs-reader-only, cs-graph-readonly, cs-facts-redaction, cs-portal-state, cs-security-posture-c34, lz-portal-local, lz-portal-report, brain-layers, family-no-ids, op-pseudonym-key]
   - id: rc-supply-chain
     ask: Can the code and its dependencies change under a passing build?
-    see: [lz-pinned-tools, lz-psrule, secret-scan, lz-actions-pinned, pinned-sources, family-licenses]
+    see: [lz-pinned-tools, lz-psrule, secret-scan, lz-actions-pinned, pinned-sources, ops-centralized-gates, family-licenses]
   - id: rc-automation
     ask: Can any automation change the estate without a person's approval?
     see: [brain-no-write, swarm-gate, swarm-prompt-shields, op-environment-reviewers]
