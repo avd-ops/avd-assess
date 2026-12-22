@@ -17,8 +17,8 @@
 #   57 is either set by a dimension or listed in notDimensions with a reason (tests/check_dimensions.py).
 schema: avd-assess-dimensions/v1
 landingZone:
-  commit: 00867a37d1a20d2880feb2c79023a2a297f4b1f6
-  source: https://github.com/avd-ops/avd-landing-zone/blob/00867a37d1a20d2880feb2c79023a2a297f4b1f6/bicep/main.bicep
+  commit: c5f2aa61b97e4dfa5f757aeeae7b3e2d3268729b
+  source: https://github.com/avd-ops/avd-landing-zone/blob/c5f2aa61b97e4dfa5f757aeeae7b3e2d3268729b/bicep/main.bicep
   parameters: [namePrefix, environmentName, location, tags, avdUsersGroupObjectId, avdAdminsGroupObjectId,
     avdServicePrincipalObjectId, enrollInIntune, connectivityMode, spokeAddressPrefix, sessionHostSubnetPrefix,
     privateEndpointSubnetPrefix, deployImageBuildSubnets, imageBuildSubnetPrefix, imageBuildAciSubnetPrefix,
@@ -32,7 +32,10 @@ landingZone:
     autoShutdownRunbookUri, enableDefenderForCloud, deploySubscriptionSettings, enablePolicyGuardrails,
     recoveryLocation, allowedLocations, sessionHostImageId, sessionHostGeneration, hostPoolStateTags, deployJumpbox,
     jumpboxSubnetPrefix, jumpboxOs, jumpboxVmSize, jumpboxAutoShutdownTime, jumpboxKeepRunningUntil, jumpboxExists,
-    jumpboxAdminPassword, deployTripwires, tripwireSecretName, tripwireAlertMinutes, topology]
+    jumpboxAdminPassword, deployTripwires, tripwireSecretName, tripwireAlertMinutes, topology,
+    batchId, cloud, collectProcessInputDelay, complianceProfile, denySessionHostEastWest,
+    existingLogAnalyticsWorkspaceId, existingPrivateEndpointSubnetId, existingProfileShareUncPath,
+    existingSessionHostSubnetId, logDailyQuotaGb, restrictSessionHostEgress]
   notDimensions:
     namePrefix: Naming only.
     environmentName: A label; its one effect (validation pool default) is under updates.validation-pool.
@@ -48,6 +51,7 @@ landingZone:
     jumpboxExists: Deployment state that deploy.sh sets, not a design choice.
     jumpboxAdminPassword: A secret, random per deployment and never carried.
     tripwireSecretName: Caller-chosen decoy secret name, stored as a secure parameter and never carried.
+    batchId: Optional sandbox batch label included in resource names and tags; not a design choice.
 
 dimensions:
   # Compute and density
@@ -273,7 +277,7 @@ dimensions:
       claims: [ref:avd-fslogix-storage#azure-files-default, ref:avd-fslogix-storage#tier-by-workload, ref:review-checklists-avd#H03.02, ref:review-checklists-avd#H03.05, ref:review-checklists-avd#H01.01, ref:fslogix-prerequisites#storage-latency, ref:fslogix-azure-files#same-region]
       says: Azure Files for most estates; premium for anything above light workloads under 200 users; always in the hosts' region.
     measure: fact
-    landingZone: [profileStorageSku]
+    landingZone: [profileStorageSku, existingProfileShareUncPath]
   - id: profile.share-per-pool
     area: storage
     pillar: profiles
@@ -732,7 +736,7 @@ dimensions:
     home: {decision: region, facts: [c12.group.rttMsP95], intake: [intake.userNetworks]}
     baseline:
       standing: published
-      claims: [ref:avd-required-fqdn#client-list, ref:avd-prerequisites#rtt-under-150, ref:avd-proxy#client-proxy-support, ref:avd-proxy#same-geography, ref:thin-clients#reproduce-on-windows-app, ref:review-checklists-avd#C02.04, gap:endpoint-map]
+      claims: [ref:avd-required-fqdn#client-list, ref:avd-prerequisites#rtt-under-150, ref:avd-proxy#client-proxy-support, ref:avd-proxy#same-geography, ref:thin-clients#reproduce-on-windows-app, ref:review-checklists-avd#C02.01, ref:review-checklists-avd#C02.04, gap:endpoint-map]
       says: The published client endpoints allowed from every user network, proxies bypassed or close to the region, round trip under 150 ms.
     observations: [obs:region-latency-from-the-user]
     measure: intake
@@ -1121,9 +1125,9 @@ dimensions:
     decides: Which devices, drives and clipboard a session can redirect.
     home: {decision: proposed:hostPool.security, facts: []}
     baseline:
-      standing: owned
-      claims: []
-      says: Owned by the security method.
+      standing: guidance
+      claims: [ref:review-checklists-avd#C02.05, ref:avd-security-guide#device-redirection]
+      says: Assess and document RDP redirection settings per user group, restricting drives, clipboard, printers and USB to what the role needs (owned by the security method).
     seeAlso: https://github.com/avd-ops/avd-assess/blob/719b13b9e3229bacefabede57914376c3c3fa8e0/methods/security.md
     measure: rebuild
     landingZone: [rdpProperties]
@@ -1157,19 +1161,19 @@ dimensions:
     pillar: security-posture
     title: Session-host egress choke point
     decides: Whether session-host outbound internet traffic routes through a controlled egress gateway or firewall rather than unrestricted default outbound access.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.network.sessionHostEgressRestricted]}
     baseline:
       standing: gap
       claims: [ref:lasr#starting-points, gap:defensive-minimalism-starting-points]
       says: Force session-host outbound traffic through a controlled firewall or egress gateway while preserving required AVD service-tag bypass routes.
     measure: fact
-    landingZone: []
+    landingZone: [restrictSessionHostEgress]
   - id: security.imds-managed-identity
     area: security
     pillar: security-posture
     title: Session-host managed identity and IMDS minimization
     decides: Whether session-host VMs avoid overly broad Azure RBAC managed identities reachable from user sessions over IMDS.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.hostPool.sessionHosts.managedIdentityBroadRbac]}
     baseline:
       standing: gap
       claims: [ref:lasr#starting-points, gap:defensive-minimalism-starting-points]
@@ -1193,19 +1197,19 @@ dimensions:
     pillar: security-posture
     title: Session-host intra-subnet east-west isolation
     decides: Whether NSG rules deny direct host-to-host traffic inside the session-host subnet to block lateral probing.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.network.sessionHostEastWestDenied]}
     baseline:
       standing: gap
       claims: [ref:lasr#starting-points, gap:aof-defensible-architecture]
       says: Deny intra-subnet east-west traffic between pooled session hosts while preserving reverse-connect RDP and private-endpoint FSLogix paths.
     measure: fact
-    landingZone: []
+    landingZone: [denySessionHostEastWest]
   - id: security.canary-deception
     area: security
     pillar: security-posture
     title: Canary deception with scanner exclusion
     decides: Whether opt-in Honey Key Vault decoys are deployed with control-plane alerts and excluded from automated data-plane posture sweeps.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.keyVaults.canaryCount, c11.monitoring.canaryHostPoolCount, c11.monitoring.ghostTrapCount]}
     baseline:
       standing: gap
       claims: [gap:aof-defensible-architecture]
@@ -1241,7 +1245,7 @@ dimensions:
     pillar: identity
     title: Service principal containment and Tenant Root Key Vault hygiene
     decides: Whether service principals use least privilege, certificates or federated credentials, Workload Identity Conditional Access, zero Tenant Root Key Vault assignments, and a 90-minute deactivation discipline.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.keyVaults.tenantRootServicePrincipalRoles]}
     baseline:
       standing: gap
       claims: [gap:aof-defensible-architecture]
@@ -1253,7 +1257,7 @@ dimensions:
     pillar: security-posture
     title: Control-plane persistence hygiene (Automation, Bastion, Billing, Arc)
     decides: Whether Azure Automation local authentication is disabled, Azure Bastion hosts are inventoried, Billing Scope and Tenant Root RBAC are constrained, and Storage keys and Arc hybrid nodes are audited.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.monitoring.automationAccounts, c11.monitoring.automationLocalAuthEnabled, c11.network.bastionHosts]}
     baseline:
       standing: gap
       claims: [gap:aof-defensible-architecture]
@@ -1265,7 +1269,7 @@ dimensions:
     pillar: security-posture
     title: Tier 0 cloud resource-group isolation and immutable backups
     decides: Whether Tier 0 identity, PKI, federation, and sync infrastructure lives in dedicated resource groups separate from AVD session hosts with immutable Recovery Services vault backups.
-    home: {decision: proposed:hostPool.security, facts: []}
+    home: {decision: proposed:hostPool.security, facts: [c11.recoveryVaults.total, c11.recoveryVaults.immutableVaults]}
     baseline:
       standing: gap
       claims: [gap:aof-defensible-architecture]
@@ -1484,7 +1488,7 @@ dimensions:
       says: The region with round trip under 150 ms from the users, with quota for the chosen sizes.
     observations: [obs:region-latency-from-the-user]
     measure: fact
-    landingZone: [location, allowedLocations]
+    landingZone: [location, allowedLocations, cloud]
   - id: region.metadata-location
     area: network
     pillar: capacity
@@ -1682,7 +1686,7 @@ dimensions:
       claims: [ref:avd-private-link#address-headroom, ref:arch-private-link-hub-spoke#placement-decision-tree, gap:network-scope]
       says: Leave headroom for private endpoints and growth; no source gives a hosts-to-prefix rule (gap:network-scope).
     measure: fact
-    landingZone: [spokeAddressPrefix, sessionHostSubnetPrefix, privateEndpointSubnetPrefix, deployImageBuildSubnets, imageBuildSubnetPrefix, imageBuildAciSubnetPrefix, jumpboxSubnetPrefix]
+    landingZone: [spokeAddressPrefix, sessionHostSubnetPrefix, privateEndpointSubnetPrefix, deployImageBuildSubnets, imageBuildSubnetPrefix, imageBuildAciSubnetPrefix, jumpboxSubnetPrefix, existingSessionHostSubnetId, existingPrivateEndpointSubnetId]
   - id: network.dns
     area: network
     pillar: networking-azure
@@ -2018,7 +2022,7 @@ dimensions:
       claims: [ref:log-retention#default-30, ref:log-retention#first-31-included, ref:log-retention#analytics-two-years, ref:caf-avd-management#long-retention-export, gap:insights-facts, gap:monitoring-scope]
       says: No source sets an AVD retention number; the first 31 days cost nothing extra, so the floor is 31 days and anything longer is the estate's own requirement.
     measure: fact
-    landingZone: [logRetentionDays]
+    landingZone: [logRetentionDays, existingLogAnalyticsWorkspaceId]
   - id: ops.ingestion-cost
     area: operations
     pillar: monitoring
@@ -2030,7 +2034,7 @@ dimensions:
       claims: [ref:avd-insights-costs#per-vm-estimate, ref:avd-insights-costs#keep-diagnostics, ref:avd-insights-costs#counter-set, gap:monitoring-scope]
       says: An example host ingests about 92 to 145 MB a day, mostly counters; trim counters, never the AVD diagnostics, which are under 1% of the cost.
     measure: measured
-    landingZone: []
+    landingZone: [collectProcessInputDelay, logDailyQuotaGb]
   - id: ops.advisor
     area: operations
     pillar: monitoring
@@ -2524,7 +2528,7 @@ dimensions:
       claims: [ref:defender-regulatory-compliance#mcsb-default, ref:defender-regulatory-compliance#more-standards-need-paid-plan, ref:defender-regulatory-compliance#assessed-against-controls, ref:caf-avd-security-governance#compliance-dashboard, gap:governance-scope]
       says: The benchmark comes with Defender for Cloud; other standards are added there as mappings, never claimed as certification.
     measure: intake
-    landingZone: [enableDefenderForCloud]
+    landingZone: [enableDefenderForCloud, complianceProfile]
   - id: governance.config-source
     area: governance
     pillar: governance

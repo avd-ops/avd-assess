@@ -53,12 +53,12 @@ pillars:
     title: "Networking: client side"
     scope: The user's network and what the client must reach, Private Link from the client, bandwidth, and the SSE, ZTNA and VPN client categories (what must bypass, split tunneling, inspection, effect on the UDP transport).
     checklist: [C02.01, F01.11]
-    status: partial
+    status: mapped
   - id: protocol
     title: Remote protocol and session
     scope: RDP transport and Shortpath, RDP properties, redirection, graphics modes and codecs, bandwidth per activity, Teams and multimedia redirection, session limits and timeouts.
     checklist: [C02.05, B01.10, B03.02, F01.11]
-    status: partial
+    status: mapped
   - id: endpoints
     title: Endpoints and clients
     scope: Client apps per OS, client OS versions, thin clients and kiosks, managed against unmanaged devices (the management itself is the intune pillar), peripherals, printing, multi-monitor and resolution.
