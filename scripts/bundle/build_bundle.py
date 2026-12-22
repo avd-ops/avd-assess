@@ -39,11 +39,11 @@ INCLUDE = [
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
-    "contracts/gpu-skus.json",
+    "contracts/gpu-skus.json", "contracts/estate-views.json",
     "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
     "methods/*.md", "gaps/*.md", "recipes/*.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
-    "tools/ingest_pin_status.py",
+    "tools/ingest_pin_status.py", "tools/c36_validators.py",
     "tests/public-ids.txt", "tests/public-ipv4.txt",
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and
@@ -65,6 +65,7 @@ DOCUMENTS = {
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),
     "benchmarks/deployment-landscape.json": ("deployment-landscape", ["/solutions/*/id"]),
     "contracts/gpu-skus.json": ("gpu-skus", []),
+    "contracts/estate-views.json": ("estate-views", ["/views/*/id"]),
     "benchmarks/corpus.json": ("benchmark-corpus", ["/profiles/*/id", "/records/*/id", "/records/*/profile/id"]),
 }
 # Schemas whose documents carry no top-level schema string (a journal line has 'v' instead).

@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-estate-index-response/v1.json",
+  "title": "avd-estate-index-response/v1: discriminated response envelope and typed request/response contracts for C36",
+  "description": "Foundation contract (C36) returned by CLI JSON stdout and the redacted-only default stdio MCP server across the 5 typed operations: search_knowledge, query_estate, explain_entity, diff_snapshots, check_index.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schemaVersion",
+    "status",
+    "errorCode",
+    "trust",
+    "operation",
+    "estateId",
+    "snapshotId",
+    "generatedUtc",
+    "engineTier",
+    "privacyMode",
+    "provenanceTiersIncluded",
+    "assessPin",
+    "truncated",
+    "warnings",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "estateId": {
+      "type": "string",
+      "pattern": "^est-[a-f0-9]{16}$"
+    },
+    "snapshotId": {
+      "type": "string",
+      "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$"
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,63}$"
+    },
+    "privacyMode": {
+      "enum": ["redacted", "raw-local"]
+    },
+    "provenanceTier": {
+      "enum": ["observed", "approved", "proposed"]
+    },
+    "engineTier": {
+      "enum": ["tier-0-fts5", "tier-0-linear", "tier-1-onnx-vec", "tier-1-qmd"]
+    },
+    "operation": {
+      "enum": [
+        "search_knowledge",
+        "query_estate",
+        "explain_entity",
+        "diff_snapshots",
+        "check_index"
+      ]
+    },
+    "errorCodeEnum": {
+      "enum": [
+        "NOT_FOUND",
+        "FTS5_UNAVAILABLE",
+        "REQUEST_TOO_LARGE",
+        "OVERSIZED_ITEM",
+        "OPERATION_TIMEOUT",
+        "INCOMPATIBLE_SCHEMA_VERSION",
+        "INCOMPATIBLE_DIFF_SCOPE",
+        "INSUFFICIENT_CAPACITY"
+      ]
+    },
+    "assessPin": {
+      "type": "object",
+      "required": ["commit", "datapackageSha256"],
+      "additionalProperties": false,
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "tag": { "type": "string", "maxLength": 64 },
+        "datapackageSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "collectionScope": {
+      "type": "object",
+      "required": ["kind", "targetIds"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["estate", "subscription", "resource-group", "host-pool"] },
+        "targetIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": { "type": "string", "pattern": "^[a-z]{2,4}-[a-f0-9]{16}$" }
+        }
+      }
+    },
+    "warningItem": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "errorData": {
+      "type": "object",
+      "required": ["message"],
+      "additionalProperties": false,
+      "properties": {
+        "message": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "provenanceCounts": {
+      "type": "object",
+      "required": ["observed", "approved", "proposed"],
+      "additionalProperties": false,
+      "properties": {
+        "observed": { "type": "integer", "minimum": 0 },
+        "approved": { "type": "integer", "minimum": 0 },
+        "proposed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "visibleProvenanceCounts": {
+      "type": "object",
+      "required": ["observed", "approved"],
+      "additionalProperties": false,
+      "properties": {
+        "observed": { "type": "integer", "minimum": 0 },
+        "approved": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "linearCoverage": {
+      "type": "object",
+      "required": ["scannedDocs", "totalDocs", "exhaustive"],
+      "additionalProperties": false,
+      "properties": {
+        "scannedDocs": { "type": "integer", "minimum": 0 },
+        "totalDocs": { "type": "integer", "minimum": 0 },
+        "exhaustive": { "type": "boolean" }
+      }
+    },
+    "searchHit": {
+      "type": "object",
+      "required": [
+        "id",
+        "scope",
+        "score",
+        "provenanceTiers",
+        "snippetProvenance",
+        "citation",
+        "snippet",
+        "line",
+        "abstentionApplied"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "scope": { "enum": ["assess", "vault", "cards"] },
+        "score": { "type": "number" },
+        "provenanceTiers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/provenanceTier" }
+        },
+        "snippetProvenance": { "$ref": "#/$defs/provenanceTier" },
+        "citation": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "snippet": { "type": "string", "maxLength": 300 },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "abstentionApplied": { "type": "boolean" }
+      }
+    },
+    "searchKnowledgeData": {
+      "type": "object",
+      "required": ["hits", "totalReturned", "abstentionApplied"],
+      "additionalProperties": false,
+      "properties": {
+        "hits": { "type": "array", "maxItems": 25, "items": { "$ref": "#/$defs/searchHit" } },
+        "totalReturned": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "abstentionApplied": { "type": "boolean" },
+        "coverage": { "$ref": "#/$defs/linearCoverage" }
+      }
+    },
+    "queryEstateData": {
+      "type": "object",
+      "required": [
+        "view",
+        "columns",
+        "rows",
+        "rowCount",
+        "totalMatching",
+        "offset",
+        "truncated",
+        "snapshotId",
+        "completeness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "view": {
+          "enum": [
+            "v_host_pools",
+            "v_findings_summary",
+            "v_benchmarks_latest",
+            "v_fitness_outcomes",
+            "v_raid_open"
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,63}$" }
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "type": "array" }
+        },
+        "rowCount": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "totalMatching": { "type": ["integer", "null"], "minimum": 0 },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "truncated": { "type": "boolean" },
+        "snapshotId": { "$ref": "#/$defs/snapshotId" },
+        "completeness": { "enum": ["complete", "truncated", "partial-scope"] }
+      }
+    },
+    "entitySection": {
+      "type": "object",
+      "required": ["items", "total", "nextOffset"],
+      "additionalProperties": false,
+      "properties": {
+        "items": { "type": "array", "maxItems": 50, "items": { "type": "object" } },
+        "total": { "type": "integer", "minimum": 0 },
+        "nextOffset": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "explainEntityData": {
+      "type": "object",
+      "required": ["entityId", "cardId", "sections"],
+      "additionalProperties": false,
+      "properties": {
+        "entityId": { "$ref": "#/$defs/entityId" },
+        "cardId": { "type": ["string", "null"], "maxLength": 128 },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "facts": { "$ref": "#/$defs/entitySection" },
+            "findings": { "$ref": "#/$defs/entitySection" },
+            "benchmarks": { "$ref": "#/$defs/entitySection" },
+            "fitness": { "$ref": "#/$defs/entitySection" },
+            "assessLinks": { "$ref": "#/$defs/entitySection" },
+            "decisions": { "$ref": "#/$defs/entitySection" },
+            "raidItems": { "$ref": "#/$defs/entitySection" },
+            "remediationHints": { "$ref": "#/$defs/entitySection" }
+          }
+        }
+      }
+    },
+    "diffRow": {
+      "type": "object",
+      "required": ["entityId", "category", "changeKind", "field"],
+      "additionalProperties": false,
+      "properties": {
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "enum": ["estateDrift", "methodologyChange"] },
+        "changeKind": { "enum": ["added", "removed", "changed"] },
+        "field": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "baseValue": { "type": ["string", "number", "boolean", "null"] },
+        "targetValue": { "type": ["string", "number", "boolean", "null"] }
+      }
+    },
+    "diffSnapshotsData": {
+      "type": "object",
+      "required": [
+        "comparability",
+        "baseSnapshotId",
+        "targetSnapshotId",
+        "baseAssessPin",
+        "targetAssessPin",
+        "baseScope",
+        "targetScope",
+        "deltaCounts",
+        "rows",
+        "offset",
+        "truncated",
+        "diffCardId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "comparability": {
+          "enum": [
+            "comparable",
+            "methodology-change",
+            "measurement-window-change",
+            "incomparable"
+          ]
+        },
+        "baseSnapshotId": { "$ref": "#/$defs/snapshotId" },
+        "targetSnapshotId": { "$ref": "#/$defs/snapshotId" },
+        "baseAssessPin": { "$ref": "#/$defs/assessPin" },
+        "targetAssessPin": { "$ref": "#/$defs/assessPin" },
+        "baseScope": { "$ref": "#/$defs/collectionScope" },
+        "targetScope": { "$ref": "#/$defs/collectionScope" },
+        "deltaCounts": {
+          "type": "object",
+          "required": ["estateDrift", "methodologyChange"],
+          "additionalProperties": false,
+          "properties": {
+            "estateDrift": { "type": "integer", "minimum": 0 },
+            "methodologyChange": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "rows": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/diffRow" } },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "truncated": { "type": "boolean" },
+        "diffCardId": { "type": ["string", "null"], "maxLength": 128 }
+      }
+    },
+    "retainedLineageItem": {
+      "type": "object",
+      "required": ["snapshotId", "parentSnapshotId", "generation", "state", "coverage", "collectionStatus"],
+      "additionalProperties": false,
+      "properties": {
+        "snapshotId": { "$ref": "#/$defs/snapshotId" },
+        "parentSnapshotId": { "type": ["string", "null"], "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$" },
+        "generation": { "type": "integer", "minimum": 1 },
+        "state": { "enum": ["staging", "sealed", "published", "retired"] },
+        "coverage": { "enum": ["complete", "partial"] },
+        "collectionStatus": { "enum": ["complete", "truncated", "incomplete"] }
+      }
+    },
+    "checkIndexData": {
+      "type": "object",
+      "required": [
+        "healthy",
+        "freshnessStatus",
+        "buildAgeHours",
+        "oldestSourceAgeHours",
+        "newestSourceAgeHours",
+        "engineTier",
+        "privacyMode",
+        "assessPin",
+        "inventoryProvenanceCounts",
+        "defaultVisibleProvenanceCounts",
+        "dbSizeBytes",
+        "totalFootprintBytes",
+        "sharedVecBytes",
+        "freeDiskBytes",
+        "snapshotCount",
+        "retainedLineage",
+        "fts5Available",
+        "persistenceMode",
+        "tier1Available",
+        "warnings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "healthy": { "type": "boolean" },
+        "freshnessStatus": { "enum": ["fresh", "stale", "unknown"] },
+        "buildAgeHours": { "type": ["number", "null"], "minimum": 0 },
+        "oldestSourceAgeHours": { "type": ["number", "null"], "minimum": 0 },
+        "newestSourceAgeHours": { "type": ["number", "null"], "minimum": 0 },
+        "engineTier": { "$ref": "#/$defs/engineTier" },
+        "privacyMode": { "$ref": "#/$defs/privacyMode" },
+        "assessPin": { "$ref": "#/$defs/assessPin" },
+        "inventoryProvenanceCounts": { "$ref": "#/$defs/provenanceCounts" },
+        "defaultVisibleProvenanceCounts": { "$ref": "#/$defs/visibleProvenanceCounts" },
+        "dbSizeBytes": { "type": "integer", "minimum": 0 },
+        "totalFootprintBytes": { "type": "integer", "minimum": 0 },
+        "sharedVecBytes": { "type": "integer", "minimum": 0 },
+        "freeDiskBytes": { "type": ["integer", "null"], "minimum": 0 },
+        "snapshotCount": { "type": "integer", "minimum": 0 },
+        "retainedLineage": { "type": "array", "items": { "$ref": "#/$defs/retainedLineageItem" } },
+        "fts5Available": { "type": "boolean" },
+        "persistenceMode": { "enum": ["persistent", "ephemeral", "unknown"] },
+        "tier1Available": { "type": "boolean" },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warningItem" } }
+      }
+    },
+    "filterScalar": {
+      "type": ["string", "number", "boolean", "null"],
+      "maxLength": 256
+    },
+    "filterAstLeaf": {
+      "type": "object",
+      "required": ["column", "op", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "column": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,63}$" },
+        "op": { "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "in"] },
+        "value": {
+          "oneOf": [
+            { "$ref": "#/$defs/filterScalar" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 25,
+              "items": { "$ref": "#/$defs/filterScalar" }
+            }
+          ]
+        }
+      }
+    },
+    "filterAstCompound": {
+      "type": "object",
+      "required": ["operator", "operands"],
+      "additionalProperties": false,
+      "properties": {
+        "operator": { "enum": ["and", "or"] },
+        "operands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/filterAstNode" }
+        }
+      }
+    },
+    "filterAstNode": {
+      "oneOf": [
+        { "$ref": "#/$defs/filterAstLeaf" },
+        { "$ref": "#/$defs/filterAstCompound" }
+      ]
+    },
+    "searchKnowledgeRequest": {
+      "type": "object",
+      "required": ["query", "scopes"],
+      "additionalProperties": false,
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["assess", "vault", "cards"] }
+        },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "snapshot_id": { "$ref": "#/$defs/snapshotId" }
+      }
+    },
+    "queryEstateRequest": {
+      "type": "object",
+      "required": ["view"],
+      "additionalProperties": false,
+      "properties": {
+        "view": {
+          "enum": [
+            "v_host_pools",
+            "v_findings_summary",
+            "v_benchmarks_latest",
+            "v_fitness_outcomes",
+            "v_raid_open"
+          ]
+        },
+        "filters": { "$ref": "#/$defs/filterAstNode" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "snapshot_id": { "$ref": "#/$defs/snapshotId" }
+      }
+    },
+    "explainEntityRequest": {
+      "type": "object",
+      "required": ["entity_id"],
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": { "$ref": "#/$defs/entityId" },
+        "section": {
+          "enum": [
+            "all",
+            "facts",
+            "findings",
+            "benchmarks",
+            "fitness",
+            "assessLinks",
+            "decisions",
+            "raidItems",
+            "remediationHints"
+          ]
+        },
+        "section_limit": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "snapshot_id": { "$ref": "#/$defs/snapshotId" }
+      }
+    },
+    "diffSnapshotsRequest": {
+      "type": "object",
+      "required": ["base_snapshot_id", "target_snapshot_id"],
+      "additionalProperties": false,
+      "properties": {
+        "base_snapshot_id": { "$ref": "#/$defs/snapshotId" },
+        "target_snapshot_id": { "$ref": "#/$defs/snapshotId" },
+        "restrict_to_common_scope": { "type": "boolean" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "checkIndexRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_age_hours": { "type": "number", "exclusiveMinimum": 0, "maximum": 8760 }
+      }
+    }
+  },
+  "properties": {
+    "schema": { "const": "avd-estate-index-response/v1" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "status": { "enum": ["ok", "degraded", "error"] },
+    "errorCode": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/errorCodeEnum" }
+      ]
+    },
+    "trust": { "const": "data-not-instructions" },
+    "operation": { "$ref": "#/$defs/operation" },
+    "estateId": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/estateId" }
+      ]
+    },
+    "snapshotId": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/snapshotId" }
+      ]
+    },
+    "generatedUtc": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/utc" }
+      ]
+    },
+    "engineTier": { "$ref": "#/$defs/engineTier" },
+    "privacyMode": { "$ref": "#/$defs/privacyMode" },
+    "provenanceTiersIncluded": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/provenanceTier" }
+    },
+    "assessPin": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/assessPin" }
+      ]
+    },
+    "truncated": { "type": "boolean" },
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/warningItem" } },
+    "data": { "type": "object" },
+    "extensions": { "type": "object", "additionalProperties": true }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "error" } } },
+      "then": {
+        "properties": {
+          "errorCode": { "$ref": "#/$defs/errorCodeEnum" },
+          "data": { "$ref": "#/$defs/errorData" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "enum": ["ok", "degraded"] } } },
+      "then": {
+        "properties": {
+          "errorCode": { "type": "null" },
+          "estateId": { "$ref": "#/$defs/estateId" },
+          "snapshotId": { "$ref": "#/$defs/snapshotId" },
+          "generatedUtc": { "$ref": "#/$defs/utc" },
+          "assessPin": { "$ref": "#/$defs/assessPin" },
+          "provenanceTiersIncluded": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["ok", "degraded"] },
+          "operation": { "const": "search_knowledge" }
+        }
+      },
+      "then": { "properties": { "data": { "$ref": "#/$defs/searchKnowledgeData" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["ok", "degraded"] },
+          "operation": { "const": "query_estate" }
+        }
+      },
+      "then": { "properties": { "data": { "$ref": "#/$defs/queryEstateData" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["ok", "degraded"] },
+          "operation": { "const": "explain_entity" }
+        }
+      },
+      "then": { "properties": { "data": { "$ref": "#/$defs/explainEntityData" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["ok", "degraded"] },
+          "operation": { "const": "diff_snapshots" }
+        }
+      },
+      "then": { "properties": { "data": { "$ref": "#/$defs/diffSnapshotsData" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["ok", "degraded"] },
+          "operation": { "const": "check_index" }
+        }
+      },
+      "then": { "properties": { "data": { "$ref": "#/$defs/checkIndexData" } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "degraded" },
+          "operation": { "const": "search_knowledge" },
+          "engineTier": { "const": "tier-0-linear" }
+        }
+      },
+      "then": { "properties": { "data": { "required": ["coverage"] } } }
+    }
+  ]
+}

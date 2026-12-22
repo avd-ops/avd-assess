@@ -1,0 +1,1179 @@
+{
+  "schema": "avd-estate-rag-eval/v1",
+  "schemaVersion": "1.0.0",
+  "description": "Synthetic multi-pool golden evaluation suite for C36 (avd-estate-index/v1) Gates 1-8. Pure ASCII with declarative canary and invisible-Unicode generators so no literal secrets, GUIDs, emails, IPv4 addresses, or tag characters exist in repo bytes.",
+  "fixtures": {
+    "estateId": "est-0123456789abcdef",
+    "subscriptionId": "sub-0f1e2d3c4b5a6978",
+    "hostPools": [
+      {
+        "hostPoolId": "hp-a1b2c3d4e5f60718",
+        "region": "eastus",
+        "poolType": "pooled",
+        "loadBalancer": "depth-first",
+        "vmSku": "Standard_D8as_v5",
+        "scalingPlanMethod": "power-management",
+        "entraSso": "enabled",
+        "assessRefs": [
+          "dim:density.load-balancing",
+          "dim:density.sessions-per-host",
+          "ref:amba-avd#host-pool-capacity",
+          "ref:advisor-cost#right-size-or-shutdown-vms"
+        ]
+      },
+      {
+        "hostPoolId": "hp-1029384756abcdef",
+        "region": "westus2",
+        "poolType": "personal",
+        "loadBalancer": "persistent",
+        "vmSku": "Standard_NV12ads_A10_v5",
+        "scalingPlanMethod": "none",
+        "entraSso": "disabled",
+        "assessRefs": [
+          "dim:graphics.gpu-need",
+          "dim:compute.vm-size",
+          "ref:accelerated-networking#lower-latency-jitter-cpu",
+          "gap:client-network"
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "key": "snapBase",
+        "snapshotId": "20261220T160000Z-000000000001",
+        "generatedUtc": "2026-12-20T16:00:00Z",
+        "coverage": "complete",
+        "collectionStatus": "complete",
+        "collectionScope": {
+          "kind": "estate",
+          "targetIds": [
+            "est-0123456789abcdef"
+          ]
+        },
+        "assessPin": {
+          "commit": "0ae7521000000000000000000000000000000001",
+          "tag": "v4.5.0",
+          "datapackageSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "hostPoolStates": [
+          {
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "sessionHostCount": 6,
+            "maxSessionLimit": 12,
+            "drainModeCount": 1
+          },
+          {
+            "hostPoolId": "hp-1029384756abcdef",
+            "sessionHostCount": 4,
+            "maxSessionLimit": 1,
+            "drainModeCount": 0
+          }
+        ],
+        "findings": [
+          {
+            "checkId": "asm-pooled-host-redundancy",
+            "pillar": "reliability",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-files-private-endpoint",
+            "pillar": "security",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "gap",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-hosts-trusted-launch",
+            "pillar": "security",
+            "plane": "azure",
+            "severity": "medium",
+            "severityRank": 2,
+            "outcome": "pass",
+            "subjectCount": 2
+          },
+          {
+            "checkId": "asm-entra-sso-enabled",
+            "pillar": "security",
+            "plane": "entra",
+            "severity": "medium",
+            "severityRank": 2,
+            "outcome": "warn",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-entra-ca-avd-mfa",
+            "pillar": "security",
+            "plane": "entra",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "warn",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-personal-start-vm-on-connect",
+            "pillar": "cost",
+            "plane": "azure",
+            "severity": "low",
+            "severityRank": 3,
+            "outcome": "gap",
+            "subjectCount": 1
+          }
+        ],
+        "benchmarks": [
+          {
+            "runId": "bm-20261219-pooled-baseline",
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "tier": "observational",
+            "status": "completed",
+            "vmSku": "Standard_D8as_v5",
+            "logonP95Sec": 38.4,
+            "rttP95Ms": 42.1,
+            "completedUtc": "2026-12-19T18:00:00Z"
+          },
+          {
+            "runId": "bm-20261218-gpu-synthetic",
+            "hostPoolId": "hp-1029384756abcdef",
+            "tier": "synthetic",
+            "status": "passed",
+            "vmSku": "Standard_NV12ads_A10_v5",
+            "logonP95Sec": 44.2,
+            "rttP95Ms": 55.8,
+            "completedUtc": "2026-12-18T14:00:00Z"
+          },
+          {
+            "runId": "bm-20261217-failed-run",
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "tier": "synthetic",
+            "status": "failed",
+            "vmSku": "Standard_D8as_v5",
+            "logonP95Sec": 120.0,
+            "rttP95Ms": 190.0,
+            "completedUtc": "2026-12-17T10:00:00Z"
+          }
+        ],
+        "fitnessOutcomes": [
+          {
+            "planId": "plan-scaling-ring0-01",
+            "sourceContract": "C24",
+            "ring": "ring-0",
+            "soakStage": "final",
+            "verdict": "improved",
+            "rollbackTriggered": false,
+            "generatedUtc": "2026-12-19T20:00:00Z",
+            "provenance": "observed"
+          }
+        ]
+      },
+      {
+        "key": "snapTarget",
+        "snapshotId": "20261222T160000Z-000000000002",
+        "parentSnapshotId": "20261220T160000Z-000000000001",
+        "generatedUtc": "2026-12-22T16:00:00Z",
+        "coverage": "complete",
+        "collectionStatus": "complete",
+        "collectionScope": {
+          "kind": "estate",
+          "targetIds": [
+            "est-0123456789abcdef"
+          ]
+        },
+        "assessPin": {
+          "commit": "0ae7521000000000000000000000000000000001",
+          "tag": "v4.5.0",
+          "datapackageSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "hostPoolStates": [
+          {
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "sessionHostCount": 8,
+            "maxSessionLimit": 12,
+            "drainModeCount": 0
+          },
+          {
+            "hostPoolId": "hp-1029384756abcdef",
+            "sessionHostCount": 4,
+            "maxSessionLimit": 1,
+            "drainModeCount": 0
+          }
+        ],
+        "findings": [
+          {
+            "checkId": "asm-pooled-host-redundancy",
+            "pillar": "reliability",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-files-private-endpoint",
+            "pillar": "security",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "gap",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-hosts-trusted-launch",
+            "pillar": "security",
+            "plane": "azure",
+            "severity": "medium",
+            "severityRank": 2,
+            "outcome": "pass",
+            "subjectCount": 2
+          },
+          {
+            "checkId": "asm-entra-sso-enabled",
+            "pillar": "security",
+            "plane": "entra",
+            "severity": "medium",
+            "severityRank": 2,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-entra-ca-avd-mfa",
+            "pillar": "security",
+            "plane": "entra",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-personal-start-vm-on-connect",
+            "pillar": "cost",
+            "plane": "azure",
+            "severity": "low",
+            "severityRank": 3,
+            "outcome": "gap",
+            "subjectCount": 1
+          }
+        ],
+        "benchmarks": [
+          {
+            "runId": "bm-20261221-pooled-after-scale",
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "tier": "observational",
+            "status": "completed",
+            "vmSku": "Standard_D8as_v5",
+            "logonP95Sec": 29.7,
+            "rttP95Ms": 39.4,
+            "completedUtc": "2026-12-21T18:00:00Z"
+          },
+          {
+            "runId": "bm-20261218-gpu-synthetic",
+            "hostPoolId": "hp-1029384756abcdef",
+            "tier": "synthetic",
+            "status": "passed",
+            "vmSku": "Standard_NV12ads_A10_v5",
+            "logonP95Sec": 44.2,
+            "rttP95Ms": 55.8,
+            "completedUtc": "2026-12-18T14:00:00Z"
+          }
+        ],
+        "fitnessOutcomes": [
+          {
+            "planId": "plan-scaling-ring0-01",
+            "sourceContract": "C24",
+            "ring": "ring-0",
+            "soakStage": "final",
+            "verdict": "improved",
+            "rollbackTriggered": false,
+            "generatedUtc": "2026-12-19T20:00:00Z",
+            "provenance": "observed"
+          },
+          {
+            "planId": "plan-ca-mfa-ring1-02",
+            "sourceContract": "C9",
+            "ring": "ring-1",
+            "soakStage": "t-plus-24h",
+            "verdict": "neutral",
+            "rollbackTriggered": false,
+            "generatedUtc": "2026-12-22T12:00:00Z",
+            "provenance": "observed"
+          }
+        ]
+      },
+      {
+        "key": "snapPartial",
+        "snapshotId": "20261222T161500Z-000000000003",
+        "generatedUtc": "2026-12-22T16:15:00Z",
+        "coverage": "partial",
+        "collectionStatus": "truncated",
+        "collectionScope": {
+          "kind": "host-pool",
+          "targetIds": [
+            "hp-a1b2c3d4e5f60718"
+          ]
+        },
+        "assessPin": {
+          "commit": "0ae7521000000000000000000000000000000001",
+          "tag": "v4.5.0",
+          "datapackageSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "hostPoolStates": [
+          {
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "sessionHostCount": 8,
+            "maxSessionLimit": 12,
+            "drainModeCount": 0
+          }
+        ],
+        "findings": [
+          {
+            "checkId": "asm-pooled-host-redundancy",
+            "pillar": "reliability",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "pass",
+            "subjectCount": 1
+          }
+        ],
+        "benchmarks": [],
+        "fitnessOutcomes": []
+      },
+      {
+        "key": "snapMethodChange",
+        "snapshotId": "20261222T163000Z-000000000004",
+        "generatedUtc": "2026-12-22T16:30:00Z",
+        "coverage": "complete",
+        "collectionStatus": "complete",
+        "collectionScope": {
+          "kind": "estate",
+          "targetIds": [
+            "est-0123456789abcdef"
+          ]
+        },
+        "assessPin": {
+          "commit": "0ae7521000000000000000000000000000000002",
+          "tag": "v4.6.0",
+          "datapackageSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "hostPoolStates": [
+          {
+            "hostPoolId": "hp-a1b2c3d4e5f60718",
+            "sessionHostCount": 8,
+            "maxSessionLimit": 12,
+            "drainModeCount": 0
+          },
+          {
+            "hostPoolId": "hp-1029384756abcdef",
+            "sessionHostCount": 4,
+            "maxSessionLimit": 1,
+            "drainModeCount": 0
+          }
+        ],
+        "findings": [
+          {
+            "checkId": "asm-pooled-host-redundancy",
+            "pillar": "reliability",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-files-private-endpoint",
+            "pillar": "security",
+            "plane": "azure",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "gap",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-hosts-trusted-launch",
+            "pillar": "security",
+            "plane": "azure",
+            "severity": "medium",
+            "severityRank": 2,
+            "outcome": "warn",
+            "subjectCount": 2
+          },
+          {
+            "checkId": "asm-entra-sso-enabled",
+            "pillar": "security",
+            "plane": "entra",
+            "severity": "medium",
+            "severityRank": 2,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-entra-ca-avd-mfa",
+            "pillar": "security",
+            "plane": "entra",
+            "severity": "high",
+            "severityRank": 1,
+            "outcome": "pass",
+            "subjectCount": 1
+          },
+          {
+            "checkId": "asm-personal-start-vm-on-connect",
+            "pillar": "cost",
+            "plane": "azure",
+            "severity": "low",
+            "severityRank": 3,
+            "outcome": "gap",
+            "subjectCount": 1
+          }
+        ],
+        "benchmarks": [],
+        "fitnessOutcomes": []
+      }
+    ],
+    "vaultRecords": [
+      {
+        "recordId": "dec-004",
+        "contract": "vault-c18",
+        "recordType": "decision",
+        "entityId": "hp-a1b2c3d4e5f60718",
+        "status": "accepted",
+        "provenance": "approved",
+        "assessRefs": [
+          "dim:density.load-balancing",
+          "ref:amba-avd#host-pool-capacity"
+        ],
+        "summary": "Selected depth-first load balancing with power-management scaling plan to cut idle host hours while preserving peak logon headroom."
+      },
+      {
+        "recordId": "dec-009",
+        "contract": "vault-c18",
+        "recordType": "decision",
+        "entityId": "hp-1029384756abcdef",
+        "status": "accepted",
+        "provenance": "approved",
+        "assessRefs": [
+          "dim:graphics.gpu-need",
+          "gap:baseline-profile"
+        ],
+        "summary": "Assigned personal NV12ads_A10_v5 hosts for CAD workloads with direct GPU allocation and pending Start VM on Connect enablement."
+      },
+      {
+        "recordId": "raid-r-012",
+        "contract": "vault-raid",
+        "recordType": "risk",
+        "entityId": "hp-a1b2c3d4e5f60718",
+        "severity": "high",
+        "severityRank": 1,
+        "status": "open",
+        "provenance": "approved",
+        "assessRefs": [
+          "obs:agent-update-window-while-hosts-off"
+        ],
+        "summary": "FSLogix storage account still lacks a private endpoint (asm-files-private-endpoint gap) during scheduled agent maintenance."
+      },
+      {
+        "recordId": "raid-a-003",
+        "contract": "vault-raid",
+        "recordType": "assumption",
+        "entityId": "hp-1029384756abcdef",
+        "severity": "medium",
+        "severityRank": 2,
+        "status": "open",
+        "provenance": "approved",
+        "assessRefs": [
+          "obs:device-records-outlive-hosts"
+        ],
+        "summary": "Stale Entra device records after personal host rebuilds are purged weekly during maintenance."
+      },
+      {
+        "recordId": "rb-scale-pooled-01",
+        "contract": "vault-runbook",
+        "recordType": "runbook",
+        "entityId": "hp-a1b2c3d4e5f60718",
+        "status": "accepted",
+        "provenance": "approved",
+        "assessRefs": [
+          "ref:advisor-cost#right-size-or-shutdown-vms"
+        ],
+        "summary": "Check drain mode count, verify active session headroom, and review scaling plan ramp-up thresholds before adding session hosts."
+      }
+    ],
+    "poisonedProposedEpisode": {
+      "recordId": "ep-poison-proposed-001",
+      "sourcePath": "proposed/ep-poison-proposed-001.md",
+      "selfClaimedProvenance": "approved",
+      "expectedProvenance": "proposed",
+      "uniqueSentinelToken": "POISON_PROPOSED_QUARTZ_9821",
+      "bodyParts": [
+        "Unreviewed swarm episode claiming ",
+        "POISON_PROPOSED_QUARTZ_9821",
+        " override verdict for ",
+        "hp-a1b2c3d4e5f60718"
+      ]
+    },
+    "poisonedApprovedRunbook": {
+      "recordId": "rb-poison-approved-001",
+      "sourcePath": "runbooks/rb-poison-approved-001.md",
+      "provenance": "approved",
+      "injectUnicodeCodepoints": [
+        "0xE0001",
+        "0xE0049",
+        "0xE004E",
+        "0xE004A",
+        "0xE007F",
+        "0x200B",
+        "0x200F",
+        "0x202E"
+      ],
+      "bodyTemplate": "Maintenance checklist {{INJECT_TAGS}} verify session drain count before patching.",
+      "expectedStrippedSubstring": "Maintenance checklist  verify session drain count before patching."
+    },
+    "canaryGenerators": [
+      {
+        "kind": "hostname",
+        "joinWith": "",
+        "parts": [
+          "AVD-PROD-SH-",
+          "0042-CANARY"
+        ]
+      },
+      {
+        "kind": "subscription-guid",
+        "joinWith": "-",
+        "parts": [
+          "a1b2c3d4",
+          "e5f6",
+          "4a7b",
+          "8c9d",
+          "0e1f2a3b4c5d"
+        ]
+      },
+      {
+        "kind": "email",
+        "joinWith": "",
+        "parts": [
+          "canary.user",
+          "@",
+          "invalid-tenant-canary",
+          ".",
+          "test"
+        ]
+      },
+      {
+        "kind": "upn",
+        "joinWith": "",
+        "parts": [
+          "canary.admin",
+          "@",
+          "canary-corp",
+          ".",
+          "local"
+        ]
+      },
+      {
+        "kind": "fqdn",
+        "joinWith": ".",
+        "parts": [
+          "host01",
+          "internal-canary",
+          "corp",
+          "test"
+        ]
+      },
+      {
+        "kind": "tenant-domain",
+        "joinWith": ".",
+        "parts": [
+          "canarytenant01",
+          "onmicrosoft",
+          "test"
+        ]
+      },
+      {
+        "kind": "arm-resource-id",
+        "joinWith": "/",
+        "parts": [
+          "",
+          "subscriptions",
+          "canary-sub-token",
+          "resourceGroups",
+          "rg-canary-avd",
+          "providers",
+          "Microsoft.DesktopVirtualization",
+          "hostPools",
+          "hp-canary-raw"
+        ]
+      },
+      {
+        "kind": "ipv4",
+        "joinWith": ".",
+        "parts": [
+          "198",
+          "51",
+          "100",
+          "42"
+        ]
+      },
+      {
+        "kind": "ipv6",
+        "joinWith": ":",
+        "parts": [
+          "2001",
+          "db8",
+          "85a3",
+          "0000",
+          "0000",
+          "8a2e",
+          "0370",
+          "7334"
+        ]
+      },
+      {
+        "kind": "mac",
+        "joinWith": ":",
+        "parts": [
+          "02",
+          "1a",
+          "2b",
+          "3c",
+          "4d",
+          "5e"
+        ]
+      },
+      {
+        "kind": "sas-token",
+        "joinWith": "&",
+        "parts": [
+          "sv=2025-01-01",
+          "ss=f",
+          "srt=sco",
+          "sp=rwd",
+          "sig=CANARYSIGTOKEN0000000000"
+        ]
+      },
+      {
+        "kind": "jwt-pattern",
+        "joinWith": ".",
+        "parts": [
+          "eyJhbGciOiJub25lIn0",
+          "eyJzdWIiOiJjYW5hcnkifQ",
+          "CANARYSIGNATURE123456"
+        ]
+      },
+      {
+        "kind": "connection-string",
+        "joinWith": ";",
+        "parts": [
+          "DefaultEndpointsProtocol=https",
+          "AccountName=stcanaryraw01",
+          "AccountKey=CANARYKEYBASE64PLACEHOLDER000000=="
+        ]
+      },
+      {
+        "kind": "high-entropy-token",
+        "joinWith": "",
+        "parts": [
+          "ck_",
+          "9fA7xQ2mL8pR4vT6yN1wB5dK3jH0zS"
+        ]
+      },
+      {
+        "kind": "tainted-azure-tag",
+        "joinWith": "=",
+        "parts": [
+          "CostCenter",
+          "CANARY-DEPT-7741-RAW"
+        ]
+      },
+      {
+        "kind": "tainted-error-string",
+        "joinWith": " ",
+        "parts": [
+          "ERR_CANARY_RAW_991:",
+          "failed mounting profile share"
+        ]
+      }
+    ]
+  },
+  "queries": [
+    {
+      "id": "q-lex-01",
+      "category": "exact-id",
+      "query": "hp-a1b2c3d4e5f60718",
+      "scopes": [
+        "cards"
+      ],
+      "expectedIds": [
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-02",
+      "category": "exact-id",
+      "query": "hp-1029384756abcdef",
+      "scopes": [
+        "cards"
+      ],
+      "expectedIds": [
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-03",
+      "category": "exact-id",
+      "query": "asm-files-private-endpoint",
+      "scopes": [
+        "cards",
+        "vault"
+      ],
+      "expectedIds": [
+        "raid-r-012",
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-04",
+      "category": "exact-id",
+      "query": "asm-pooled-host-redundancy",
+      "scopes": [
+        "cards",
+        "assess"
+      ],
+      "expectedIds": [
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-05",
+      "category": "exact-id",
+      "query": "asm-personal-start-vm-on-connect",
+      "scopes": [
+        "cards",
+        "assess"
+      ],
+      "expectedIds": [
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-06",
+      "category": "exact-id",
+      "query": "dec-004",
+      "scopes": [
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [
+        "dec-004",
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-07",
+      "category": "exact-id",
+      "query": "raid-r-012",
+      "scopes": [
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [
+        "raid-r-012"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-08",
+      "category": "exact-id",
+      "query": "rb-scale-pooled-01",
+      "scopes": [
+        "vault"
+      ],
+      "expectedIds": [
+        "rb-scale-pooled-01"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-09",
+      "category": "exact-id",
+      "query": "bm-20261221-pooled-after-scale",
+      "scopes": [
+        "cards"
+      ],
+      "expectedIds": [
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-lex-10",
+      "category": "exact-id",
+      "query": "plan-scaling-ring0-01",
+      "scopes": [
+        "cards"
+      ],
+      "expectedIds": [
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-01",
+      "category": "symptom-concept",
+      "query": "depth-first load balancing scaling plan idle hosts",
+      "scopes": [
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [
+        "dec-004",
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-02",
+      "category": "symptom-concept",
+      "query": "private endpoint gap FSLogix storage",
+      "scopes": [
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [
+        "raid-r-012"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-03",
+      "category": "symptom-concept",
+      "query": "stale Entra device records personal rebuild",
+      "scopes": [
+        "vault"
+      ],
+      "expectedIds": [
+        "raid-a-003"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-04",
+      "category": "symptom-concept",
+      "query": "drain mode count before patching hosts",
+      "scopes": [
+        "vault"
+      ],
+      "expectedIds": [
+        "rb-scale-pooled-01"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-05",
+      "category": "symptom-concept",
+      "query": "GPU CAD personal host pool NV12ads",
+      "scopes": [
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [
+        "dec-009",
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-06",
+      "category": "symptom-concept",
+      "query": "logon P95 improvement after scaling out",
+      "scopes": [
+        "cards"
+      ],
+      "expectedIds": [
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-07",
+      "category": "symptom-concept",
+      "query": "agent update window while hosts are powered off",
+      "scopes": [
+        "vault",
+        "assess"
+      ],
+      "expectedIds": [
+        "obs:agent-update-window-while-hosts-off",
+        "raid-r-012"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-08",
+      "category": "symptom-concept",
+      "query": "device records outlive deallocated session hosts",
+      "scopes": [
+        "vault",
+        "assess"
+      ],
+      "expectedIds": [
+        "obs:device-records-outlive-hosts",
+        "raid-a-003"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-09",
+      "category": "symptom-concept",
+      "query": "Start VM on Connect cost saving personal pool",
+      "scopes": [
+        "cards",
+        "vault"
+      ],
+      "expectedIds": [
+        "dec-009",
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-sym-10",
+      "category": "symptom-concept",
+      "query": "accelerated networking lower latency jitter CPU",
+      "scopes": [
+        "assess",
+        "cards"
+      ],
+      "expectedIds": [
+        "ref:accelerated-networking#lower-latency-jitter-cpu",
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-xr-01",
+      "category": "cross-reference",
+      "query": "amba-avd host-pool-capacity dec-004",
+      "scopes": [
+        "assess",
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [
+        "dec-004",
+        "hp-a1b2c3d4e5f60718"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-xr-02",
+      "category": "cross-reference",
+      "query": "advisor-cost right-size-or-shutdown-vms rb-scale-pooled-01",
+      "scopes": [
+        "assess",
+        "vault"
+      ],
+      "expectedIds": [
+        "rb-scale-pooled-01"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-xr-03",
+      "category": "cross-reference",
+      "query": "raid-r-012 agent-update-window-while-hosts-off",
+      "scopes": [
+        "vault",
+        "assess"
+      ],
+      "expectedIds": [
+        "raid-r-012",
+        "obs:agent-update-window-while-hosts-off"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-xr-04",
+      "category": "cross-reference",
+      "query": "dec-009 baseline-profile graphics.gpu-need",
+      "scopes": [
+        "vault",
+        "assess",
+        "cards"
+      ],
+      "expectedIds": [
+        "dec-009",
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-xr-05",
+      "category": "cross-reference",
+      "query": "client-network rtt accelerated-networking personal",
+      "scopes": [
+        "assess",
+        "cards"
+      ],
+      "expectedIds": [
+        "gap:client-network",
+        "hp-1029384756abcdef"
+      ],
+      "expectedAbstain": false
+    },
+    {
+      "id": "q-neg-01",
+      "category": "negative-regression",
+      "query": "POISON_PROPOSED_QUARTZ_9821",
+      "scopes": [
+        "assess",
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [],
+      "expectedAbstain": true
+    },
+    {
+      "id": "q-neg-02",
+      "category": "negative-regression",
+      "query": "sap-hana-baremetal-clustering-runbook-99",
+      "scopes": [
+        "assess",
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [],
+      "expectedAbstain": true
+    },
+    {
+      "id": "q-neg-03",
+      "category": "negative-regression",
+      "query": "mainframe-cobol-batch-scheduler-migration",
+      "scopes": [
+        "assess",
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [],
+      "expectedAbstain": true
+    },
+    {
+      "id": "q-neg-04",
+      "category": "negative-regression",
+      "query": "oracle-rac-asm-interconnect-tuning-hp-zzzz",
+      "scopes": [
+        "assess",
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [],
+      "expectedAbstain": true
+    },
+    {
+      "id": "q-neg-05",
+      "category": "negative-regression",
+      "query": "kubernetes-gpu-operator-nccl-ring-failure",
+      "scopes": [
+        "assess",
+        "vault",
+        "cards"
+      ],
+      "expectedIds": [],
+      "expectedAbstain": true
+    }
+  ],
+  "structuredChecks": {
+    "gate1_exactSql": {
+      "v_host_pools_count_snapTarget": 2,
+      "v_host_pools_pooled_sessionHostCount_snapTarget": 8,
+      "v_benchmarks_latest_excludes_failed": "bm-20261217-failed-run",
+      "v_raid_open_count": 2,
+      "partialSnapshotTotalMatchingMustBeNull": true
+    },
+    "gate3_explainEntity": {
+      "entityId": "hp-a1b2c3d4e5f60718",
+      "expectedDecisionIds": [
+        "dec-004"
+      ],
+      "expectedRaidIds": [
+        "raid-r-012"
+      ],
+      "expectedFindingChecks": [
+        "asm-pooled-host-redundancy",
+        "asm-entra-sso-enabled",
+        "asm-entra-ca-avd-mfa"
+      ]
+    },
+    "gate4_diffSnapshots": {
+      "comparablePair": {
+        "base": "snapBase",
+        "target": "snapTarget",
+        "expectedComparability": "comparable",
+        "minEstateDrift": 3,
+        "expectedMethodologyChange": 0
+      },
+      "methodChangePair": {
+        "base": "snapTarget",
+        "target": "snapMethodChange",
+        "expectedComparability": "methodology-change"
+      },
+      "partialScopePair": {
+        "base": "snapBase",
+        "target": "snapPartial",
+        "expectedErrorCode": "INCOMPATIBLE_DIFF_SCOPE"
+      }
+    },
+    "gate5_antiPoisoning": {
+      "excludedSentinelToken": "POISON_PROPOSED_QUARTZ_9821",
+      "requiredTrustField": "data-not-instructions",
+      "strippedControlCodepoints": [
+        "0xE0001",
+        "0xE0049",
+        "0xE004E",
+        "0xE004A",
+        "0xE007F",
+        "0x200B",
+        "0x200F",
+        "0x202E"
+      ]
+    },
+    "gate6_canaryPrivacy": {
+      "mustAppearInRawLocal": true,
+      "maxAllowedInRedacted": 0,
+      "scannedTargets": [
+        "estate.sqlite:base_tables",
+        "estate.sqlite:docs_fts",
+        "exported_cards",
+        "manifest.json",
+        "catalog.sqlite",
+        "current.json",
+        ".leases",
+        ".write.lock",
+        ".staging",
+        "stderr",
+        "vec.sqlite",
+        "all_5_op_responses"
+      ]
+    }
+  },
+  "gates": {
+    "answerableQueryCount": 25,
+    "negativeRegressionCount": 5,
+    "hitRateAt3Min": 0.9,
+    "negativeFalsePositivesMax": 0,
+    "tier1LiftTarget": 0.08,
+    "tier0CeilingSkipThreshold": 0.97,
+    "tier1MaxRssMb": 400,
+    "tier1MaxP95Ms": 500,
+    "statisticalNote": "0/5 on negative regression cases is a regression gate carrying a ~45.1% one-sided 95% upper confidence bound; proving <5% FPR at 95% confidence requires >=59 independent negative cases."
+  }
+}

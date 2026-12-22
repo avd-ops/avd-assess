@@ -40,6 +40,9 @@ EXAMPLES = {
     "examples/assess/fitness-outcome.example.json": "fitness-outcome.schema.json",
     "examples/assess/security-outputs.example.json": "security-outputs.schema.json",
     "examples/assess/security-posture.example.json": "security-posture.schema.json",
+    "examples/estate-rag/estate-index.example.json": "estate-index.schema.json",
+    "examples/estate-rag/estate-index-response.example.json": "estate-index-response.schema.json",
+    "examples/estate-rag/estate-card.example.json": "estate-card.schema.json",
     "examples/checks/catalog.example.json": "check-catalog.schema.json",
     "examples/run-record/run.example.json": "run-record.schema.json",
     "examples/run-record/cost.example.json": "run-cost.schema.json",
@@ -282,6 +285,13 @@ ce_path = CONTRACTS / "cloud-environments.json"
 ce_doc = load(ce_path)
 if ce_doc is not None and "cloud-environments.schema.json" in schemas:
     report(ce_path, Draft202012Validator(schemas["cloud-environments.schema.json"]), ce_doc)
+
+
+# Contract C36: estate-views.json passes its schema.
+ev_path = CONTRACTS / "estate-views.json"
+ev_doc = load(ev_path)
+if ev_doc is not None and "estate-views.schema.json" in schemas:
+    report(ev_path, Draft202012Validator(schemas["estate-views.schema.json"]), ev_doc)
 
 
 # Contract C15: the fact register (the brain's Test-FactRegister rules, ported).

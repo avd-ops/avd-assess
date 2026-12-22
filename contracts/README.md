@@ -24,6 +24,7 @@ This folder is the authority for the formats the foundation repos exchange: avd-
 | C33 `avd-security-outputs/v1` | `schemas/security-outputs.schema.json`, `examples/assess/security-outputs.example.json` | avd-landing-zone (`planes/security/`) | avd-current-state |
 | C34 `avd-security-posture/v1` | `schemas/security-posture.schema.json`, `examples/assess/security-posture.example.json` | avd-landing-zone (`planes/security/`), avd-current-state | avd-assess, avd-current-state |
 | C35 `avd-fitness-outcome/v1` | `schemas/fitness-outcome.schema.json`, `examples/assess/fitness-outcome.example.json` | avd-remediate, avd-swarm (Digital Twin pre-flight) | avd-second-brain, avd-swarm, avd-servicenow |
+| C36 `avd-estate-index/v1`, `avd-estate-index-response/v1`, `avd-estate-card/v1`, `avd-estate-views/v1` | `estate-views.json`, `schemas/estate-index.schema.json`, `schemas/estate-index-response.schema.json`, `schemas/estate-card.schema.json`, `schemas/estate-views.schema.json`, `examples/estate-rag/`, `../tools/c36_validators.py`, `../evals/estate-rag-golden.json` | avd-second-brain local index engine (fed by C11, C21, C25, C35, vault C18/RAID, pinned C20 bundle) | avd-swarm, interactive MCP agents; optional fail-open narrative enrichment in avd-current-state and avd-benchmark |
 
 The release manifest, `datapackage.json` with profile `avd-assess-bundle/v1` (`schemas/assess-bundle.schema.json`), is how all of the above ship together; it carries no contract number and is never committed ([distribution spec](../docs/distribution-spec.md)).
 

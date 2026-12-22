@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-estate-index/v1.json",
+  "title": "avd-estate-index/v1: external manifest for a sealed snapshot-built AVD estate index",
+  "description": "Foundation contract (C36) stored externally beside estate.sqlite. Excludes self-referential fields from SQLite meta.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schemaVersion",
+    "estateId",
+    "snapshotId",
+    "generatedUtc",
+    "emptyIndex",
+    "collectionScope",
+    "coverage",
+    "collectionStatus",
+    "engineTier",
+    "privacyMode",
+    "assessPin",
+    "sources",
+    "inventoryProvenanceCounts",
+    "defaultVisibleProvenanceCounts",
+    "cardCount",
+    "cardsExported",
+    "dbSha256",
+    "dbSizeBytes",
+    "totalFootprintBytes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "Must also pass calendar-aware UTC parsing (rejects impossible dates such as 2026-99-99)."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "privacyMode": {
+      "enum": ["redacted", "raw-local"]
+    },
+    "sourcePrivacyClass": {
+      "enum": ["public", "pseudonymized-c11", "restricted-raw"],
+      "description": "Derived by the engine from its built-in versioned field-level C15 map (never trusted from feeder-supplied metadata). public + pseudonymized-c11 fields are eligible for redacted mode; restricted-raw is strictly raw-local."
+    },
+    "provenanceTier": {
+      "enum": ["observed", "approved", "proposed"]
+    },
+    "assessPin": {
+      "type": "object",
+      "required": ["commit", "datapackageSha256"],
+      "additionalProperties": false,
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "tag": { "type": "string", "maxLength": 64 },
+        "datapackageSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "collectionScope": {
+      "type": "object",
+      "required": ["kind", "targetIds"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["estate", "subscription", "resource-group", "host-pool"] },
+        "targetIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": { "type": "string", "pattern": "^[a-z]{2,4}-[a-f0-9]{16}$" },
+          "description": "Keyed pseudonyms (>=64-bit HMAC-SHA-256) in redacted mode; GUIDs and raw names rejected."
+        }
+      }
+    },
+    "tier1Config": {
+      "type": "object",
+      "required": [
+        "modelId",
+        "modelRevision",
+        "artifactSha256",
+        "dimensions",
+        "tokenizerRevision",
+        "distanceMetric",
+        "chunkingVersion",
+        "embeddingConfigSha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "modelRevision": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "artifactSha256": { "$ref": "#/$defs/sha256" },
+        "dimensions": { "type": "integer", "minimum": 1, "maximum": 8192 },
+        "tokenizerRevision": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "distanceMetric": { "enum": ["cosine", "dot", "l2"] },
+        "chunkingVersion": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+        "embeddingConfigSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "sourceEntry": {
+      "type": "object",
+      "required": [
+        "contract",
+        "schemaVersion",
+        "provenance",
+        "sourcePrivacyClass",
+        "sha256",
+        "capturedUtc",
+        "completeness",
+        "recordCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "type": "string",
+          "pattern": "^(C[0-9]{1,3}|vault-[a-z0-9-]+|avd-assess-bundle)$"
+        },
+        "schemaVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "provenance": { "$ref": "#/$defs/provenanceTier" },
+        "sourcePrivacyClass": { "$ref": "#/$defs/sourcePrivacyClass" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "capturedUtc": { "$ref": "#/$defs/utc" },
+        "windowStartUtc": { "$ref": "#/$defs/utc" },
+        "windowEndUtc": { "$ref": "#/$defs/utc" },
+        "completeness": { "enum": ["complete", "truncated", "partial-scope"] },
+        "recordCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "properties": {
+    "schema": { "const": "avd-estate-index/v1" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "estateId": {
+      "type": "string",
+      "pattern": "^est-[a-f0-9]{16}$",
+      "description": "Keyed pseudonym (>=64-bit HMAC-SHA-256) in redacted mode; never a customer/employer slug."
+    },
+    "snapshotId": {
+      "type": "string",
+      "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$",
+      "description": "Calendar-valid UTC timestamp plus 12-hex generation suffix for uniqueness/idempotency (NOT an integrity control -- integrity binds to dbSha256 + signed/MACed current.json)."
+    },
+    "parentSnapshotId": {
+      "type": "string",
+      "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$"
+    },
+    "generatedUtc": { "$ref": "#/$defs/utc" },
+    "emptyIndex": { "type": "boolean" },
+    "collectionScope": { "$ref": "#/$defs/collectionScope" },
+    "coverage": { "enum": ["complete", "partial"] },
+    "collectionStatus": { "enum": ["complete", "truncated", "incomplete"] },
+    "engineTier": { "enum": ["tier-0-fts5", "tier-0-linear", "tier-1-onnx-vec", "tier-1-qmd"] },
+    "tier1Config": { "$ref": "#/$defs/tier1Config" },
+    "privacyMode": { "$ref": "#/$defs/privacyMode" },
+    "assessPin": { "$ref": "#/$defs/assessPin" },
+    "sources": { "type": "array", "items": { "$ref": "#/$defs/sourceEntry" } },
+    "inventoryProvenanceCounts": {
+      "type": "object",
+      "required": ["observed", "approved", "proposed"],
+      "additionalProperties": false,
+      "properties": {
+        "observed": { "type": "integer", "minimum": 0 },
+        "approved": { "type": "integer", "minimum": 0 },
+        "proposed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "defaultVisibleProvenanceCounts": {
+      "type": "object",
+      "required": ["observed", "approved"],
+      "additionalProperties": false,
+      "properties": {
+        "observed": { "type": "integer", "minimum": 0 },
+        "approved": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "cardCount": { "type": "integer", "minimum": 0 },
+    "cardsExported": { "type": "boolean" },
+    "dbSha256": { "$ref": "#/$defs/sha256" },
+    "dbSizeBytes": { "type": "integer", "minimum": 1 },
+    "totalFootprintBytes": { "type": "integer", "minimum": 1 },
+    "extensions": { "type": "object", "additionalProperties": true }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "engineTier": { "enum": ["tier-1-onnx-vec", "tier-1-qmd"] } } },
+      "then": { "required": ["tier1Config"] }
+    },
+    {
+      "if": { "properties": { "emptyIndex": { "const": false } } },
+      "then": { "properties": { "sources": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "emptyIndex": { "const": true } } },
+      "then": {
+        "properties": {
+          "sources": { "maxItems": 0 },
+          "cardCount": { "const": 0 },
+          "inventoryProvenanceCounts": {
+            "properties": {
+              "observed": { "const": 0 },
+              "approved": { "const": 0 },
+              "proposed": { "const": 0 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
