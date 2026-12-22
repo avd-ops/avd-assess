@@ -1,0 +1,77 @@
+{
+  "schema": "avd-estate-index/v1",
+  "schemaVersion": "1.0.0",
+  "estateId": "est-0123456789abcdef",
+  "snapshotId": "20261222T160000Z-a1b2c3d4e5f6",
+  "generatedUtc": "2026-12-22T16:00:00Z",
+  "emptyIndex": false,
+  "collectionScope": {
+    "kind": "estate",
+    "targetIds": ["est-0123456789abcdef"]
+  },
+  "coverage": "complete",
+  "collectionStatus": "complete",
+  "engineTier": "tier-0-fts5",
+  "privacyMode": "redacted",
+  "assessPin": {
+    "commit": "0ae7521000000000000000000000000000000001",
+    "tag": "v4.5.0",
+    "datapackageSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "sources": [
+    {
+      "contract": "C11",
+      "schemaVersion": "1.0.0",
+      "provenance": "observed",
+      "sourcePrivacyClass": "pseudonymized-c11",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "capturedUtc": "2026-12-22T15:50:00Z",
+      "completeness": "complete",
+      "recordCount": 2
+    },
+    {
+      "contract": "C21",
+      "schemaVersion": "1.0.0",
+      "provenance": "observed",
+      "sourcePrivacyClass": "pseudonymized-c11",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "capturedUtc": "2026-12-22T15:52:00Z",
+      "completeness": "complete",
+      "recordCount": 6
+    },
+    {
+      "contract": "vault-c18",
+      "schemaVersion": "1.0.0",
+      "provenance": "approved",
+      "sourcePrivacyClass": "public",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "capturedUtc": "2026-12-22T15:55:00Z",
+      "completeness": "complete",
+      "recordCount": 2
+    },
+    {
+      "contract": "vault-raid",
+      "schemaVersion": "1.0.0",
+      "provenance": "proposed",
+      "sourcePrivacyClass": "public",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "capturedUtc": "2026-12-22T15:58:00Z",
+      "completeness": "complete",
+      "recordCount": 1
+    }
+  ],
+  "inventoryProvenanceCounts": {
+    "observed": 8,
+    "approved": 2,
+    "proposed": 1
+  },
+  "defaultVisibleProvenanceCounts": {
+    "observed": 8,
+    "approved": 2
+  },
+  "cardCount": 2,
+  "cardsExported": false,
+  "dbSha256": "6666666666666666666666666666666666666666666666666666666666666666",
+  "dbSizeBytes": 65536,
+  "totalFootprintBytes": 69632
+}
