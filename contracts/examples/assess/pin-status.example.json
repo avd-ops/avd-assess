@@ -1,0 +1,19 @@
+{
+  "$schema": "https://assess.avd-ops.dev/schemas/avd-assess-pin-status/v1.json",
+  "schema": "avd-assess-pin-status/v1",
+  "checkedAtUtc": "2026-12-22T06:17:00Z",
+  "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+  "eligibleRefCount": 3,
+  "references": {
+    "avd-prerequisites": {
+      "status": "ok"
+    },
+    "review-checklists-avd": {
+      "status": "drifted"
+    },
+    "session-host-sizing": {
+      "status": "unavailable",
+      "failureCategory": "timeout"
+    }
+  }
+}

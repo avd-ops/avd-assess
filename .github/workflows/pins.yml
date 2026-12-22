@@ -37,7 +37,7 @@ jobs:
         id: pins
         run: |
           mkdir -p out
-          python3 scripts/check_pins.py --archive --json out/drift.json --write-report out/report.md
+          python3 scripts/check_pins.py --archive --json out/drift.json --write-pin-status out/pin-status.json --write-report out/report.md
       - name: Run full-graph hygiene audit (report-only)
         run: python3 scripts/audit_hygiene.py --json out/hygiene.json --append-report out/report.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -46,8 +46,52 @@ jobs:
           path: |
             out/drift.json
             out/hygiene.json
+            out/pin-status.json
             out/report.md
           retention-days: 7
+
+  attest-pin-status:
+    needs: analyze
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maintain-report
+          path: in
+      - name: Stage commit-keyed rolling pin-status.json (<= 512 KB)
+        run: |
+          mkdir -p out/pin-status
+          python3 - <<'PY'
+          import json, re, shutil, sys
+          from pathlib import Path
+          src = Path("in/pin-status.json")
+          size = src.stat().st_size
+          if size > 512 * 1024:
+              sys.exit(f"RESULT FAIL pin-status.json exceeds 512 KB ({size} bytes)")
+          doc = json.loads(src.read_text(encoding="utf-8"))
+          if doc.get("schema") != "avd-assess-pin-status/v1":
+              sys.exit("RESULT FAIL unexpected pin-status schema")
+          commit = doc.get("sourceCommit", "")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit):
+              sys.exit("RESULT FAIL invalid sourceCommit")
+          if doc.get("eligibleRefCount") != len(doc.get("references", {})):
+              sys.exit("RESULT FAIL eligibleRefCount mismatch")
+          shutil.copyfile(src, Path("out/pin-status") / f"{commit}.json")
+          print(f"RESULT PASS staged pin-status/{commit}.json ({size} bytes)")
+          PY
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'out/pin-status/*.json'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pin-status
+          path: out/pin-status/*.json
+          retention-days: 30
 
   report-and-propose:
     needs: analyze
@@ -141,26 +185,12 @@ jobs:
           python3 scripts/check_all.py
           python3 scripts/bundle/build_bundle.py --check
           echo "changed=true" >> "$GITHUB_OUTPUT"
-      - name: Diff candidate bundle against latest attested release (--history)
+      - name: Diff candidate bundle against bounded attested release history
         if: steps.check-propose.outputs.skip == 'false' && steps.expand.outputs.changed == 'true'
         run: |
           mkdir -p history out
           python3 scripts/bundle/build_bundle.py --out out
-          gh release list --repo "$GH_REPO" --exclude-drafts --limit 200 --json tagName,publishedAt > history/list.json
-          python3 - <<'PY'
-          import json, re, sys
-          key = lambda t: tuple(int(x) for x in t[1:].split("."))
-          rel = sorted((r for r in json.load(open("history/list.json")) if re.match(r"^v\d+\.\d+\.\d+$", r["tagName"])), key=lambda r: key(r["tagName"]))
-          if not rel:
-              sys.exit("RESULT FAIL no earlier attested releases found; failing closed")
-          json.dump({r["tagName"][1:]: r["publishedAt"] for r in rel}, open("history/dates.json", "w"), indent=2)
-          open("history/previous", "w").write(rel[-1]["tagName"][1:])
-          PY
-          for v in $(python3 -c "import json; print(' '.join(json.load(open('history/dates.json'))))"); do
-            gh release download "v$v" --repo "$GH_REPO" -p "avd-assess-$v.zip" -D "history/zips"
-            gh attestation verify "history/zips/avd-assess-$v.zip" -R "$GH_REPO"
-            mkdir -p "history/$v" && (cd "history/$v" && unzip -q "../zips/avd-assess-$v.zip")
-          done
+          python3 scripts/bounded_history.py --repo "$GH_REPO" --out history --report out/history-coverage.json
           prev=$(cat history/previous)
           python3 -I tools/diff_bundle.py "history/$prev" out/bundle --history history --json out/bump.json
           run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

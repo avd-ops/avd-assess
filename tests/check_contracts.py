@@ -22,6 +22,7 @@ SCHEMAS = CONTRACTS / "schemas"
 # Each example and the schema it must pass. A .jsonl example is checked line by line.
 EXAMPLES = {
     "examples/assess/index.example.json": "assess-index.schema.json",
+    "examples/assess/pin-status.example.json": "pin-status.schema.json",
     "examples/assess/method.example.json": "assess-method.schema.json",
     "examples/assess/map.example.json": "assess-map.schema.json",
     "examples/assess/endpoints.example.json": "assess-endpoints.schema.json",
