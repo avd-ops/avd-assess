@@ -1,5 +1,8 @@
 # Spec: avd-assess, a research index for AVD assessment
 
+> [!NOTE]
+> **Historical design spec (2026-10-20).** Phases 0 to 4 are now built, `pillars.yaml` holds `22` pillars, and immutable releases are published on `v*` tags (`v4.5.0`+). See [README.md](../README.md) and [llms.txt](../llms.txt) for current repository state.
+
 > **Moved from [avd-second-brain](https://github.com/avd-ops/avd-second-brain)** (`docs/assess-spec.md` at commit `38033b9`), where it was written, to the repo it designs ([avd-second-brain decision 0024](https://github.com/avd-ops/avd-second-brain/pull/59)). Links to the brain point at its `main` branch. Only the links and the non-ASCII characters (this repo's check refuses them) changed. Section 8 still shows the brain holding the schemas; decision 0021 moved them here.
 
 
@@ -10,7 +13,7 @@
 
 - **Roles (owner, 2026-10-20):** avd-landing-zone is how the estate is built and changed from here; avd-current-state is what is there now; avd-assess is what it should be, and why.
 
-> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer, Liquidware or Microsoft. Azure Virtual Desktop is a trademark of its owner.
+> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer, Liquidware, ServiceNow or Microsoft. Azure Virtual Desktop is a trademark of its owner.
 
 ## 0. Status (2026-10-21) and the map
 

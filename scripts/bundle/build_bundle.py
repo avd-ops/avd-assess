@@ -12,7 +12,7 @@ profile, the .gitattributes guard, the leak scan, unique base names, a determini
 Python verifier.
 
 Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Liquidware, ServiceNow or Microsoft.
 """
 import argparse
 import hashlib
@@ -37,9 +37,11 @@ PROFILE = "avd-assess-bundle/v1"
 INCLUDE = [
     "index.json", "method.json", "map.json", "security-review.json", "endpoints.json",
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
+    "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
+    "contracts/gpu-skus.json",
     "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
-    "methods/*.md", "gaps/*.md", "contracts/README.md", "README.md", "LICENSE", "NOTICE",
+    "methods/*.md", "gaps/*.md", "recipes/*.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
     "tests/public-ids.txt", "tests/public-ipv4.txt",
 ]
@@ -61,6 +63,8 @@ DOCUMENTS = {
     "contracts/run-use-cases.json": ("run-use-cases", ["/useCases/*/id"]),
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),
     "benchmarks/deployment-landscape.json": ("deployment-landscape", ["/solutions/*/id"]),
+    "contracts/gpu-skus.json": ("gpu-skus", []),
+    "benchmarks/corpus.json": ("benchmark-corpus", ["/profiles/*/id"]),
 }
 # Schemas whose documents carry no top-level schema string (a journal line has 'v' instead).
 SCHEMA_NAMES = {"contracts/schemas/run-journal.schema.json": "avd-run-journal",
@@ -137,6 +141,10 @@ def _resource_name(path):
         return f"method-{stem}"
     if path.startswith("gaps/"):
         return f"gap-{stem}"
+    if path.startswith("recipes/"):
+        return f"recipe-{stem}"
+    if path == "llms.txt":
+        return "llms-txt"
     if path.startswith("tools/"):
         return "tool-" + re.sub(r"[^a-z0-9]+", "-", p.name.lower()).strip("-")
     return re.sub(r"[^a-z0-9]+", "-", path.lower()).strip("-")
@@ -198,7 +206,7 @@ def build(ref="HEAD", version="0.0.0-dev", tag=None):
         "created": created,
         "homepage": "https://github.com/avd-ops/avd-assess",
         "description": "Personal project, not for production, as is; not affiliated with the author's employer, "
-                       "Liquidware or Microsoft.",
+                       "Liquidware, ServiceNow or Microsoft.",
         "licenses": [{"name": "MIT", "path": "LICENSE"}],
         "sources": [{"title": "Microsoft Learn and the other pinned references in index.json, linked, never copied",
                      "path": "NOTICE"}],
