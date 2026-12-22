@@ -1,8 +1,8 @@
 id: windows-app-platforms
 title: Compare Windows App features across platforms and devices
 url: https://learn.microsoft.com/windows-app/compare-platforms-features
-pin: "Learn git_commit_id a379bb39d1db951ad024bf18188b53d627c11a99, updated_at 2026-11-04"
-read: 2026-11-09
+pin: "Learn git_commit_id 3815f543c315cb452b2e86c2874321dbed827245, updated_at 2026-12-18"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment, collection]
 notes: P10 (endpoints and clients) cites this reference for client features beyond transport.

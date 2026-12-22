@@ -1,8 +1,8 @@
 id: defender-cloud-edr-settings
 title: Assess Defender for Endpoint EDR settings (Defender for Cloud)
 url: https://learn.microsoft.com/azure/defender-for-cloud/endpoint-detection-response
-pin: "Learn git_commit_id f07c691cf167c5e961559bb8949081f07aae8bc2, updated_at 2026-08-08"
-read: 2026-10-21
+pin: "Learn git_commit_id 7c76331f5bac51614a598a3c26e38b4c82246bc5, updated_at 2026-12-14"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [endpoint-protection]

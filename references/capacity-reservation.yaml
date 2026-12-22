@@ -1,8 +1,8 @@
 id: capacity-reservation
 title: On-demand capacity reservation in Azure
 url: https://learn.microsoft.com/azure/virtual-machines/capacity-reservation-overview
-pin: "Learn git_commit_id df3374f199244806e2eb8f52b25fcd3afd9c3f8c, updated_at 2026-09-22"
-read: 2026-10-21
+pin: "Learn git_commit_id e8bdc5817dcfe5fb929c0d0d273fabe00e9ae441, updated_at 2026-11-23"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [reliability, capacity]

@@ -1,8 +1,8 @@
 id: windows-365-intune
 title: Windows 365 Cloud PC provisioning, user settings and Intune assignment filters
 url: https://learn.microsoft.com/windows-365/enterprise/create-provisioning-policy
-pin: "Learn git_commit_id 86ad7dff1efc212b09e59e501b123c85dc17b3f6, updated_at 2026-10-15"
-read: 2026-11-09
+pin: "Learn git_commit_id 9e2ada76d2adb8a05c729798bf1a7bee542e2f0f, updated_at 2026-12-12"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [intune]

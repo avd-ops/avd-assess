@@ -1,8 +1,8 @@
 id: vnet-flow-logs
 title: Virtual network flow logs
 url: https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview
-pin: "Learn git_commit_id 1d0b93ef19bb0828f1c6fae226f485b631826be7, updated_at 2026-11-03"
-read: 2026-11-09
+pin: "Learn git_commit_id 2064b53247448a2c6943ed646b3c90c5d4329de0, updated_at 2026-12-07"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment, collection]
 claims:

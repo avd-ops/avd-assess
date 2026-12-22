@@ -1,8 +1,8 @@
 id: defender-endpoint-vdi
 title: Onboard non-persistent VDI devices to Microsoft Defender for Endpoint
 url: https://learn.microsoft.com/defender-endpoint/configure-endpoints-vdi
-pin: "Learn git_commit_id 0509959827002d2bcd212896fe9f5385ee82fe62, updated_at 2026-09-22"
-read: 2026-10-20
+pin: "Learn git_commit_id 9f91d7b05d15b26f43ff3bf190433e23b5277b50, updated_at 2026-11-17"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 claims:

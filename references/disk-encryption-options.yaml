@@ -1,8 +1,8 @@
 id: disk-encryption-options
 title: Overview of managed disk encryption options
 url: https://learn.microsoft.com/azure/virtual-machines/disk-encryption-overview
-pin: "Learn git_commit_id 4c94d59bd43d07cc39673f0220789f3e366df966, updated_at 2026-10-29"
-read: 2026-11-09
+pin: "Learn git_commit_id d049c1e44c613d4a2b00767291ca75d1e946ba09, updated_at 2026-12-16"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 claims:
