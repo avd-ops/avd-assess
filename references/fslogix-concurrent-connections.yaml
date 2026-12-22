@@ -1,8 +1,8 @@
 id: fslogix-concurrent-connections
 title: FSLogix concurrent and multiple connections
 url: https://learn.microsoft.com/fslogix/concepts-multi-concurrent-connections
-pin: "Learn git_commit_id a61f79d84d87883c6088858f14e9627d6f5eddaa, updated_at 2026-03-30"
-read: 2026-10-21
+pin: "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [profiles]
