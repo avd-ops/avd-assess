@@ -22,16 +22,22 @@ SECURITY = ROOT / "security-review.json"
 ENDPOINTS = ROOT / "endpoints.json"
 # Where a probe can run, and the lists each vantage judges, in the order views are written.
 VANTAGES = {"browser": ["client"], "device": ["client"], "host": ["host", "platform"]}
-REF_KEYS = ["id", "title", "url", "pin", "archive", "read", "license", "areas", "pillars", "notes", "deprecated", "claims"]
-CLAIM_KEYS = ["id", "says", "kind", "deprecated"]
-OBS_KEYS = ["id", "claim", "verdict", "evidenceKind", "replication", "observed", "evidence", "date", "deprecated"]
+REF_KEYS = ["id", "title", "url", "pin", "archive", "read", "license", "areas", "pillars", "clouds", "notes", "deprecated", "claims"]
+CLAIM_KEYS = ["id", "says", "kind", "clouds", "anchor", "deprecated"]
+OBS_KEYS = ["id", "claim", "verdict", "evidenceKind", "replication", "clouds", "observed", "evidence", "date", "deprecated"]
 # A gap page that a later major release may remove says so in one line (docs/distribution-spec.md section 6):
 # <!-- deprecated: since=1.2.0 replacedBy=other-gap -->
 GAP_DEPRECATED = re.compile(r"<!-- deprecated: since=(\S+)(?: replacedBy=(\S+))? -->")
 
 
 def pick(data, keys):
-    return {k: (str(data[k]) if k in ("read", "date") else data[k]) for k in keys if data.get(k) not in (None, "")}
+    out = {}
+    for k in keys:
+        if k in ("clouds", "anchor") and k in data:
+            out[k] = data[k]
+        elif data.get(k) not in (None, ""):
+            out[k] = str(data[k]) if k in ("read", "date") else data[k]
+    return out
 
 
 def build():

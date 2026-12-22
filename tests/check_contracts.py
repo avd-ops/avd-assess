@@ -4,6 +4,7 @@
 Personal project, not for production, as is; not affiliated with the author's employer,
 Liquidware or Microsoft.
 """
+import copy
 import json
 import sys
 from pathlib import Path
@@ -12,6 +13,9 @@ import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import clouds_scope
+
 CONTRACTS = ROOT / "contracts"
 SCHEMAS = CONTRACTS / "schemas"
 
@@ -308,6 +312,168 @@ if register is not None and "fact-register.schema.json" in schemas:
             err(rpath, f"fact {f['id']!r} is built, but there is no schema here for {f['contract']}")
         elif not schema_has(schemas[schema_name], f["path"]):
             err(rpath, f"fact {f['id']!r}: {f['path']} isn't in the {f['contract']} schema")
+
+# C20: SOT Phase 1 -- author-time kind check (v1 unchanged), clouds scope resolver and subset rule,
+# optional anchor validation, and strict-consumer compatibility check.
+index_schema = schemas.get("assess-index.schema.json")
+if index_schema is not None:
+    index_schema_path = SCHEMAS / "assess-index.schema.json"
+    schema_const = index_schema["properties"]["schema"].get("const")
+    if schema_const != "avd-assess-index/v1":
+        err(index_schema_path, f"expected avd-assess-index/v1, got {schema_const!r}")
+    claim_required = index_schema["properties"]["references"]["items"]["properties"]["claims"]["items"].get("required", [])
+    if "kind" in claim_required:
+        err(index_schema_path, "claims[].kind must stay optional in schema v1 (author-time check enforces it)")
+
+    valid_kinds = {"published", "prior", "guidance"}
+    refs_by_id = {}
+    claims_by_key = {}
+    for ref_path in sorted((ROOT / "references").glob("*.yaml")):
+        ref_doc = yaml.safe_load(ref_path.read_text(encoding="utf-8")) or {}
+        rid = ref_doc.get("id")
+        if rid:
+            refs_by_id[rid] = ref_doc
+        if "clouds" in ref_doc:
+            msg = clouds_scope.validate_clouds_value(ref_doc["clouds"])
+            if msg:
+                err(ref_path, msg)
+        for claim in ref_doc.get("claims") or []:
+            cid = claim.get("id", "?")
+            if claim.get("kind") not in valid_kinds:
+                err(ref_path, f"claim {cid}: kind {claim.get('kind')!r} must be one of {sorted(valid_kinds)}")
+            if "clouds" in claim:
+                msg = clouds_scope.validate_clouds_value(claim["clouds"])
+                if msg:
+                    err(ref_path, f"claim {cid}: {msg}")
+            if "anchor" in claim:
+                anc = claim["anchor"]
+                if not isinstance(anc, str) or not clouds_scope.ANCHOR_RE.fullmatch(anc):
+                    err(ref_path, f"claim {cid}: invalid anchor {anc!r}")
+            if rid and claim.get("id"):
+                claims_by_key[f"ref:{rid}#{claim['id']}"] = (ref_doc, claim)
+
+    for obs_path in sorted((ROOT / "observations").glob("*.yaml")):
+        obs_doc = yaml.safe_load(obs_path.read_text(encoding="utf-8")) or {}
+        parent = claims_by_key.get(obs_doc.get("claim"))
+        if parent is None:
+            continue
+        try:
+            clouds_scope.resolve_obs_clouds(obs_doc, parent[0], parent[1])
+        except ValueError as e:
+            err(obs_path, str(e))
+
+    # Deterministic schema fixtures for clouds and anchor on index.example.json.
+    iv = Draft202012Validator(index_schema)
+    idx_ex_path = CONTRACTS / "examples/assess/index.example.json"
+    idx_ex = load(idx_ex_path)
+    if idx_ex is not None:
+        for good_clouds in (["commercial"], ["usgov"], ["commercial", "usgov"]):
+            doc = copy.deepcopy(idx_ex)
+            doc["references"][0]["clouds"] = good_clouds
+            doc["references"][0]["claims"][0]["clouds"] = good_clouds
+            doc["observations"][0]["clouds"] = good_clouds
+            if not iv.is_valid(doc):
+                err(idx_ex_path, f"the C20 schema refuses valid clouds {good_clouds!r}")
+        for good_anchor in ("#prerequisites", "#step-1.2_a"):
+            doc = copy.deepcopy(idx_ex)
+            doc["references"][0]["claims"][0]["anchor"] = good_anchor
+            if not iv.is_valid(doc):
+                err(idx_ex_path, f"the C20 schema refuses valid anchor {good_anchor!r}")
+        for bad_clouds in (None, [], ["dod"], ["commercial", "commercial"], "commercial"):
+            for target in ("ref", "claim", "obs"):
+                doc = copy.deepcopy(idx_ex)
+                if target == "ref":
+                    doc["references"][0]["clouds"] = bad_clouds
+                elif target == "claim":
+                    doc["references"][0]["claims"][0]["clouds"] = bad_clouds
+                else:
+                    doc["observations"][0]["clouds"] = bad_clouds
+                if iv.is_valid(doc):
+                    err(idx_ex_path, f"the C20 schema accepts invalid {target}.clouds {bad_clouds!r}")
+        for bad_anchor in ("", "no-hash", "#-bad", "#has space", "#" + "a" * 129, None):
+            doc = copy.deepcopy(idx_ex)
+            doc["references"][0]["claims"][0]["anchor"] = bad_anchor
+            if iv.is_valid(doc):
+                err(idx_ex_path, f"the C20 schema accepts invalid claim.anchor {bad_anchor!r}")
+
+    # Resolver presence-based and subset-rule unit checks.
+    def _expect_eq(label, got, want):
+        if got != want:
+            err(index_schema_path, f"clouds_scope {label}: got {got!r}, want {want!r}")
+
+    def _expect_raises(label, fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        err(index_schema_path, f"clouds_scope {label}: expected ValueError")
+
+    _expect_eq("default ref", clouds_scope.resolve_ref_clouds({"id": "r"}), ("commercial",))
+    _expect_eq(
+        "claim inherits ref",
+        clouds_scope.resolve_claim_clouds({"id": "r", "clouds": ["commercial", "usgov"]}, {"id": "c"}),
+        ("commercial", "usgov"),
+    )
+    _expect_eq(
+        "claim overrides ref",
+        clouds_scope.resolve_claim_clouds({"id": "r", "clouds": ["commercial", "usgov"]}, {"id": "c", "clouds": ["usgov"]}),
+        ("usgov",),
+    )
+    _expect_raises("claim empty list", lambda: clouds_scope.resolve_claim_clouds({"id": "r", "clouds": ["usgov"]}, {"id": "c", "clouds": []}))
+    _expect_raises("claim null", lambda: clouds_scope.resolve_claim_clouds({"id": "r", "clouds": ["usgov"]}, {"id": "c", "clouds": None}))
+    _expect_eq(
+        "obs inherits claim override",
+        clouds_scope.resolve_obs_clouds({"id": "o", "claim": "ref:r#c"}, {"id": "r", "clouds": ["commercial", "usgov"]}, {"id": "c", "clouds": ["usgov"]}),
+        ("usgov",),
+    )
+    _expect_eq(
+        "obs strict subset",
+        clouds_scope.resolve_obs_clouds({"id": "o", "claim": "ref:r#c", "clouds": ["usgov"]}, {"id": "r", "clouds": ["commercial", "usgov"]}, {"id": "c"}),
+        ("usgov",),
+    )
+    _expect_raises(
+        "obs expands default parent",
+        lambda: clouds_scope.resolve_obs_clouds({"id": "o", "claim": "ref:r#c", "clouds": ["usgov"]}, {"id": "r"}, {"id": "c"}),
+    )
+    _expect_raises(
+        "obs expands explicit parent",
+        lambda: clouds_scope.resolve_obs_clouds({"id": "o", "claim": "ref:r#c", "clouds": ["usgov"]}, {"id": "r", "clouds": ["commercial"]}, {"id": "c"}),
+    )
+    _expect_raises(
+        "obs empty list",
+        lambda: clouds_scope.resolve_obs_clouds({"id": "o", "claim": "ref:r#c", "clouds": []}, {"id": "r"}, {"id": "c"}),
+    )
+    _expect_raises(
+        "obs null",
+        lambda: clouds_scope.resolve_obs_clouds({"id": "o", "claim": "ref:r#c", "clouds": None}, {"id": "r"}, {"id": "c"}),
+    )
+
+    # Strict-consumer compatibility check: pre-Phase-1 schema without clouds/anchor.
+    strict_v1_schema = copy.deepcopy(index_schema)
+    strict_v1_schema["properties"]["references"]["items"]["properties"].pop("clouds", None)
+    strict_claim_props = strict_v1_schema["properties"]["references"]["items"]["properties"]["claims"]["items"]["properties"]
+    strict_claim_props.pop("clouds", None)
+    strict_claim_props.pop("anchor", None)
+    strict_v1_schema["properties"]["observations"]["items"]["properties"].pop("clouds", None)
+    strict_v1 = Draft202012Validator(strict_v1_schema)
+
+    live_index_path = ROOT / "index.json"
+    live_index = load(live_index_path)
+    if live_index is not None:
+        report(live_index_path, iv, live_index)
+        report(live_index_path, strict_v1, clouds_scope.project_index_v1_compat(live_index))
+        if idx_ex is not None:
+            annotated = copy.deepcopy(idx_ex)
+            annotated["references"][0]["clouds"] = ["commercial", "usgov"]
+            annotated["references"][0]["claims"][0]["clouds"] = ["usgov"]
+            annotated["references"][0]["claims"][0]["anchor"] = "#prerequisites"
+            annotated["observations"][0]["clouds"] = ["usgov"]
+            if not iv.is_valid(annotated):
+                err(idx_ex_path, "annotated sample fails new C20 schema")
+            if strict_v1.is_valid(annotated):
+                err(idx_ex_path, "strict pre-Phase-1 v1 schema unexpectedly accepts clouds/anchor")
+            if not strict_v1.is_valid(clouds_scope.project_index_v1_compat(annotated)):
+                err(idx_ex_path, "v1-compat projection of annotated sample fails strict pre-Phase-1 v1 schema")
 
 if errors:
     print("\n".join(errors))

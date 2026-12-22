@@ -49,6 +49,23 @@
           ]
         }
       }
+    },
+    "clouds": {
+      "type": "array",
+      "description": "Cloud environments where this reference, claim, or observation applies. Omitted inherits from parent (default commercial for references); never empty or null.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "commercial",
+          "usgov"
+        ]
+      }
+    },
+    "anchor": {
+      "type": "string",
+      "description": "Optional in-page heading fragment anchor on the pinned source page.",
+      "pattern": "^#[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
     }
   },
   "properties": {
@@ -139,6 +156,12 @@
                   ],
                   "description": "prior: the source itself calls it an estimate"
                 },
+                "clouds": {
+                  "$ref": "#/$defs/clouds"
+                },
+                "anchor": {
+                  "$ref": "#/$defs/anchor"
+                },
                 "deprecated": {
                   "$ref": "#/$defs/deprecated"
                 }
@@ -158,6 +181,9 @@
               "pattern": "^[a-z][a-z-]{1,40}$"
             },
             "uniqueItems": true
+          },
+          "clouds": {
+            "$ref": "#/$defs/clouds"
           },
           "deprecated": {
             "$ref": "#/$defs/deprecated"
@@ -210,6 +236,9 @@
               "multi-estate"
             ],
             "description": "Independent replication level: none (design or untested), single (one operational case or run), replicated (>=5 distinct runRecordRefs in corpus), or multi-estate (>=3 consenting estates)."
+          },
+          "clouds": {
+            "$ref": "#/$defs/clouds"
           },
           "observed": {
             "type": "string",
