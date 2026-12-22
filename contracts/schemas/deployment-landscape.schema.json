@@ -127,6 +127,7 @@
             "enum": [
               "active-ga",
               "active",
+              "preview",
               "transitioning",
               "maintenance",
               "dormant",
