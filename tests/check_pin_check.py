@@ -7,13 +7,18 @@ Personal project, not for production, as is; not affiliated with the author's em
 Liquidware or Microsoft.
 """
 import io
+import json
 import sys
+import tempfile
 import urllib.error
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import check_pins  # noqa: E402
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tools")]
+import bounded_history
+import check_pins
+import ingest_pin_status
 
 errors = []
 
@@ -159,4 +164,198 @@ if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
     sys.exit(1)
-print("RESULT PASS (pin check retries: 9 errors classified, 3 fetch sequences, archive and pacing checks passed)")
+# Section 3.4 & 5 fixtures: failure classification, deprecated-ref scanning, dedup sweep,
+# pruning, bounded history caps, and attestation-verified trusted pin-status store.
+for exc, missing_meta, want_cat in (
+    (TimeoutError("timed out"), False, "timeout"),
+    (urllib.error.URLError("timed out"), False, "timeout"),
+    (http(429), False, "rate_limit"),
+    (http(503), False, "unavailable_source"),
+    (None, True, "invalid_response"),
+    (ValueError("bad"), False, "invalid_response"),
+):
+    got_cat = check_pins.classify_failure(exc, missing_meta=missing_meta)
+    if got_cat != want_cat:
+        errors.append(f"classify_failure({exc!r}, {missing_meta}) = {got_cat!r}, want {want_cat!r}")
+
+dep_ref = {
+    "id": "dep-learn",
+    "url": "https://learn.microsoft.com/azure/virtual-desktop/old",
+    "pin": "Learn git_commit_id " + ("a" * 40) + ", updated_at 2026-10-20",
+    "deprecated": {"since": "1.0.0", "replacedBy": "new-learn"},
+    "claims": [{"id": "c1", "says": "old claim"}],
+}
+if not check_pins.is_eligible_pinned_ref(dep_ref):
+    errors.append("usable deprecated ref must remain eligible for freshness scanning")
+try:
+    check_pins.fetch = lambda url, method="GET": f'<meta name="git_commit_id" content="{"a" * 40}">'
+    dep_res = check_pins.learn_one_detailed(dep_ref)
+    if dep_res is None or dep_res["status"] != "ok":
+        errors.append(f"deprecated ref was skipped or misreported: {dep_res!r}")
+finally:
+    check_pins.fetch = real_fetch
+
+# Deduplicated sweep across 3 active commits calls checker once per unique (kind, url, pin).
+ref_shared = {
+    "id": "shared-ref",
+    "url": "https://learn.microsoft.com/azure/virtual-desktop/shared",
+    "pin": "Learn git_commit_id " + ("a" * 40) + ", updated_at 2026-10-20",
+}
+ref_only_new = {
+    "id": "new-ref",
+    "url": "https://learn.microsoft.com/azure/virtual-desktop/new",
+    "pin": "Learn git_commit_id " + ("b" * 40) + ", updated_at 2026-10-21",
+}
+c1, c2, c3 = "1" * 40, "2" * 40, "3" * 40
+seen_calls = []
+def _fake_learn(ref):
+    seen_calls.append(ref["id"])
+    return {"id": ref["id"], "status": "ok", "failureCategory": None, "row": "", "error": ""}
+
+per_commit, sweep_stats = check_pins.deduplicated_sweep(
+    {c1: [ref_shared, ref_only_new], c2: [ref_shared], c3: [ref_shared]},
+    learn_fn=_fake_learn,
+)
+if sweep_stats != {"uniqueChecked": 2, "totalSlots": 4} or len(seen_calls) != 2:
+    errors.append(f"deduplicated_sweep expected 2 unique / 4 slots, got {sweep_stats}, calls={seen_calls}")
+if set(per_commit[c1].keys()) != {"shared-ref", "new-ref"} or set(per_commit[c2].keys()) != {"shared-ref"}:
+    errors.append(f"deduplicated_sweep incomplete per-commit fan-out: {per_commit}")
+
+# Rolling directory pruning: keeps active commits, deletes retired >30d, rejects oversized active file.
+now_dt = datetime(2026, 12, 22, 12, 0, 0, tzinfo=timezone.utc)
+with tempfile.TemporaryDirectory() as tmp:
+    tdir = Path(tmp)
+    (tdir / f"{c1}.json").write_text(json.dumps({"checkedAtUtc": "2026-12-22T06:00:00Z"}), encoding="utf-8")
+    old_commit = "9" * 40
+    (tdir / f"{old_commit}.json").write_text(json.dumps({"checkedAtUtc": "2026-11-01T06:00:00Z"}), encoding="utf-8")
+    recent_retired = "8" * 40
+    (tdir / f"{recent_retired}.json").write_text(json.dumps({"checkedAtUtc": "2026-12-10T06:00:00Z"}), encoding="utf-8")
+    pruned = check_pins.prune_pin_status_dir(tdir, [c1], now_utc=now_dt)
+    if pruned != [f"{old_commit}.json"] or not (tdir / f"{recent_retired}.json").exists():
+        errors.append(f"prune_pin_status_dir wrong pruning result: {pruned}")
+    (tdir / f"{c1}.json").write_bytes(b"x" * (512 * 1024 + 1))
+    try:
+        check_pins.prune_pin_status_dir(tdir, [c1], now_utc=now_dt)
+        errors.append("prune_pin_status_dir should reject active file > 512 KB")
+    except ValueError:
+        pass
+
+# Bounded historical release-zip scan caps.
+sample_rels = [
+    {"tagName": "v1.0.0", "publishedAt": "2026-01-01T00:00:00Z"},
+    {"tagName": "v1.1.0", "publishedAt": "2026-02-01T00:00:00Z"},
+    {"tagName": "v1.2.0", "publishedAt": "2026-03-01T00:00:00Z"},
+]
+cov_cnt = bounded_history.fetch_bounded_history(sample_rels, lambda t, v: 100, lambda t, v: None, lambda t, v: None, max_releases=2)
+if cov_cnt["complete"] or cov_cnt["reason"] != "max_releases" or cov_cnt["scannedVersions"] != ["1.1.0", "1.2.0"]:
+    errors.append(f"bounded_history max_releases unexpected: {cov_cnt}")
+cov_sz = bounded_history.fetch_bounded_history(sample_rels, lambda t, v: 500, lambda t, v: None, lambda t, v: None, max_archive_bytes=200)
+if cov_sz["reason"] != "max_archive_bytes" or cov_sz["scannedVersions"]:
+    errors.append(f"bounded_history max_archive_bytes unexpected: {cov_sz}")
+cov_tot = bounded_history.fetch_bounded_history(sample_rels, lambda t, v: 150, lambda t, v: None, lambda t, v: None, max_total_bytes=200)
+if cov_tot["reason"] != "max_total_bytes" or cov_tot["scannedVersions"] != ["1.2.0"]:
+    errors.append(f"bounded_history max_total_bytes unexpected: {cov_tot}")
+ticks = iter([0.0, 0.0, 150.0, 150.0])
+cov_tm = bounded_history.fetch_bounded_history(
+    sample_rels, lambda t, v: 10, lambda t, v: None, lambda t, v: None, max_elapsed_seconds=120, clock=lambda: next(ticks)
+)
+if cov_tm["reason"] != "max_elapsed_seconds":
+    errors.append(f"bounded_history max_elapsed_seconds unexpected: {cov_tm}")
+
+# Attestation-verified ingestion & offline trusted store reader.
+sample_index = {"references": [ref_shared, dep_ref]}
+ps_good = check_pins.build_pin_status(
+    sample_index["references"],
+    {"shared-ref": {"status": "ok"}, "dep-learn": {"status": "drifted"}},
+    source_commit=c1,
+    checked_at_utc="2026-12-22T06:00:00Z",
+)
+good_att = [{
+    "verificationResult": {
+        "statement": {"predicateType": ingest_pin_status.EXPECTED_PREDICATE},
+        "signature": {
+            "certificate": {
+                "sourceRepositoryURI": f"https://github.com/{ingest_pin_status.EXPECTED_REPO}",
+                "buildSignerURI": f"{ingest_pin_status.EXPECTED_WORKFLOW}@refs/heads/main",
+                "sourceRepositoryRef": ingest_pin_status.EXPECTED_REF,
+            }
+        },
+    }
+}]
+
+def _mock_runner(ver_text, att_obj):
+    def _run(cmd):
+        if cmd[:2] == ["gh", "--version"]:
+            return ver_text
+        return json.dumps(att_obj)
+    return _run
+
+with tempfile.TemporaryDirectory() as tmp:
+    tdir = Path(tmp)
+    ps_file = tdir / "pin-status.json"
+    store_dir = tdir / "store"
+    ps_file.write_text(json.dumps(ps_good), encoding="utf-8")
+
+    # gh < 2.50 refused
+    try:
+        ingest_pin_status.ingest_pin_status(ps_file, store_dir, c1, index_doc=sample_index, now_utc=now_dt, runner=_mock_runner("gh version 2.49.0", good_att))
+        errors.append("ingest_pin_status should reject gh < 2.50")
+    except RuntimeError:
+        pass
+
+    # Valid attestation succeeds and offline loader reads cleanly
+    ingest_pin_status.ingest_pin_status(ps_file, store_dir, c1, index_doc=sample_index, now_utc=now_dt, runner=_mock_runner("gh version 2.50.0", good_att))
+    loaded, lerr = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=now_dt)
+    if lerr is not None or loaded["eligibleRefCount"] != 2:
+        errors.append(f"load_trusted_pin_status failed on valid record: {lerr}")
+
+    # Wrong workflow refused
+    bad_att = json.loads(json.dumps(good_att))
+    bad_att[0]["verificationResult"]["signature"]["certificate"]["buildSignerURI"] = "avd-ops/avd-assess/.github/workflows/other.yml@refs/heads/main"
+    try:
+        ingest_pin_status.verify_provenance_payload(bad_att)
+        errors.append("verify_provenance_payload accepted wrong workflow")
+    except ValueError:
+        pass
+
+    # Non-monotonic rollback refused
+    ps_older = dict(ps_good, checkedAtUtc="2026-12-21T06:00:00Z")
+    older_file = tdir / "older.json"
+    older_file.write_text(json.dumps(ps_older), encoding="utf-8")
+    try:
+        ingest_pin_status.ingest_pin_status(older_file, store_dir, c1, index_doc=sample_index, now_utc=now_dt, runner=_mock_runner("gh version 2.50.0", good_att))
+        errors.append("ingest_pin_status accepted non-monotonic checkedAtUtc")
+    except ValueError:
+        pass
+
+    # Expired (>14d) fails closed in offline loader
+    _, exp_err = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=now_dt + timedelta(days=15))
+    if not exp_err or "pin-status-unavailable" not in exp_err:
+        errors.append(f"expired pin-status should fail closed, got {exp_err!r}")
+
+    # Future-skewed (>5m) fails closed
+    _, skew_err = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=datetime(2026, 12, 22, 5, 50, 0, tzinfo=timezone.utc))
+    if not skew_err or "skewed" not in skew_err:
+        errors.append(f"future-skewed pin-status should fail closed, got {skew_err!r}")
+
+    # Missing deprecated ref key fails coverage
+    ps_missing = json.loads(json.dumps(ps_good))
+    del ps_missing["references"]["dep-learn"]
+    ps_missing["eligibleRefCount"] = 1
+    if not ingest_pin_status.validate_pin_status_coverage(ps_missing, sample_index):
+        errors.append("coverage check must reject unscanned deprecated ref")
+
+    # Tampered store sha256 fails closed
+    rec_path = store_dir / f"{c1}.store.json"
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    rec["sha256"] = "0" * 64
+    rec_path.write_text(json.dumps(rec), encoding="utf-8")
+    _, tam_err = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=now_dt)
+    if not tam_err or "sha256 mismatch" not in tam_err:
+        errors.append(f"tampered store should fail closed, got {tam_err!r}")
+
+if errors:
+    print("\n".join(errors))
+    print(f"RESULT FAIL ({len(errors)} errors)")
+    sys.exit(1)
+print("RESULT PASS (pin check retries, failures, deprecated-ref, dedup, pruning, bounded history, trusted store passed)")

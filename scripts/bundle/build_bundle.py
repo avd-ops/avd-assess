@@ -43,6 +43,7 @@ INCLUDE = [
     "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
     "methods/*.md", "gaps/*.md", "recipes/*.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
+    "tools/ingest_pin_status.py",
     "tests/public-ids.txt", "tests/public-ipv4.txt",
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and

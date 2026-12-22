@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-assess-pin-status/v1.json",
+  "title": "avd-assess-pin-status/v1: complete per-reference pin freshness status",
+  "description": "Attested rolling per-commit pin-status feed produced by scripts/check_pins.py --write-pin-status and verified offline exclusively from the trusted local ingestion store (avd-ops/docs/sot-claim-verification-spec.md section 3.4).",
+  "type": "object",
+  "required": [
+    "schema",
+    "checkedAtUtc",
+    "sourceCommit",
+    "eligibleRefCount",
+    "references"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "refStatus": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "drifted",
+            "unavailable"
+          ]
+        },
+        "failureCategory": {
+          "enum": [
+            "timeout",
+            "rate_limit",
+            "unavailable_source",
+            "invalid_response"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unavailable"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "status",
+          "failureCategory"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "failureCategory"
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "avd-assess-pin-status/v1"
+    },
+    "checkedAtUtc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "eligibleRefCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "references": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/refStatus"
+      }
+    }
+  }
+}
