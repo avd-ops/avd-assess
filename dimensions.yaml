@@ -1279,13 +1279,13 @@ dimensions:
   - id: security.safe-near-zero-validation
     area: security
     pillar: security-posture
-    title: Safe near-zero-cost security validation and adversary simulation
-    decides: How the estate validates posture, identity attack paths, and detection controls safely at near-zero license cost within Microsoft Rules of Engagement and sovereign cloud parity.
+    title: Near-zero incremental-cost security posture and detection validation
+    decides: How the estate establishes repeatable posture assurance and optional sandbox detection validation at near-zero incremental cost with explicit evidence completeness, sovereign capability states, and Microsoft Rules of Engagement compliance.
     home: {decision: proposed:hostPool.security, facts: []}
     baseline:
       standing: gap
       claims: [ref:azure-pen-testing#no-preapproval, ref:azure-pen-testing#prohibited-activities, ref:mcsb-posture-vulnerability-management#PV-7, ref:defender-cspm-plans#foundational-cspm-free, ref:defender-cloud-support-matrix#attack-path-commercial-only, gap:safe-near-zero-security-validation]
-      says: Combine free Foundational CSPM and read-only open-source posture and graph companions in production with reversible, approval-gated active simulations restricted to ephemeral sandboxes under Microsoft Rules of Engagement.
+      says: Anchor posture assurance on avd-current-state, shift-left IaC checks, and free Foundational CSPM with optional scoped read-only companions; gate any active detection emulation to isolated sandboxes (dedicated tenant for identity or tenant-root techniques) under Microsoft Rules of Engagement and report unassessed surfaces explicitly.
     measure: none
     landingZone: []
 

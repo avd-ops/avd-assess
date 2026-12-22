@@ -3859,7 +3859,7 @@
         "commercial",
         "usgov"
       ],
-      "notes": "Verified LICENSE.md is GPL-3.0-or-later and constants/environments.go defines cloud, usgovl4, usgovl5, and china endpoints. Companion CLI only; never embed or link in MIT avd-ops repos.",
+      "notes": "Verified LICENSE.md is GPL-3.0-or-later and constants/environments.go documents cloud, usgovl4, usgovl5, and china endpoints (upstream-documented, not yet lab-verified). Opt-in external CLI only; never embed or link in MIT avd-ops repos.",
       "claims": [
         {
           "id": "readonly-graph-collection",
@@ -3872,7 +3872,7 @@
         },
         {
           "id": "sovereign-cloud-environments",
-          "says": "Built-in environment constants support Azure Commercial, Azure US Government L4 (GCC High), and Azure US Government L5 (DoD) authority, Graph, and ARM endpoints.",
+          "says": "Upstream environment constants document Azure Commercial, Azure US Government L4 (GCC High), and Azure US Government L5 (DoD) authority, Graph, and ARM endpoints; functional sovereign coverage requires independent verification.",
           "kind": "published",
           "clouds": [
             "commercial",
@@ -3881,7 +3881,7 @@
         },
         {
           "id": "gpl3-external-boundary",
-          "says": "Licensed GPL-3.0-or-later and emits unredacted full-tenant JSON, so MIT avd-ops repositories must never embed its code and operators must run it out-of-process with raw exports kept local.",
+          "says": "Licensed GPL-3.0-or-later and emits sensitive full-tenant JSON, so avd-ops repository policy keeps it an opt-in external CLI with zero code embedding in MIT repos and governed local handling of exports.",
           "kind": "published",
           "clouds": [
             "commercial",
@@ -4922,7 +4922,7 @@
         },
         {
           "id": "attack-path-commercial-only",
-          "says": "Defender CSPM attack path analysis is GA in Azure Commercial and not available in Azure Government, requiring sovereign-aware read-only open-source alternatives for graph parity.",
+          "says": "Defender CSPM attack path analysis is GA in Azure Commercial and not available in Azure Government, leaving a documented sovereign capability gap that must be reported explicitly rather than inferred from Commercial results.",
           "kind": "published",
           "clouds": [
             "commercial",
@@ -6702,7 +6702,7 @@
         "commercial",
         "usgov"
       ],
-      "notes": "Verified LICENSE is MIT. Planned as an optional external companion pack outside core avd-current-state under avd-ops Decision 0037.",
+      "notes": "Verified LICENSE is MIT. Optional external companion outside core avd-current-state (Decision 0037); USGov support is upstream-documented and requires independent environment verification.",
       "claims": [
         {
           "id": "readonly-entra-and-ca-whatif",
@@ -7270,11 +7270,11 @@
         "commercial",
         "usgov"
       ],
-      "notes": "Verified LICENSE is Apache-2.0, prowler/providers/azure/services covers 22 Azure services with zero desktopvirtualization checks, and lib/regions/regions.py supports AzureUSGovernment and AzureCustom.",
+      "notes": "Verified LICENSE is Apache-2.0. prowler/providers/azure/services covers Azure substrate services with no desktopvirtualization checks, and lib/regions/regions.py documents AzureUSGovernment and AzureCustom endpoints (upstream-documented, not yet lab-verified).",
       "claims": [
         {
           "id": "readonly-substrate-checks",
-          "says": "Runs read-only posture and compliance checks across 22 Azure substrate services including Defender, Entra, IAM, Key Vault, Logs, Monitor, Network, Policy, Recovery, Storage, and VM, with zero Desktop Virtualization checks.",
+          "says": "Runs read-only posture and compliance checks across Azure substrate services including Defender, Entra, IAM, Key Vault, Logs, Monitor, Network, Policy, Recovery, Storage, and VM, with no Desktop Virtualization checks.",
           "kind": "published",
           "clouds": [
             "commercial",
@@ -7283,7 +7283,7 @@
         },
         {
           "id": "sovereign-and-custom-clouds",
-          "says": "Built-in region configuration supports AzureCloud, AzureUSGovernment, AzureChinaCloud, AzureBleuCloud, and custom sovereign cloud endpoints for ARM, Graph, and Log Analytics.",
+          "says": "Upstream region configuration documents AzureCloud, AzureUSGovernment, AzureChinaCloud, AzureBleuCloud, and custom cloud endpoints for ARM, Graph, and Log Analytics; functional Government coverage requires independent verification.",
           "kind": "published",
           "clouds": [
             "commercial",
@@ -8440,35 +8440,6 @@
       ]
     },
     {
-      "id": "roadtools",
-      "title": "ROADtools (ROADrecon and ROADtools Token eXchange)",
-      "url": "https://github.com/dirkjanm/ROADtools",
-      "pin": "https://github.com/dirkjanm/ROADtools/tree/4932c3fa3e52a15f8c81d7dfeef9e04b6690452c",
-      "read": "2026-12-22",
-      "license": "MIT",
-      "areas": [
-        "collection",
-        "assessment"
-      ],
-      "pillars": [
-        "security-posture",
-        "identity"
-      ],
-      "notes": "Verified LICENSE is MIT. Separates read-only offline Entra ID analysis (ROADrecon) from active token-exchange workflows (roadtx).",
-      "claims": [
-        {
-          "id": "roadrecon-offline-snapshot",
-          "says": "ROADrecon collects read-only Entra ID metadata into a local SQLite database for offline analysis of applications, service principals, permissions, and policies without modifying the tenant; raw databases stay strictly local.",
-          "kind": "published"
-        },
-        {
-          "id": "roadtx-separate-offensive-tier",
-          "says": "ROADtools Token eXchange (roadtx) performs active authentication, device registration, and token-exchange flows and must be separated from zero-mutation production posture sweeps.",
-          "kind": "guidance"
-        }
-      ]
-    },
-    {
       "id": "savings-plans",
       "title": "What are savings plans? (Microsoft Cost Management)",
       "url": "https://learn.microsoft.com/azure/cost-management-billing/savings-plan/savings-plan-compute-overview",
@@ -8534,7 +8505,7 @@
         "commercial",
         "usgov"
       ],
-      "notes": "Verified LICENSE is CC0 1.0 Universal (public domain). Read-only baseline checks for Entra ID and Microsoft 365 across Commercial, GCC, GCC High, and DoD.",
+      "notes": "Verified LICENSE is CC0 1.0 Universal (public domain). Optional read-only companion for CISA SCuBA baselines; GCC High and DoD support is upstream-documented and requires independent environment verification.",
       "claims": [
         {
           "id": "readonly-scuba-baselines",
@@ -8802,11 +8773,11 @@
       "clouds": [
         "commercial"
       ],
-      "notes": "Verified LICENSE is Apache-2.0, docs/attack-techniques lists 15 Azure and 7 Entra ID techniques, and v2/internal/providers/azure.go uses default Commercial Azure SDK options with x-ms-client-request-id correlation.",
+      "notes": "Verified LICENSE is Apache-2.0. Emulates Azure and Entra ID techniques with Terraform warmup/cleanup; v2/internal/providers/azure.go uses default Commercial Azure SDK options with x-ms-client-request-id correlation.",
       "claims": [
         {
           "id": "reversible-cloud-emulation",
-          "says": "Self-contained Go binary emulating 15 Azure and 7 Entra ID MITRE ATT&CK techniques (including VM Run Command, Bastion shareable links, Tenant Root RBAC escalation, Storage SAS/disk export, and Entra app backdoors) with Terraform-managed warmup and cleanup.",
+          "says": "Self-contained Go binary emulating Azure and Entra ID MITRE ATT&CK techniques (including VM Run Command, Bastion shareable links, Tenant Root RBAC escalation, Storage SAS and disk export, and Entra app backdoors) with Terraform-managed warmup and cleanup.",
           "kind": "published",
           "clouds": [
             "commercial"
@@ -8822,7 +8793,7 @@
         },
         {
           "id": "sandbox-only-and-hcl-lane",
-          "says": "Mutates live Azure and Entra resources and relies on Terraform warmup prerequisites targeting default Commercial Azure endpoints, restricting use to dedicated ephemeral canary or sandbox subscriptions under explicit spend approval.",
+          "says": "Mutates live Azure and Entra resources using Commercial Azure SDK defaults and Terraform warmup prerequisites; tenant-scoped Entra and Tenant Root techniques require a dedicated sandbox tenant rather than a shared-tenant subscription.",
           "kind": "guidance",
           "clouds": [
             "commercial"
@@ -11044,7 +11015,7 @@
     },
     {
       "id": "safe-near-zero-security-validation",
-      "title": "safe near-zero-cost Azure security validation and adversary simulation"
+      "title": "near-zero incremental-cost Azure and AVD security posture and detection validation"
     },
     {
       "id": "sample-check",

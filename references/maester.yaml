@@ -7,7 +7,7 @@ license: "MIT (core module; Maester Cloud is separate commercial SaaS)"
 areas: [assessment]
 pillars: [security-posture, identity]
 clouds: [commercial, usgov]
-notes: Verified LICENSE is MIT. Planned as an optional external companion pack outside core avd-current-state under avd-ops Decision 0037.
+notes: Verified LICENSE is MIT. Optional external companion outside core avd-current-state (Decision 0037); USGov support is upstream-documented and requires independent environment verification.
 claims:
   - id: readonly-entra-and-ca-whatif
     says: Pester-based framework validating Entra ID and Microsoft 365 posture via read-only Graph queries and bounded Conditional Access What-If evaluation without mutating tenant configuration.

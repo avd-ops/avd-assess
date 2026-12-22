@@ -55,7 +55,6 @@ ALLOWLISTED_GH_REPOS = frozenset({
     "prowler-cloud/prowler",
     "maester365/maester",
     "cisagov/scubagear",
-    "dirkjanm/roadtools",
     "datadog/stratus-red-team",
     "redcanaryco/atomic-red-team",
 })

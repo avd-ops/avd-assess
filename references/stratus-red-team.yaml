@@ -7,10 +7,10 @@ license: Apache-2.0
 areas: [assessment]
 pillars: [security-posture]
 clouds: [commercial]
-notes: Verified LICENSE is Apache-2.0, docs/attack-techniques lists 15 Azure and 7 Entra ID techniques, and v2/internal/providers/azure.go uses default Commercial Azure SDK options with x-ms-client-request-id correlation.
+notes: Verified LICENSE is Apache-2.0. Emulates Azure and Entra ID techniques with Terraform warmup/cleanup; v2/internal/providers/azure.go uses default Commercial Azure SDK options with x-ms-client-request-id correlation.
 claims:
   - id: reversible-cloud-emulation
-    says: Self-contained Go binary emulating 15 Azure and 7 Entra ID MITRE ATT&CK techniques (including VM Run Command, Bastion shareable links, Tenant Root RBAC escalation, Storage SAS/disk export, and Entra app backdoors) with Terraform-managed warmup and cleanup.
+    says: Self-contained Go binary emulating Azure and Entra ID MITRE ATT&CK techniques (including VM Run Command, Bastion shareable links, Tenant Root RBAC escalation, Storage SAS and disk export, and Entra app backdoors) with Terraform-managed warmup and cleanup.
     kind: published
     clouds: [commercial]
   - id: activity-log-correlation-id
@@ -18,6 +18,6 @@ claims:
     kind: published
     clouds: [commercial]
   - id: sandbox-only-and-hcl-lane
-    says: Mutates live Azure and Entra resources and relies on Terraform warmup prerequisites targeting default Commercial Azure endpoints, restricting use to dedicated ephemeral canary or sandbox subscriptions under explicit spend approval.
+    says: Mutates live Azure and Entra resources using Commercial Azure SDK defaults and Terraform warmup prerequisites; tenant-scoped Entra and Tenant Root techniques require a dedicated sandbox tenant rather than a shared-tenant subscription.
     kind: guidance
     clouds: [commercial]

@@ -7,17 +7,17 @@ license: "GPL-3.0-or-later (LICENSE.md; BloodHound CE graph UI is Apache-2.0)"
 areas: [collection, assessment]
 pillars: [security-posture, identity]
 clouds: [commercial, usgov]
-notes: Verified LICENSE.md is GPL-3.0-or-later and constants/environments.go defines cloud, usgovl4, usgovl5, and china endpoints. Companion CLI only; never embed or link in MIT avd-ops repos.
+notes: Verified LICENSE.md is GPL-3.0-or-later and constants/environments.go documents cloud, usgovl4, usgovl5, and china endpoints (upstream-documented, not yet lab-verified). Opt-in external CLI only; never embed or link in MIT avd-ops repos.
 claims:
   - id: readonly-graph-collection
     says: Collects Entra ID and Azure Resource Manager object and RBAC relationships read-only for offline attack-path graphing in BloodHound Community Edition without mutating Azure resources.
     kind: published
     clouds: [commercial, usgov]
   - id: sovereign-cloud-environments
-    says: Built-in environment constants support Azure Commercial, Azure US Government L4 (GCC High), and Azure US Government L5 (DoD) authority, Graph, and ARM endpoints.
+    says: Upstream environment constants document Azure Commercial, Azure US Government L4 (GCC High), and Azure US Government L5 (DoD) authority, Graph, and ARM endpoints; functional sovereign coverage requires independent verification.
     kind: published
     clouds: [commercial, usgov]
   - id: gpl3-external-boundary
-    says: Licensed GPL-3.0-or-later and emits unredacted full-tenant JSON, so MIT avd-ops repositories must never embed its code and operators must run it out-of-process with raw exports kept local.
+    says: Licensed GPL-3.0-or-later and emits sensitive full-tenant JSON, so avd-ops repository policy keeps it an opt-in external CLI with zero code embedding in MIT repos and governed local handling of exports.
     kind: published
     clouds: [commercial, usgov]

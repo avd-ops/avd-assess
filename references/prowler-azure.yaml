@@ -7,13 +7,13 @@ license: Apache-2.0
 areas: [collection, assessment]
 pillars: [security-posture, governance]
 clouds: [commercial, usgov]
-notes: Verified LICENSE is Apache-2.0, prowler/providers/azure/services covers 22 Azure services with zero desktopvirtualization checks, and lib/regions/regions.py supports AzureUSGovernment and AzureCustom.
+notes: Verified LICENSE is Apache-2.0. prowler/providers/azure/services covers Azure substrate services with no desktopvirtualization checks, and lib/regions/regions.py documents AzureUSGovernment and AzureCustom endpoints (upstream-documented, not yet lab-verified).
 claims:
   - id: readonly-substrate-checks
-    says: Runs read-only posture and compliance checks across 22 Azure substrate services including Defender, Entra, IAM, Key Vault, Logs, Monitor, Network, Policy, Recovery, Storage, and VM, with zero Desktop Virtualization checks.
+    says: Runs read-only posture and compliance checks across Azure substrate services including Defender, Entra, IAM, Key Vault, Logs, Monitor, Network, Policy, Recovery, Storage, and VM, with no Desktop Virtualization checks.
     kind: published
     clouds: [commercial, usgov]
   - id: sovereign-and-custom-clouds
-    says: Built-in region configuration supports AzureCloud, AzureUSGovernment, AzureChinaCloud, AzureBleuCloud, and custom sovereign cloud endpoints for ARM, Graph, and Log Analytics.
+    says: Upstream region configuration documents AzureCloud, AzureUSGovernment, AzureChinaCloud, AzureBleuCloud, and custom cloud endpoints for ARM, Graph, and Log Analytics; functional Government coverage requires independent verification.
     kind: published
     clouds: [commercial, usgov]
