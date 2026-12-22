@@ -221,8 +221,8 @@
       "id": "anf-ad-connections",
       "title": "Create and manage Active Directory connections for Azure NetApp Files",
       "url": "https://learn.microsoft.com/azure/azure-netapp-files/create-active-directory-connections",
-      "pin": "Learn git_commit_id 273bab81571d488f4a5f0ad079e22177dd4c9b10, updated_at 2026-09-29",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 07575c1c1ed36f60e4918304b43581f3cebd8d22, updated_at 2026-12-08",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -3620,8 +3620,8 @@
       "id": "azure-files-smb",
       "title": "SMB file shares in Azure Files",
       "url": "https://learn.microsoft.com/azure/storage/files/files-smb-protocol",
-      "pin": "Learn git_commit_id ac4bcb1eb41ca6e2ace58e626de7d186ea80bb00, updated_at 2026-10-26",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -3712,8 +3712,8 @@
       "id": "azure-government-private-link",
       "title": "Azure Private Link and Private DNS zones in Azure Government",
       "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns",
-      "pin": "Learn git_commit_id 3b719d04a52e819f60c43b782a10d49e7c56b120, updated_at 2026-10-18",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id b766d7c19d1ddc44f442b02f0816e4b82a1131a6, updated_at 2026-11-25",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -3727,7 +3727,7 @@
       "claims": [
         {
           "id": "usgov-private-dns-zones",
-          "says": "In Azure US Government, Private Link endpoints resolve through sovereign Private DNS zones including privatelink.avd.azure.us (and privatelink-global.wvd.azure.us), privatelink.file.core.usgovcloudapi.net, privatelink.blob.core.usgovcloudapi.net and privatelink.vaultcore.usgovcloudapi.net.",
+          "says": "In Azure US Government, Private Link endpoints resolve through sovereign Private DNS zones including privatelink.wvd.azure.us (and privatelink-global.wvd.azure.us), privatelink.file.core.usgovcloudapi.net, privatelink.blob.core.usgovcloudapi.net and privatelink.vaultcore.usgovcloudapi.net.",
           "kind": "published"
         }
       ]
@@ -4518,10 +4518,10 @@
     },
     {
       "id": "context-based-redirections",
-      "title": "Context-based redirections (preview), Azure Virtual Desktop",
+      "title": "Context-based redirections, Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/context-based-redirections-avd",
-      "pin": "Learn git_commit_id 9f188d1eb9303ec2326038144e80606e4d67ed4f, updated_at 2026-10-23",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id 3a8afd09b6257cb8dd837479439fdaecb3a43bc9, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4530,7 +4530,7 @@
         "endpoints",
         "identity"
       ],
-      "notes": "Preview on the read date; a node citing it stays guidance until it is generally available.",
+      "notes": "Generally available on the 2026-12-22 read date (the Resultant Set of Policies viewer remains in preview); live docs note Direct Stream branding during transition.",
       "claims": [
         {
           "id": "auth-context-redirection",
@@ -5082,8 +5082,8 @@
       "id": "entra-kerberos-usgov",
       "title": "Microsoft Entra Kerberos authentication for Azure Files in Azure Government",
       "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-ad-ds-enable",
-      "pin": "Learn git_commit_id 7d2f0491c8e35b609a41d827e503f61b9a24c830, updated_at 2026-10-12",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -5093,7 +5093,7 @@
         "identity",
         "profiles"
       ],
-      "notes": "Entra Kerberos configuration and sovereign endpoints (login.microsoftonline.us, graph.microsoft.us) for Azure Files profile containers in Azure US Government.",
+      "notes": "Entra Kerberos configuration and sovereign endpoints (login.microsoftonline.us, graph.microsoft.us) for Azure Files profile containers in Azure US Government. This pinned URL covers AD DS enablement (noting AzureUSGovernment sign-in); see ref:files-entra-kerberos for Entra Kerberos setup (cloud-only identities remain public cloud only).",
       "claims": [
         {
           "id": "usgov-kerberos-endpoints",
@@ -5106,8 +5106,8 @@
       "id": "entra-recoverability",
       "title": "Recoverability best practices in Microsoft Entra ID",
       "url": "https://learn.microsoft.com/entra/architecture/recoverability-overview",
-      "pin": "Learn git_commit_id 572a585809c1b6f1c66792dc7e79a7c52cdddb43, updated_at 2026-06-26",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 98dc51dabd386f5aa4179cc9a964952fd063892a, updated_at 2026-12-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5133,8 +5133,8 @@
       "id": "files-ad-ds-password",
       "title": "Update the password for an AD DS storage account identity",
       "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-ad-ds-update-password",
-      "pin": "Learn git_commit_id bd12a01faea5017614970fb1ee17ddbcf67fa790, updated_at 2026-03-11",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5264,8 +5264,8 @@
       "id": "files-monitoring-alerts",
       "title": "Create monitoring alerts for Azure Files",
       "url": "https://learn.microsoft.com/azure/storage/files/files-monitoring-alerts",
-      "pin": "Learn git_commit_id ac4bcb1eb41ca6e2ace58e626de7d186ea80bb00, updated_at 2026-10-26",
-      "read": "2026-10-29",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5302,8 +5302,8 @@
       "id": "files-redundancy",
       "title": "Azure Files data redundancy",
       "url": "https://learn.microsoft.com/azure/storage/files/files-redundancy",
-      "pin": "Learn git_commit_id 1d15a8e33868d3040cdb321fa98ca4a15fe3292d, updated_at 2026-07-17",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -5533,8 +5533,8 @@
       "id": "fslogix-concurrent-connections",
       "title": "FSLogix concurrent and multiple connections",
       "url": "https://learn.microsoft.com/fslogix/concepts-multi-concurrent-connections",
-      "pin": "Learn git_commit_id a61f79d84d87883c6088858f14e9627d6f5eddaa, updated_at 2026-03-30",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -8751,8 +8751,8 @@
       "id": "troubleshoot-service-connection",
       "title": "Troubleshoot Azure Virtual Desktop service connections",
       "url": "https://learn.microsoft.com/troubleshoot/azure/virtual-desktop/troubleshoot-service-connection",
-      "pin": "Learn git_commit_id 3df8ba2985751e0b9511625e658ab7739ccfb102, updated_at 2026-10-19",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 6691dcaaec7c4cddd318d278eaed467bb370cee6, updated_at 2026-11-25",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -9692,8 +9692,8 @@
       "id": "windows-vm-time-sync",
       "title": "Time sync for Windows VMs in Azure",
       "url": "https://learn.microsoft.com/azure/virtual-machines/windows/time-sync",
-      "pin": "Learn git_commit_id 40aaa64a2771acda033ca09289e1e777241f201e, updated_at 2026-06-24",
-      "read": "2026-11-20",
+      "pin": "Learn git_commit_id 013c161a00298b38b6a3c73a2d1e17467c6e012d, updated_at 2026-11-20",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"

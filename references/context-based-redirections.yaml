@@ -1,12 +1,12 @@
 id: context-based-redirections
-title: Context-based redirections (preview), Azure Virtual Desktop
+title: Context-based redirections, Azure Virtual Desktop
 url: https://learn.microsoft.com/azure/virtual-desktop/context-based-redirections-avd
-pin: "Learn git_commit_id 9f188d1eb9303ec2326038144e80606e4d67ed4f, updated_at 2026-10-23"
-read: 2026-10-29
+pin: "Learn git_commit_id 3a8afd09b6257cb8dd837479439fdaecb3a43bc9, updated_at 2026-11-17"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [endpoints, identity]
-notes: Preview on the read date; a node citing it stays guidance until it is generally available.
+notes: Generally available on the 2026-12-22 read date (the Resultant Set of Policies viewer remains in preview); live docs note Direct Stream branding during transition.
 claims:
   - id: auth-context-redirection
     says: Host pool RDP properties can tie clipboard, drive, printer and USB redirection to a Conditional Access authentication context, such as a compliant device.

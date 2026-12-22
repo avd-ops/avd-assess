@@ -1,8 +1,8 @@
 id: windows-vm-time-sync
 title: Time sync for Windows VMs in Azure
 url: https://learn.microsoft.com/azure/virtual-machines/windows/time-sync
-pin: "Learn git_commit_id 40aaa64a2771acda033ca09289e1e777241f201e, updated_at 2026-06-24"
-read: 2026-11-20
+pin: "Learn git_commit_id 013c161a00298b38b6a3c73a2d1e17467c6e012d, updated_at 2026-11-20"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [images, identity, monitoring]
