@@ -28,7 +28,7 @@ version: 1
 cloud: azure-public
 readAt:
   avd-required-fqdn: 87ceba2db60d405d1c325de2b4b41ca0ac857904
-  avd-fabric-ips: 9df01472230d01bf9bb36b02e508abd74e4dc029
+  avd-fabric-ips: 87ceba2db60d405d1c325de2b4b41ca0ac857904
   avd-url-check-tool: c0f1884420aae53e640ac0be2683cc30b519e621
   rdp-shortpath: 87ceba2db60d405d1c325de2b4b41ca0ac857904
 lists:

@@ -789,8 +789,8 @@
       "id": "asr-zone-to-zone",
       "title": "Enable Azure VM disaster recovery between availability zones (Site Recovery)",
       "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery",
-      "pin": "Learn git_commit_id 5e88feaf574a0f668f71c00fbea1026485d672c0, updated_at 2026-09-03",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 555a19ff6253a5b0a0a65079a48ee7afc86acf4e, updated_at 2026-11-29",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -987,8 +987,8 @@
       "id": "availability-zones",
       "title": "What are Azure availability zones?",
       "url": "https://learn.microsoft.com/azure/reliability/availability-zones-overview",
-      "pin": "Learn git_commit_id 1db549d82fcbb266a75fe4914e62b130dd296d6d, updated_at 2026-11-03",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 5ffe4d2e6c84cfb267928427b1ea7fb8539ebf57, updated_at 2026-12-08",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1013,8 +1013,8 @@
       "id": "avd-admin-template",
       "title": "Administrative template for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/administrative-template",
-      "pin": "Learn git_commit_id f72577429d71e34a0e8bd47467206d5081ed5577, updated_at 2026-09-24",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1031,7 +1031,7 @@
         },
         {
           "id": "template-settings",
-          "says": "It configures graphics data logging, Shortpath for managed networks, screen capture protection, watermarking and H.265 hardware acceleration.",
+          "says": "It configures graphics data logging, DS (RDP) Shortpath for managed networks, screen capture protection, watermarking, H.265 hardware acceleration, and pinning RemoteApp shortcuts to desktop (preview).",
           "kind": "published"
         }
       ]
@@ -1183,8 +1183,8 @@
       "id": "avd-auto-reconnect",
       "title": "Modern auto-reconnect in Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/fast-reconnect",
-      "pin": "Learn git_commit_id 16483e1e2513184e799e332b3ca712e3110d4ca4, updated_at 2026-08-13",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 99ba82db9673e24797a646339064d78a6be1a1e4, updated_at 2026-12-18",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1192,7 +1192,7 @@
       "claims": [
         {
           "id": "needs-multipath",
-          "says": "Modern auto-reconnect pauses the session during a network interruption and resumes it; it needs Multipath and Windows App for Windows 2.0 from build 1314, and is rolling out in phases.",
+          "says": "Modern auto-reconnect is generally available and pauses the session during a network interruption and resumes it; it needs DS Multipath and Windows App for Windows 2.0.1314.0 or later.",
           "kind": "published"
         }
       ]
@@ -1275,8 +1275,8 @@
       "id": "avd-azure-local",
       "title": "Azure Virtual Desktop on Azure Local",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/azure-local-overview",
-      "pin": "Learn git_commit_id cc9c735dd826d60c173941f64ad41d130b6287a3, updated_at 2026-09-09",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1441,8 +1441,8 @@
       "id": "avd-data-locations",
       "title": "Data locations for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/data-locations",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 059ef3f3c544b25f530b091dd108dc08414b3369, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1633,8 +1633,8 @@
       "id": "avd-ephemeral-os-disks",
       "title": "Ephemeral OS disks on Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/deploy/session-hosts/ephemeral-os-disks",
-      "pin": "Learn git_commit_id 0ca58b69d33dd38d477d381b053cdf9ee92917e2, updated_at 2026-09-30",
-      "read": "2026-10-20",
+      "pin": "Learn git_commit_id 8a6e52924bbf2babc49a1caef36402161cd26bc9, updated_at 2026-12-03",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1671,8 +1671,8 @@
       "id": "avd-fabric-ips",
       "title": "Azure fabric communication IPs (Azure Virtual Desktop)",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/azurecommunicationips",
-      "pin": "Learn git_commit_id 9df01472230d01bf9bb36b02e508abd74e4dc029, updated_at 2026-05-25",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1921,8 +1921,8 @@
       "id": "avd-hybrid-deploy",
       "title": "Deploy Azure Virtual Desktop Hybrid",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/deploy-azure-virtual-desktop-hybrid",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -2425,8 +2425,8 @@
       "id": "avd-multimedia-redirection",
       "title": "Multimedia redirection for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/multimedia-redirection-intro",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 84dfb095e42f6dc6d0aecb9cbe2fd592ded66c6c, updated_at 2026-11-13",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -2595,8 +2595,8 @@
       "id": "avd-network-connectivity",
       "title": "Understanding Azure Virtual Desktop network connectivity",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/network-connectivity",
-      "pin": "Learn git_commit_id 0401cb20df8d4f7ad19b52c8a9da154aa5d3cbe9, updated_at 2026-05-25",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -2747,8 +2747,8 @@
       "id": "avd-private-link-setup",
       "title": "Set up Private Link with Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/private-link-setup",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id e17add21dda7b5d6fb27cf4a4468ed4f3ec91a9c, updated_at 2026-11-20",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment",
@@ -2850,8 +2850,8 @@
       "id": "avd-proxy",
       "title": "Proxy server guidelines for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/proxy-server-support",
-      "pin": "Learn git_commit_id 0401cb20df8d4f7ad19b52c8a9da154aa5d3cbe9, updated_at 2026-05-25",
-      "read": "2026-10-21",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -3205,8 +3205,8 @@
       "id": "avd-service-resilience",
       "title": "Azure Virtual Desktop service architecture and resilience",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/service-architecture-resilience",
-      "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
