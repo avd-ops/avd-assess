@@ -72,6 +72,10 @@
         "keyVault": { "type": "string", "pattern": "^privatelink\\.[a-z0-9.-]+$" }
       }
     },
+    "triStateCapability": {
+      "enum": [true, false, "unknown"],
+      "description": "3-state capability value: true, false, or unknown (fail-closed)."
+    },
     "capabilities": {
       "type": "object",
       "required": [
@@ -89,17 +93,19 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "multimediaRedirection": { "type": "boolean" },
-        "win365MicrosoftHostedNetwork": { "type": "boolean" },
-        "win365AzureNetworkConnection": { "type": "boolean" },
-        "win365CrossCloudAnc": { "type": "boolean" },
-        "win365Frontline": { "type": "boolean" },
-        "bastionDeveloperSku": { "type": "boolean" },
-        "entraKerberosAzureFiles": { "type": "boolean" },
-        "screenCaptureProtection": { "type": "boolean" },
-        "watermarking": { "type": "boolean" },
-        "udpShortpathPublicStun": { "type": "boolean" },
-        "confidentialVms": { "type": "boolean" }
+        "multimediaRedirection": { "type": ["boolean", "string"] },
+        "win365MicrosoftHostedNetwork": { "type": ["boolean", "string"] },
+        "win365AzureNetworkConnection": { "type": ["boolean", "string"] },
+        "win365CrossCloudAnc": { "type": ["boolean", "string"] },
+        "win365Frontline": { "type": ["boolean", "string"] },
+        "bastionDeveloperSku": { "type": ["boolean", "string"] },
+        "entraKerberosAzureFiles": { "type": ["boolean", "string"] },
+        "screenCaptureProtection": { "type": ["boolean", "string"] },
+        "watermarking": { "type": ["boolean", "string"] },
+        "udpShortpathPublicStun": { "type": ["boolean", "string"] },
+        "confidentialVms": { "type": ["boolean", "string"] },
+        "win365Supported": { "$ref": "#/$defs/triStateCapability" },
+        "win365RequiresAnc": { "$ref": "#/$defs/triStateCapability" }
       }
     },
     "cloudProfileBody": {

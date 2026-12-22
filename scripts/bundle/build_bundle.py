@@ -39,11 +39,12 @@ INCLUDE = [
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
+    "contracts/c26-bindings.json",
     "contracts/gpu-skus.json",
     "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
     "methods/*.md", "gaps/*.md", "recipes/*.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
-    "tools/ingest_pin_status.py",
+    "tools/ingest_pin_status.py", "tools/verify_sot_claims.py",
     "tests/public-ids.txt", "tests/public-ipv4.txt",
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and
@@ -63,6 +64,7 @@ DOCUMENTS = {
     "contracts/fact-register.json": ("fact-register", ["/facts/*/id", "/decisions/*/id"]),
     "contracts/run-use-cases.json": ("run-use-cases", ["/useCases/*/id"]),
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),
+    "contracts/c26-bindings.json": ("c26-bindings", []),
     "benchmarks/deployment-landscape.json": ("deployment-landscape", ["/solutions/*/id"]),
     "contracts/gpu-skus.json": ("gpu-skus", []),
     "benchmarks/corpus.json": ("benchmark-corpus", ["/profiles/*/id", "/records/*/id", "/records/*/profile/id"]),
