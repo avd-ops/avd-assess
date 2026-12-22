@@ -1,0 +1,13 @@
+id: purview-m365-copilot-dlp
+title: Microsoft Purview DLP for Microsoft 365 Copilot and Cowork
+url: https://learn.microsoft.com/purview/dlp-microsoft365-copilot-location-learn-about
+pin: "Learn git_commit_id 87eb554fcdb207c085d9bfc865120e16cc31be76, updated_at 2026-12-09"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [security-posture]
+notes: Optional Tier 1 Purview control protecting sensitive or labeled content inside approved Microsoft 365 Copilot and Copilot Chat sessions (avd-ops Decision 0057 Plane B).
+claims:
+  - id: copilot-dlp-location
+    says: Microsoft Purview provides a dedicated Microsoft 365 Copilot and Copilot Chat DLP policy location to prevent processing sensitive or sensitivity-labeled items inside Copilot experiences.
+    kind: published

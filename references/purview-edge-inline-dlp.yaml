@@ -1,0 +1,16 @@
+id: purview-edge-inline-dlp
+title: Learn about Data Loss Prevention for Cloud Apps in Edge for Business
+url: https://learn.microsoft.com/purview/dlp-browser-dlp-learn
+pin: "Learn git_commit_id 62ecaf55d1fdd9d178ddb0593ce78cdf4b54108d, updated_at 2026-12-10"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [security-posture, intune]
+notes: Optional Tier 1 Purview control for managed Microsoft Edge for Business on AVD session hosts; requires E5 or E3 plus Purview Suite (avd-ops Decision 0057 Plane B).
+claims:
+  - id: inline-edge-dlp
+    says: Purview inline DLP in Microsoft Edge for Business inspects and blocks or audits sensitive text and file uploads to supported managed and unmanaged AI web apps without Purview device onboarding.
+    kind: published
+  - id: unmanaged-app-scope-limits
+    says: Coverage is limited to the documented unmanaged AI app list and managed Edge browsers, so non-listed AI domains and alternative browsers still require hostname blocking and app control.
+    kind: guidance

@@ -1,0 +1,16 @@
+id: m365-copilot-edp
+title: Enterprise data protection in Microsoft Copilot and Microsoft Copilot Chat
+url: https://learn.microsoft.com/copilot/plan/enterprise-data-protection
+pin: "Learn git_commit_id bdd41f1297bfd5b8e71886a30ba71f49968e43d6, updated_at 2026-12-09"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [security-posture]
+notes: Baseline data-protection terms for work-account Microsoft 365 Copilot and Copilot Chat used inside AVD sessions (avd-ops Decision 0057 Plane B).
+claims:
+  - id: edp-commercial-protection
+    says: Prompts and responses under work accounts in Microsoft 365 Copilot and Copilot Chat are covered by Microsoft Product Terms and DPA and are not used to train foundation models.
+    kind: published
+  - id: copilot-chat-included
+    says: Web-grounded Microsoft Copilot Chat with Enterprise Data Protection is included at no extra license fee on eligible Microsoft 365 plans.
+    kind: published
