@@ -64,7 +64,7 @@ DOCUMENTS = {
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),
     "benchmarks/deployment-landscape.json": ("deployment-landscape", ["/solutions/*/id"]),
     "contracts/gpu-skus.json": ("gpu-skus", []),
-    "benchmarks/corpus.json": ("benchmark-corpus", ["/profiles/*/id"]),
+    "benchmarks/corpus.json": ("benchmark-corpus", ["/profiles/*/id", "/records/*/id", "/records/*/profile/id"]),
 }
 # Schemas whose documents carry no top-level schema string (a journal line has 'v' instead).
 SCHEMA_NAMES = {"contracts/schemas/run-journal.schema.json": "avd-run-journal",
