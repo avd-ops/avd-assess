@@ -1,0 +1,19 @@
+id: defender-cloud-support-matrix
+title: Support matrices for Microsoft Defender for Cloud
+url: https://learn.microsoft.com/azure/defender-for-cloud/support-matrix-defender-for-cloud
+pin: "Learn git_commit_id 7c76331f5bac51614a598a3c26e38b4c82246bc5, updated_at 2026-12-14"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [security-posture]
+clouds: [commercial, usgov]
+notes: Authoritative cloud parity matrix for Foundational CSPM and Defender CSPM features across Azure Commercial and Azure Government.
+claims:
+  - id: foundational-cspm-gov-ga
+    says: Foundational CSPM asset inventory, Microsoft Cloud Security Benchmark recommendations, and Secure Score are GA in both Azure Commercial and Azure Government.
+    kind: published
+    clouds: [commercial, usgov]
+  - id: attack-path-commercial-only
+    says: Defender CSPM attack path analysis is GA in Azure Commercial and not available in Azure Government, requiring sovereign-aware read-only open-source alternatives for graph parity.
+    kind: published
+    clouds: [commercial, usgov]

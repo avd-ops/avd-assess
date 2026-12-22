@@ -51,6 +51,13 @@ ALLOWLISTED_GH_REPOS = frozenset({
     "microsoft/ari",
     "microsoft/application-insights-workbooks",
     "nextron-labs/lasr",
+    "specterops/azurehound",
+    "prowler-cloud/prowler",
+    "maester365/maester",
+    "cisagov/scubagear",
+    "dirkjanm/roadtools",
+    "datadog/stratus-red-team",
+    "redcanaryco/atomic-red-team",
 })
 
 LEARN_SECTIONS = (

@@ -1276,6 +1276,18 @@ dimensions:
       says: Never commingle Tier 0 cloud assets with AVD session-host resource groups, and enable immutability on Recovery Services vaults protecting Tier 0 infrastructure.
     measure: fact
     landingZone: []
+  - id: security.safe-near-zero-validation
+    area: security
+    pillar: security-posture
+    title: Safe near-zero-cost security validation and adversary simulation
+    decides: How the estate validates posture, identity attack paths, and detection controls safely at near-zero license cost within Microsoft Rules of Engagement and sovereign cloud parity.
+    home: {decision: proposed:hostPool.security, facts: []}
+    baseline:
+      standing: gap
+      claims: [ref:azure-pen-testing#no-preapproval, ref:azure-pen-testing#prohibited-activities, ref:mcsb-posture-vulnerability-management#PV-7, ref:defender-cspm-plans#foundational-cspm-free, ref:defender-cloud-support-matrix#attack-path-commercial-only, gap:safe-near-zero-security-validation]
+      says: Combine free Foundational CSPM and read-only open-source posture and graph companions in production with reversible, approval-gated active simulations restricted to ephemeral sandboxes under Microsoft Rules of Engagement.
+    measure: none
+    landingZone: []
 
   # Encryption
   - id: encryption.disks

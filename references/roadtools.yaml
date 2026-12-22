@@ -1,0 +1,16 @@
+id: roadtools
+title: ROADtools (ROADrecon and ROADtools Token eXchange)
+url: https://github.com/dirkjanm/ROADtools
+pin: https://github.com/dirkjanm/ROADtools/tree/4932c3fa3e52a15f8c81d7dfeef9e04b6690452c
+read: 2026-12-22
+license: MIT
+areas: [collection, assessment]
+pillars: [security-posture, identity]
+notes: Verified LICENSE is MIT. Separates read-only offline Entra ID analysis (ROADrecon) from active token-exchange workflows (roadtx).
+claims:
+  - id: roadrecon-offline-snapshot
+    says: ROADrecon collects read-only Entra ID metadata into a local SQLite database for offline analysis of applications, service principals, permissions, and policies without modifying the tenant; raw databases stay strictly local.
+    kind: published
+  - id: roadtx-separate-offensive-tier
+    says: ROADtools Token eXchange (roadtx) performs active authentication, device registration, and token-exchange flows and must be separated from zero-mutation production posture sweeps.
+    kind: guidance

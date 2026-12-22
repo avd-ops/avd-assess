@@ -1,0 +1,19 @@
+id: defender-cspm-plans
+title: Cloud Security Posture Management (CSPM) plans in Microsoft Defender for Cloud
+url: https://learn.microsoft.com/azure/defender-for-cloud/concept-cloud-security-posture-management
+pin: "Learn git_commit_id 540cd61ce13198bf93fffa16bdf23a6997b700bb, updated_at 2026-12-21"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [security-posture, finops]
+clouds: [commercial, usgov]
+notes: Distinguishes free Foundational CSPM from the paid Defender CSPM plan for near-zero-cost architecture decisions.
+claims:
+  - id: foundational-cspm-free
+    says: Foundational CSPM is available at no cost in Azure Commercial and Azure Government, providing asset inventory, Microsoft Cloud Security Benchmark security recommendations, and Secure Score.
+    kind: published
+    clouds: [commercial, usgov]
+  - id: defender-cspm-paid
+    says: Defender CSPM is a paid per-resource plan that adds attack path analysis, cloud security explorer, governance, risk prioritization, and agentless machine scanning.
+    kind: published
+    clouds: [commercial, usgov]
