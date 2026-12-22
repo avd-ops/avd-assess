@@ -16,6 +16,7 @@ Liquidware or Microsoft.
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -23,6 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -50,8 +52,43 @@ HOST_DELAYS = {
     "archive.org": 1.2,
     "web.archive.org": 1.2,
 }
+FAILURE_CATEGORIES = ("timeout", "rate_limit", "unavailable_source", "invalid_response")
+PIN_STATUS_SCHEMA = "avd-assess-pin-status/v1"
+SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 _HOST_LOCK = threading.Lock()
 _HOST_NEXT = {}
+
+
+def classify_failure(error, missing_meta=False):
+    """Map fetch or parse failures to the closed pin-status failureCategory enum."""
+    if missing_meta or isinstance(error, (ValueError, json.JSONDecodeError)):
+        return "invalid_response"
+    if isinstance(error, urllib.error.HTTPError):
+        if error.code == 429:
+            return "rate_limit"
+        return "unavailable_source"
+    if isinstance(error, TimeoutError):
+        return "timeout"
+    if isinstance(error, urllib.error.URLError) and "timed out" in str(error).lower():
+        return "timeout"
+    return "unavailable_source"
+
+
+def is_eligible_pinned_ref(ref):
+    """True for any pinned reference, INCLUDING usable deprecated refs (never exempted)."""
+    if not isinstance(ref, dict):
+        return False
+    pin = str(ref.get("pin", ""))
+    return bool(LEARN_PIN.match(pin) or GITHUB_PIN.match(pin))
+
+
+def _pin_kind(ref):
+    pin = str((ref or {}).get("pin", ""))
+    if LEARN_PIN.match(pin):
+        return "learn"
+    if GITHUB_PIN.match(pin):
+        return "github"
+    return None
 
 
 def _pace(url):
@@ -135,40 +172,251 @@ def default_branch(owner, repo):
     return None
 
 
-def learn_one(ref):
-    if ref.get("deprecated"):
-        return None
+def learn_one_detailed(ref):
+    """Check one Learn-pinned reference (including deprecated refs) and return structured status."""
     m = LEARN_PIN.match(str(ref.get("pin", "")))
     if not m:
         return None
+    rid = ref["id"]
     try:
         meta = dict(META.findall(fetch(ref["url"])))
     except Exception as e:
-        return ("fail", f"{ref['id']}: {e}")
+        return {
+            "id": rid,
+            "status": "unavailable",
+            "failureCategory": classify_failure(e),
+            "row": "",
+            "error": f"{rid}: {e}",
+        }
     live_commit = meta.get("git_commit_id", "")
     if not re.fullmatch(r"[0-9a-f]{40}", live_commit):
-        return ("fail", f"{ref['id']}: missing git_commit_id meta tag at {ref['url']}")
+        return {
+            "id": rid,
+            "status": "unavailable",
+            "failureCategory": classify_failure(None, missing_meta=True),
+            "row": "",
+            "error": f"{rid}: missing git_commit_id meta tag at {ref['url']}",
+        }
     if live_commit != m.group(1):
-        return ("drift", f"| `{ref['id']}` | {m.group(2)} | {meta.get('updated_at', '?')[:10]} | {len(ref.get('claims') or [])} | {ref['url']} |")
+        return {
+            "id": rid,
+            "status": "drifted",
+            "failureCategory": None,
+            "row": f"| `{rid}` | {m.group(2)} | {meta.get('updated_at', '?')[:10]} | {len(ref.get('claims') or [])} | {ref['url']} |",
+            "error": "",
+        }
+    return {"id": rid, "status": "ok", "failureCategory": None, "row": "", "error": ""}
+
+
+def learn_one(ref):
+    res = learn_one_detailed(ref)
+    if res is None:
+        return None
+    if res["status"] == "unavailable":
+        return ("fail", res["error"])
+    if res["status"] == "drifted":
+        return ("drift", res["row"])
     return ("ok", "")
 
 
-def github_one(ref):
-    if ref.get("deprecated"):
-        return None
+def github_one_detailed(ref):
+    """Check one GitHub-pinned reference (including deprecated refs) and return structured status."""
     m = GITHUB_PIN.match(str(ref.get("pin", "")))
     if not m:
         return None
+    rid = ref["id"]
     owner, repo, kind, path = m.groups()
     branch = default_branch(owner, repo)
     if branch is None:
-        return ("fail", f"{ref['id']}: no default branch found for {owner}/{repo}")
+        return {
+            "id": rid,
+            "status": "unavailable",
+            "failureCategory": "unavailable_source",
+            "row": "",
+            "error": f"{rid}: no default branch found for {owner}/{repo}",
+        }
     found = exists(owner, repo, branch, path or "")
     if found is None:
-        return ("fail", f"{ref['id']}: {owner}/{repo} {kind} {path or '(root)'} at {branch} could not be checked from here")
+        return {
+            "id": rid,
+            "status": "unavailable",
+            "failureCategory": "unavailable_source",
+            "row": "",
+            "error": f"{rid}: {owner}/{repo} {kind} {path or '(root)'} at {branch} could not be checked from here",
+        }
     if not found:
-        return ("drift", f"| `{ref['id']}` | {path or '(repo root)'} | {owner}/{repo} |")
+        return {
+            "id": rid,
+            "status": "drifted",
+            "failureCategory": None,
+            "row": f"| `{rid}` | {path or '(repo root)'} | {owner}/{repo} |",
+            "error": "",
+        }
+    return {"id": rid, "status": "ok", "failureCategory": None, "row": "", "error": ""}
+
+
+def github_one(ref):
+    res = github_one_detailed(ref)
+    if res is None:
+        return None
+    if res["status"] == "unavailable":
+        return ("fail", res["error"])
+    if res["status"] == "drifted":
+        return ("drift", res["row"])
     return ("ok", "")
+
+
+def deduplicated_sweep(commit_refs_map, learn_fn=None, github_fn=None):
+    """Check unique (pin_kind, url, pin) pairs once across active commits and fan out per commit."""
+    learn_checker = learn_fn or learn_one_detailed
+    github_checker = github_fn or github_one_detailed
+    cache = {}
+    unique_items = []
+    total_slots = 0
+
+    for refs in commit_refs_map.values():
+        for ref in refs:
+            kind = _pin_kind(ref)
+            if kind is None:
+                continue
+            total_slots += 1
+            key = (kind, str(ref.get("url", "")), str(ref.get("pin", "")))
+            if key not in cache:
+                cache[key] = None
+                unique_items.append((key, ref))
+
+    def _run_one(item):
+        key, ref = item
+        kind = key[0]
+        res = learn_checker(ref) if kind == "learn" else github_checker(ref)
+        if res is None:
+            res = {"id": ref["id"], "status": "unavailable", "failureCategory": "invalid_response", "row": "", "error": f"{ref['id']}: unchecked"}
+        return key, res
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        for key, res in pool.map(_run_one, unique_items):
+            cache[key] = res
+
+    per_commit = {}
+    for commit, refs in commit_refs_map.items():
+        results = {}
+        for ref in refs:
+            kind = _pin_kind(ref)
+            if kind is None:
+                continue
+            key = (kind, str(ref.get("url", "")), str(ref.get("pin", "")))
+            base = cache[key]
+            results[ref["id"]] = {
+                "id": ref["id"],
+                "status": base["status"],
+                "failureCategory": base.get("failureCategory"),
+                "row": base.get("row", ""),
+                "error": base.get("error", ""),
+            }
+        per_commit[commit] = results
+    stats = {"uniqueChecked": len(unique_items), "totalSlots": total_slots}
+    return per_commit, stats
+
+
+def build_pin_status(refs, ref_results, source_commit, checked_at_utc=None):
+    """Build a complete avd-assess-pin-status/v1 document covering every eligible pinned ref."""
+    ts = checked_at_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    eligible = [r for r in refs if is_eligible_pinned_ref(r)]
+    ref_map = {}
+    for ref in sorted(eligible, key=lambda r: r["id"]):
+        rid = ref["id"]
+        res = ref_results.get(rid)
+        if not res:
+            ref_map[rid] = {"status": "unavailable", "failureCategory": "unavailable_source"}
+            continue
+        status = res["status"]
+        if status == "unavailable":
+            cat = res.get("failureCategory") or "unavailable_source"
+            if cat not in FAILURE_CATEGORIES:
+                cat = "unavailable_source"
+            ref_map[rid] = {"status": "unavailable", "failureCategory": cat}
+        elif status == "drifted":
+            ref_map[rid] = {"status": "drifted"}
+        else:
+            ref_map[rid] = {"status": "ok"}
+    return {
+        "$schema": "https://assess.avd-ops.dev/schemas/avd-assess-pin-status/v1.json",
+        "schema": PIN_STATUS_SCHEMA,
+        "checkedAtUtc": ts,
+        "sourceCommit": source_commit,
+        "eligibleRefCount": len(ref_map),
+        "references": ref_map,
+    }
+
+
+def prune_pin_status_dir(dir_path, active_commits, now_utc=None, max_active=3, max_age_days=30, max_bytes=512 * 1024):
+    """Enforce active commit count/size caps and prune retired commit files older than max_age_days."""
+    root = Path(dir_path)
+    if not root.is_dir():
+        return []
+    now = now_utc or datetime.now(timezone.utc)
+    active_list = list(active_commits)
+    if len(active_list) > max_active:
+        raise ValueError(f"active commit count {len(active_list)} exceeds max_active {max_active}")
+    active_set = set(active_list)
+    removed = []
+    for path in sorted(root.glob("*.json")):
+        if not SHA40_RE.fullmatch(path.stem):
+            continue
+        size = path.stat().st_size
+        if path.stem in active_set:
+            if size > max_bytes:
+                raise ValueError(f"active pin-status {path.name} exceeds {max_bytes} bytes ({size})")
+            continue
+        ts_dt = None
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            ts_str = doc.get("checkedAtUtc")
+            if isinstance(ts_str, str):
+                ts_dt = datetime.strptime(ts_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except (OSError, ValueError):
+            ts_dt = None
+        if ts_dt is None:
+            ts_dt = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+        if now - ts_dt > timedelta(days=max_age_days):
+            path.unlink()
+            removed.append(path.name)
+    return removed
+
+
+def _resolve_head_commit():
+    proc = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+    sha = proc.stdout.strip()
+    if proc.returncode == 0 and SHA40_RE.fullmatch(sha):
+        return sha
+    return "0" * 40
+
+
+def _arg_value(argv, flag):
+    if flag not in argv:
+        return None
+    idx = argv.index(flag)
+    if idx + 1 >= len(argv):
+        raise ValueError(f"{flag} requires a value")
+    return argv[idx + 1]
+
+
+def _arg_values_after(argv, flag):
+    if flag not in argv:
+        return []
+    out = []
+    for tok in argv[argv.index(flag) + 1 :]:
+        if tok.startswith("--"):
+            break
+        out.append(tok)
+    return out
+
+
+def _load_refs_at_commit(commit):
+    proc = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:index.json"], capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        raise RuntimeError(f"unable to load index.json at {commit}: {proc.stderr.strip()}")
+    return (json.loads(proc.stdout) or {}).get("references") or []
 
 
 def missing_archives(refs):
@@ -280,19 +528,43 @@ def _parse_gh_row(row):
 
 
 def main():
+    argv = sys.argv[1:]
+    source_commit = _arg_value(argv, "--source-commit") or _resolve_head_commit()
+    extra_commits = [c for c in _arg_values_after(argv, "--extra-commits") if SHA40_RE.fullmatch(c)][:2]
+    rolling_dir = _arg_value(argv, "--rolling-dir")
+    pin_status_out = _arg_value(argv, "--write-pin-status")
+    checked_at_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     refs = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "references").glob("*.yaml"))]
+    commit_refs_map = {source_commit: refs}
+    aux_failures = []
+    for sha in extra_commits:
+        try:
+            commit_refs_map[sha] = _load_refs_at_commit(sha)
+        except Exception as e:
+            aux_failures.append(f"extra commit {sha}: {e}")
+
+    per_commit, sweep_stats = deduplicated_sweep(commit_refs_map)
+    head_results = per_commit[source_commit]
     out = ["# Pin drift report", ""]
-    failures = []
     items = 0
 
-    learn, failed = run(learn_one, refs)
-    failures += failed
+    learn = [head_results[r["id"]]["row"] for r in refs if _pin_kind(r) == "learn" and head_results.get(r["id"], {}).get("status") == "drifted"]
+    gh = [head_results[r["id"]]["row"] for r in refs if _pin_kind(r) == "github" and head_results.get(r["id"], {}).get("status") == "drifted"]
+    ref_failures = [
+        {
+            "id": r["id"],
+            "category": head_results[r["id"]]["failureCategory"] or "unavailable_source",
+            "detail": head_results[r["id"]]["error"],
+        }
+        for r in refs
+        if is_eligible_pinned_ref(r) and head_results.get(r["id"], {}).get("status") == "unavailable"
+    ]
+
     out += [f"## Learn pages whose commit moved ({len(learn)})", ""]
     out += (["| Reference | Pinned | Live | Claims to re-read | Page |", "|---|---|---|---|---|"] + learn) if learn else ["None."]
     out.append("")
 
-    gh, failed = run(github_one, refs)
-    failures += failed
     out += [f"## GitHub sources whose pinned path is gone at the default branch ({len(gh)})", ""]
     out += (["| Reference | Path | Repo |", "|---|---|---|"] + gh) if gh else ["None."]
     out.append("")
@@ -306,7 +578,7 @@ def main():
         out.append(f"- New at head, no dimension yet: {', '.join(f'`{p}`' for p in new) or 'none'}")
         out.append(f"- Pinned but gone at head: {', '.join(f'`{p}`' for p in gone) or 'none'}")
     except Exception as e:
-        failures.append(f"landing zone: {e}")
+        aux_failures.append(f"landing zone: {e}")
     out.append("")
 
     cl_payload = {"commit": "", "totalAtHead": 0, "pinnedCount": 0, "unpinnedIds": [], "removedIds": []}
@@ -325,7 +597,7 @@ def main():
         out.append(f"- Unpinned checklist IDs at head: {', '.join(f'`{i}`' for i in unpinned) or 'none'}")
         out.append(f"- Pinned items no longer at head: {', '.join(f'`{i}`' for i in removed) or 'none'}")
     except Exception as e:
-        failures.append(f"checklist: {e}")
+        aux_failures.append(f"checklist: {e}")
     out.append("")
 
     unarchived = missing_archives(refs)
@@ -333,7 +605,7 @@ def main():
     if "--archive" in sys.argv or "--archive-save" in sys.argv:
         save_mode = "--archive-save" in sys.argv
         arch_rows, arch_failed = run(lambda r: archive_one(r, save=save_mode), unarchived)
-        failures += arch_failed
+        aux_failures += arch_failed
         out += (["| Reference | Suggested archive | URL |", "|---|---|---|"] + arch_rows) if arch_rows else ["None."]
     elif unarchived:
         out.append(f"{len(unarchived)} non-GitHub reference(s) lack `archive:` (run with `--archive` to query Wayback Machine or `--archive-save` to capture).")
@@ -341,6 +613,7 @@ def main():
         out.append("None.")
     out.append("")
 
+    failures = [f["detail"] for f in ref_failures] + aux_failures
     if failures:
         out += ["## Could not check", ""] + [f"- {f}" for f in failures] + [""]
     out.append("A pin moves only by a reviewed pull request: re-read the page, update the claims that changed, and move the pin and `read` date together.")
@@ -348,6 +621,21 @@ def main():
     print(text)
     if "--write-report" in sys.argv:
         Path(sys.argv[sys.argv.index("--write-report") + 1]).write_text(text, encoding="utf-8")
+
+    if pin_status_out:
+        ps_doc = build_pin_status(refs, head_results, source_commit, checked_at_utc=checked_at_utc)
+        out_p = Path(pin_status_out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(ps_doc, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+
+    if rolling_dir:
+        rdir = Path(rolling_dir)
+        rdir.mkdir(parents=True, exist_ok=True)
+        for sha, c_refs in commit_refs_map.items():
+            ps_doc = build_pin_status(c_refs, per_commit[sha], sha, checked_at_utc=checked_at_utc)
+            (rdir / f"{sha}.json").write_text(json.dumps(ps_doc, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+        prune_pin_status_dir(rdir, list(commit_refs_map.keys()))
+
     items += len(learn) + len(gh)
     if "--json" in sys.argv:
         payload = {
@@ -359,6 +647,9 @@ def main():
             "landingZoneDrift": lz_payload,
             "checklistDrift": cl_payload,
             "unarchived": [{"id": r["id"], "url": r["url"]} for r in unarchived],
+            "refFailures": ref_failures,
+            "auxFailures": aux_failures,
+            "sweepStats": sweep_stats,
             "failures": failures,
         }
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(

@@ -145,12 +145,48 @@ attestation (<code>gh attestation verify &lt;file&gt; -R avd-ops/avd-assess</cod
     return 0
 
 
+def copy_rolling_pin_status(pin_status_dir, out, max_active=3, max_bytes=512 * 1024):
+    """Copy up to max_active rolling <40-hex>.json pin-status files without touching /v/<semver>/."""
+    if not pin_status_dir:
+        return 0
+    src = Path(pin_status_dir)
+    if not src.is_dir():
+        return 0
+    candidates = []
+    for p in sorted(src.glob("*.json")):
+        if not re.fullmatch(r"[0-9a-f]{40}", p.stem):
+            continue
+        raw = p.read_bytes()
+        if len(raw) > max_bytes:
+            raise SystemExit(f"RESULT FAIL {p.name} exceeds {max_bytes} byte rolling pin-status cap")
+        doc = json.loads(raw.decode("utf-8"))
+        if doc.get("schema") != "avd-assess-pin-status/v1":
+            raise SystemExit(f"RESULT FAIL {p.name} has unexpected schema {doc.get('schema')!r}")
+        if doc.get("sourceCommit") != p.stem:
+            raise SystemExit(f"RESULT FAIL {p.name} sourceCommit does not match filename")
+        candidates.append((doc.get("checkedAtUtc", ""), p.name, raw))
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    selected = candidates[:max_active]
+    if not selected:
+        return 0
+    dest = Path(out) / "pin-status"
+    dest.mkdir(parents=True, exist_ok=True)
+    for _, name, raw in selected:
+        (dest / name).write_bytes(raw)
+    return len(selected)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--releases", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--pin-status-dir", default="")
     a = ap.parse_args(argv)
-    return build(a.releases, a.out)
+    rc = build(a.releases, a.out)
+    if rc == 0 and a.pin_status_dir:
+        copied = copy_rolling_pin_status(a.pin_status_dir, a.out)
+        print(f"RESULT PASS rolling pin-status: copied {copied} file(s)")
+    return rc
 
 
 if __name__ == "__main__":
