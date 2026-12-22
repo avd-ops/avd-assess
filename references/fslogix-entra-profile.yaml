@@ -1,8 +1,8 @@
 id: fslogix-entra-profile
 title: Store FSLogix profile containers on Azure Files using Microsoft Entra ID
-url: https://learn.microsoft.com/azure/virtual-desktop/create-profile-container-azure-ad
-pin: "Learn git_commit_id b1b5fd27f1ff1027ec449c2018637a69453fc11d, updated_at 2026-11-04"
-read: 2026-11-09
+url: https://learn.microsoft.com/fslogix/how-to-configure-profile-container-entra-id-hybrid
+pin: "Learn git_commit_id 939720a21a3c90bb0ab96e770b76adc601a7711b, updated_at 2026-12-11"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment, collection]
 pillars: [identity, profiles]

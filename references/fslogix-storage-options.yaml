@@ -1,8 +1,8 @@
 id: fslogix-storage-options
 title: FSLogix container storage options
 url: https://learn.microsoft.com/fslogix/concepts-container-storage-options
-pin: "Learn git_commit_id 6110649daa9e8855bc6a333cada7625a74e8c7a5, updated_at 2026-05-20"
-read: 2026-10-20
+pin: "Learn git_commit_id a9e5a868117ed60c66d79878bf434b707976518a, updated_at 2026-12-15"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [benchmarks]
 claims:

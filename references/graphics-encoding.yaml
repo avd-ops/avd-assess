@@ -1,10 +1,11 @@
 id: graphics-encoding
-title: Graphics encoding over the Remote Desktop Protocol
+title: Graphics encoding over Direct Stream
 url: https://learn.microsoft.com/azure/virtual-desktop/graphics-encoding
-pin: "Learn git_commit_id 34b4f1177eec73ab664c0f680483b2f3e295cce7, updated_at 2025-10-23"
-read: 2026-10-21
+pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17"
+read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
+notes: Renamed on Learn from "Graphics encoding over the Remote Desktop Protocol" to "Graphics encoding over Direct Stream" (checked 2026-12-22).
 claims:
   - id: software-default
     says: Without a discrete GPU, RDP encodes in software on the CPU; mixed mode (separate codecs for text, images and video) is available only with software encoding.
