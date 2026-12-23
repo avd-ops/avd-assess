@@ -72,6 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ev.mkdir(parents=True)
 
     base_ids = []
+    clean_lc = {"tornDownClean": True, "residualMetersZero": True, "goBatchApproved": True, "tPlus3Reconciled": True}
     for i in range(6):
         b = copy.deepcopy(sample)
         b["id"] = f"bm-20261209-base-{i}"
@@ -79,6 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "role": "baseline",
             "factor": "wdotProfile",
             "batchId": f"batch-{i % 3}",
+            "lifecycleAttestation": clean_lc,
             "rawArtifactSha256": f"{i:064x}",
             "runRecordRef": "avd-landing-zone@" + ("a" * 40) + f"#run-b-{i}",
         }
@@ -96,6 +98,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "pairedBaselineId": base_ids[i],
             "factor": "wdotProfile",
             "batchId": f"batch-{i % 3}",
+            "lifecycleAttestation": clean_lc,
             "rawArtifactSha256": f"{i + 10:064x}",
             "runRecordRef": "avd-landing-zone@" + ("a" * 40) + f"#run-t-{i}",
         }

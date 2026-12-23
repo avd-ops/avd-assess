@@ -1,0 +1,46 @@
+{
+  "schema": "avd-assess-predicates/v1",
+  "predicates": [
+    {
+      "id": "rtt.p95.gate",
+      "claimRef": "ref:avd-prerequisites#rtt-under-150",
+      "scope": "run",
+      "role": "gate",
+      "metric": "rttMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 150,
+      "unit": "ms",
+      "minN": 20,
+      "requireNonDegenerate": true,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": ["insights-observational"],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "rtt.p95.group-pass",
+      "claimRef": "ref:avd-prerequisites#rtt-under-150",
+      "scope": "group",
+      "role": "gate",
+      "metric": "rttMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 150,
+      "unit": "ms",
+      "minN": 20,
+      "minRuns": 5,
+      "requireNonDegenerate": true,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": ["insights-observational"],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    }
+  ]
+}

@@ -6,6 +6,28 @@
       "version": "1.0.0",
       "tier": "synthetic",
       "title": "Profile share and OS disk I/O micro-benchmark",
+      "primaryEndpoint": {
+        "metric": "vhdxAttachMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "readLatencyMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "writeLatencyMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "readIops",
+          "statistic": "p50"
+        },
+        {
+          "metric": "writeIops",
+          "statistic": "p50"
+        }
+      ],
       "recordCount": 0,
       "distinctRunCount": 0,
       "estateCount": 0,
@@ -16,6 +38,24 @@
       "version": "1.0.0",
       "tier": "synthetic",
       "title": "Concurrent session sign-in storm benchmark",
+      "primaryEndpoint": {
+        "metric": "timeToConnectMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "profileLoadMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "vhdxAttachMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "cpuPct",
+          "statistic": "p95"
+        }
+      ],
       "recordCount": 0,
       "distinctRunCount": 0,
       "estateCount": 0,
@@ -26,6 +66,28 @@
       "version": "1.0.0",
       "tier": "synthetic",
       "title": "Multi-session persona density and experience gate benchmark",
+      "primaryEndpoint": {
+        "metric": "inputDelayMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "maxPassingSessionsPerVcpu",
+          "statistic": "value"
+        },
+        {
+          "metric": "cpuPct",
+          "statistic": "p95"
+        },
+        {
+          "metric": "pqlPerCore",
+          "statistic": "p95"
+        },
+        {
+          "metric": "memoryPerSessionMiB",
+          "statistic": "p95"
+        }
+      ],
       "recordCount": 0,
       "distinctRunCount": 0,
       "estateCount": 0,
@@ -36,6 +98,28 @@
       "version": "1.0.0",
       "tier": "synthetic",
       "title": "In-session GUI/RPA step latency and responsiveness benchmark",
+      "primaryEndpoint": {
+        "metric": "actionLatencyMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "inputDelayMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "stepSuccessRatePct",
+          "statistic": "value"
+        },
+        {
+          "metric": "appLaunchMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "windowReadyMs",
+          "statistic": "p95"
+        }
+      ],
       "recordCount": 0,
       "distinctRunCount": 0,
       "estateCount": 0,
@@ -46,6 +130,20 @@
       "version": "1.0.0",
       "tier": "synthetic",
       "title": "Autoscale, Start VM on Connect and agent maintenance benchmark",
+      "primaryEndpoint": {
+        "metric": "coldBootToAvailableSec",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "startOnConnectWaitSec",
+          "statistic": "p95"
+        },
+        {
+          "metric": "drainToDeallocateSec",
+          "statistic": "p95"
+        }
+      ],
       "recordCount": 0,
       "distinctRunCount": 0,
       "estateCount": 0,
@@ -56,6 +154,20 @@
       "version": "1.0.0",
       "tier": "synthetic",
       "title": "Profile share backup and recovery drill benchmark (R0/R1/R2)",
+      "primaryEndpoint": {
+        "metric": "measuredRtoMinutes",
+        "statistic": "value"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "measuredRpoMinutes",
+          "statistic": "value"
+        },
+        {
+          "metric": "backupJobSuccess",
+          "statistic": "value"
+        }
+      ],
       "recordCount": 0,
       "distinctRunCount": 0,
       "estateCount": 0,
@@ -66,6 +178,28 @@
       "version": "1.0.0",
       "tier": "observational",
       "title": "Longitudinal AVD Insights and PerfMon telemetry benchmark",
+      "primaryEndpoint": {
+        "metric": "rttMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "inputDelayMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "timeToConnectMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "cpuPct",
+          "statistic": "p95"
+        },
+        {
+          "metric": "connectionFailureRatePct",
+          "statistic": "value"
+        }
+      ],
       "recordCount": 1,
       "distinctRunCount": 1,
       "estateCount": 0,
@@ -90,6 +224,32 @@
         "sandbox": 1
       },
       "maturity": "pilot",
+      "predicateVerdicts": [
+        {
+          "predicateId": "cpu.p95.group-ceiling",
+          "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
+          "verdict": "insufficient",
+          "passCount": 0,
+          "runCount": 1,
+          "clopperPearsonLb95": null
+        },
+        {
+          "predicateId": "input-delay.host.p95.group-pass",
+          "claimRef": "ref:avd-insights-use-cases#input-delay-host-100",
+          "verdict": "insufficient",
+          "passCount": 0,
+          "runCount": 1,
+          "clopperPearsonLb95": null
+        },
+        {
+          "predicateId": "rtt.p95.group-pass",
+          "claimRef": "ref:avd-prerequisites#rtt-under-150",
+          "verdict": "insufficient",
+          "passCount": 0,
+          "runCount": 1,
+          "clopperPearsonLb95": null
+        }
+      ],
       "metrics": {
         "connectionFailureRatePct": {
           "runs": 1,
@@ -160,7 +320,8 @@
       "profile": {
         "id": "insights-observational",
         "version": "1.0.0",
-        "assessCommit": "c041ed8ff79412add3193fe94e7d4921878f146b"
+        "assessCommit": "c041ed8ff79412add3193fe94e7d4921878f146b",
+        "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
       },
       "environment": {
         "vmSku": "Standard_D2as_v6",
@@ -170,6 +331,8 @@
         "joinType": "entra-joined",
         "sampleHostsBand": "1-2",
         "sampleSessionsBand": "1-2",
+        "sampleHostsCount": 1,
+        "sampleSessionsCount": 1,
         "windowHours": 24,
         "profileStorageSku": "Premium_LRS",
         "profileAuth": "entra-kerberos",
@@ -177,11 +340,20 @@
       },
       "experiment": {
         "maturity": "pilot",
+        "batchId": "batch-20261222-1836-cueh",
+        "lifecycleAttestation": {
+          "tornDownClean": false,
+          "residualMetersZero": true,
+          "goBatchApproved": true,
+          "tPlus3Reconciled": false
+        },
         "runRecordRef": "runs@a3c4ddb43757b815217431ee5fedfc81de6fb630#run-20261222-1836-cueh",
         "rawArtifactSha256": "5f3665510a194afd5da8b2b14382bca863a92c0a6f04aedc5f597c55226d6301"
       },
       "metrics": {
         "cpuPct": {
+          "n": null,
+          "quantileMethod": "kql-tdigest",
           "p50": 18.77,
           "p90": 57.95,
           "p95": 63.76,
@@ -190,6 +362,8 @@
           "max": 84.9
         },
         "inputDelayMs": {
+          "n": null,
+          "quantileMethod": "kql-tdigest",
           "p50": 0.0,
           "p90": 0.0,
           "p95": 0.0,
@@ -198,6 +372,8 @@
           "max": 907.0
         },
         "rttMs": {
+          "n": 1,
+          "quantileMethod": "kql-tdigest",
           "p50": 68.0,
           "p90": 68.0,
           "p95": 68.0,
@@ -206,6 +382,8 @@
           "max": 68.0
         },
         "timeToConnectMs": {
+          "n": 1,
+          "quantileMethod": "kql-tdigest",
           "p50": 88647.17,
           "p90": 88647.17,
           "p95": 88647.17,
@@ -218,15 +396,15 @@
         "turnRelaySharePct": 0.0
       },
       "verdict": {
-        "experienceGate": "pass",
+        "experienceGate": "insufficient",
         "claims": [
           {
             "claim": "ref:avd-prerequisites#rtt-under-150",
-            "verdict": "agrees"
+            "verdict": "insufficient"
           },
           {
             "claim": "ref:avd-insights-glossary#input-delay-bands",
-            "verdict": "agrees"
+            "verdict": "insufficient"
           },
           {
             "claim": "ref:rdp-shortpath#symmetric-nat-means-turn",
@@ -235,11 +413,11 @@
           },
           {
             "claim": "gap:insights-facts",
-            "verdict": "agrees"
+            "verdict": "not-yet-tested"
           },
           {
             "claim": "gap:baseline-profile",
-            "verdict": "agrees"
+            "verdict": "not-yet-tested"
           }
         ]
       }

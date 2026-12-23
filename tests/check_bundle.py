@@ -24,7 +24,6 @@ import avd_assess_bundle  # noqa: E402
 import build_bundle  # noqa: E402
 import diff_bundle  # noqa: E402
 import make_fixtures  # noqa: E402
-
 from jsonschema import Draft202012Validator  # noqa: E402
 
 errors = []
@@ -116,6 +115,27 @@ b, _, out, res = bump(base, f)
 expect(b == "major", f"diff: a newly required field is a major, got {b}")
 key = next((x["key"] for x in res["findings"] if x["key"].startswith("schema-required")), None)
 expect(key is not None, "diff: the required finding has a schema-required key")
+
+# Phase 2: diff_bundle catches adding if/then, changing if, and tightening then.
+s_if = copy.deepcopy(make_fixtures.SCHEMA)
+s_if["if"] = {"properties": {"schema": {"const": "avd-assess-map/v1"}}}
+s_if["then"] = {"required": ["pillars"]}
+f_if = dict(base, **{"schemas/map.schema.json": make_fixtures.dump(s_if)})
+expect(bump(base, f_if)[0] == "major", "diff: adding if/then must be major")
+
+s_if_chg = copy.deepcopy(s_if)
+s_if_chg["if"] = {"properties": {"schema": {"const": "avd-assess-map/v2"}}}
+expect(bump(f_if, dict(base, **{"schemas/map.schema.json": make_fixtures.dump(s_if_chg)}))[0] == "major", "diff: changing if must be major")
+
+s_then_tight = copy.deepcopy(s_if)
+s_then_tight["then"] = {"required": ["pillars", "extra"]}
+expect(bump(f_if, dict(base, **{"schemas/map.schema.json": make_fixtures.dump(s_then_tight)}))[0] == "major", "diff: tightening then required must be major")
+
+# Phase 2: build_bundle refuses source=estate evidence records.
+estate_ev = {"evidence/bm-20261222-test-estate.json": json.dumps({"source": "estate"}).encode("utf-8")}
+expect(bool(build_bundle.validate_packaged_evidence(estate_ev)), "bundle: estate evidence must be refused")
+sandbox_ev = {"evidence/bm-20261222-test-sandbox.json": json.dumps({"source": "sandbox"}).encode("utf-8")}
+expect(build_bundle.validate_packaged_evidence(sandbox_ev) == [], "bundle: sandbox evidence must be allowed")
 
 s2 = copy.deepcopy(make_fixtures.SCHEMA)
 s2["properties"]["pillars"]["items"]["properties"]["id"]["pattern"] = "^[a-z]+$"

@@ -35,13 +35,13 @@ PROFILE = "avd-assess-bundle/v1"
 # What goes in the bundle (section 4.1), as patterns over the commit's tracked paths. '*' stays within
 # a folder; '**' crosses folders.
 INCLUDE = [
-    "index.json", "method.json", "map.json", "security-review.json", "endpoints.json",
+    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json",
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
     "contracts/c26-bindings.json",
     "contracts/gpu-skus.json", "contracts/estate-views.json",
-    "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
+    "contracts/schemas/*.json", "evidence/schema.json", "evidence/bm-*.json", "contracts/examples/**",
     "methods/*.md", "gaps/*.md", "recipes/*.md", "docs/math-spec.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
     "tools/ingest_pin_status.py", "tools/c36_validators.py", "tools/verify_sot_claims.py", "tools/verify_math.py",
@@ -50,7 +50,7 @@ INCLUDE = [
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and
 # endpoints.json join when their pull requests merge).
-REQUIRED = ["index.json", "method.json", "map.json", "contracts/fact-register.json", "LICENSE", "NOTICE",
+REQUIRED = ["index.json", "method.json", "map.json", "predicates.json", "contracts/fact-register.json", "LICENSE", "NOTICE",
             "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py"]
 # The documents: resource name and the JSON pointers to their IDs ('*' = every array item). A test
 # (tests/check_bundle.py) fails when a document holds an 'id' at a path not listed here.
@@ -61,6 +61,7 @@ DOCUMENTS = {
                          "/useCases/*/id", "/benchmarks/*/id",
                          "/designTracks/quadrants/*/id", "/designTracks/traps/*/id",
                          "/designTracks/priors/*/id", "/designTracks/e5Controls/*/id"]),
+    "predicates.json": ("predicates", ["/predicates/*/id"]),
     "security-review.json": ("security-review", ["/areas/*/id", "/areas/*/claims/*/id", "/operator/*/id",
                                                  "/checklist/*/id", "/gaps/*/id"]),
     "endpoints.json": ("endpoints", ["/lists/*/id", "/endpoints/*/id"]),
@@ -142,6 +143,8 @@ def _resource_name(path):
         return f"schema-{p.name[:-len('.schema.json')]}"
     if path == "evidence/schema.json":
         return "schema-evidence"
+    if path.startswith("evidence/"):
+        return f"evidence-{stem}"
     if path.startswith("contracts/examples/"):
         return f"example-{p.parent.name}-{stem}"
     if path.startswith("methods/"):
@@ -169,11 +172,26 @@ def schema_string_of(path, data):
     return const if isinstance(const, str) else None
 
 
+def validate_packaged_evidence(files):
+    """Fail-closed privacy gate: only source sandbox or lab evidence records may ship in the bundle."""
+    errors = []
+    for p, b in sorted(files.items()):
+        if p.startswith("evidence/") and p.endswith(".json") and p != "evidence/schema.json":
+            doc = json.loads(b.decode("utf-8"))
+            src = doc.get("source")
+            if src not in ("sandbox", "lab"):
+                errors.append(f"{p}: source {src!r} is forbidden in release bundle (only sandbox/lab allowed; estate must stay quarantined)")
+    return errors
+
+
 def build(ref="HEAD", version="0.0.0-dev", tag=None):
     """Returns (files {path: bytes}, manifest bytes, SHA256SUMS bytes, commit)."""
     commit = git("rev-parse", f"{ref}^{{commit}}").strip()
     created = git("log", "-1", "--format=%cI", commit).strip()
     files = {p: git("cat-file", "blob", f"{commit}:{p}", binary=True) for p in members(commit)}
+    ev_errs = validate_packaged_evidence(files)
+    if ev_errs:
+        raise SystemExit("RESULT FAIL bundle: " + "; ".join(ev_errs))
     schema_file = {}
     for p, b in files.items():
         if p.startswith("contracts/schemas/") or p == "evidence/schema.json":

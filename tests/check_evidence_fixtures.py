@@ -97,6 +97,13 @@ with tempfile.TemporaryDirectory() as tmp:
         "maturity": "replicated",
         "replications": 5,
         "role": "baseline",
+        "batchId": "batch-20261110-01",
+        "lifecycleAttestation": {
+            "tornDownClean": True,
+            "residualMetersZero": True,
+            "goBatchApproved": True,
+            "tPlus3Reconciled": True,
+        },
         "rawArtifactSha256": "b" * 64,
         "runRecordRef": "avd-landing-zone@" + ("c" * 40) + "#run-20261110-01",
     }
@@ -129,7 +136,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # Verify M1.3 rounding-safe degeneracy and Bessel-Popoviciu checks in check_evidence.
     bad_pop = json.loads(json.dumps(good_rep))
-    bad_pop["metrics"]["cpuPct"] = {"n": 2, "min": 10.0, "max": 20.0, "p50": 15.0, "p95": 20.0, "stddev": 9.0}
+    bad_pop["metrics"]["cpuPct"] = {"n": 2, "quantileMethod": "exact-hf7", "min": 10.0, "max": 20.0, "p50": 15.0, "p95": 20.0, "stddev": 9.0}
     bad_pop_path = Path(tmp) / f"{bad_pop['id']}.json"
     bad_pop_path.write_text(json.dumps(bad_pop), encoding="utf-8")
     bad.append(bad_pop_path)
@@ -137,7 +144,7 @@ with tempfile.TemporaryDirectory() as tmp:
         errors.append("stddev exceeding Bessel-Popoviciu bound should be refused")
 
     bad_mean = json.loads(json.dumps(good_rep))
-    bad_mean["metrics"]["cpuPct"] = {"n": 10, "min": 10.0, "max": 20.0, "p50": 15.0, "p95": 20.0, "mean": 25.0, "stddev": 2.0}
+    bad_mean["metrics"]["cpuPct"] = {"n": 10, "quantileMethod": "exact-hf7", "min": 10.0, "max": 20.0, "p50": 15.0, "p95": 20.0, "mean": 25.0, "stddev": 2.0}
     bad_mean_path = Path(tmp) / f"{bad_mean['id']}.json"
     bad_mean_path.write_text(json.dumps(bad_mean), encoding="utf-8")
     bad.append(bad_mean_path)
@@ -165,10 +172,23 @@ with tempfile.TemporaryDirectory() as tmp:
         if not any("fixture" in p for p in check_evidence.check(legacy)):
             errors.append(f"legacy-c25/{legacy.name} should be refused as fixture")
 
-    # Verify C1 estate quarantine, >= 10-25 session floor, and refusal of self-declared field-validated
+    # Verify C1 estate quarantine, >= 10-25 session floor, exact-count refusal, and refusal of self-declared field-validated
+    bad_estate_exact = json.loads(json.dumps(base_c25))
+    bad_estate_exact["source"] = "estate"
+    bad_estate_exact["consent"] = True
+    bad_estate_exact["environment"]["sampleHostsBand"] = "3-9"
+    bad_estate_exact["environment"]["sampleSessionsBand"] = "10-25"
+    estate_exact_path = Path(tmp) / f"{bad_estate_exact['id']}.json"
+    estate_exact_path.write_text(json.dumps(bad_estate_exact), encoding="utf-8")
+    bad.append(estate_exact_path)
+    if not check_evidence.check(estate_exact_path):
+        errors.append("estate C25 with exact sampleHostsCount/sampleSessionsCount should be refused by schema")
+
     bad_estate_small = json.loads(json.dumps(base_c25))
     bad_estate_small["source"] = "estate"
     bad_estate_small["consent"] = True
+    bad_estate_small["environment"].pop("sampleHostsCount", None)
+    bad_estate_small["environment"].pop("sampleSessionsCount", None)
     bad_estate_small["environment"]["sampleHostsBand"] = "1-2"
     bad_estate_small["environment"]["sampleSessionsBand"] = "3-9"
     estate_small_path = Path(tmp) / f"{bad_estate_small['id']}.json"

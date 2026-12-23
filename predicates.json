@@ -1,0 +1,293 @@
+{
+  "schema": "avd-assess-predicates/v1",
+  "predicates": [
+    {
+      "id": "cpu.headroom-resize.p95",
+      "claimRef": "ref:advisor-vm-rightsize#user-facing-targets",
+      "scope": "run",
+      "role": "target",
+      "metric": "cpuPct",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 40,
+      "unit": "percent",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "version": "1.0.0",
+      "source": "gold-standards.yaml"
+    },
+    {
+      "id": "cpu.p95.good",
+      "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
+      "scope": "run",
+      "role": "band",
+      "metric": "cpuPct",
+      "statistic": "p95",
+      "op": "lt",
+      "threshold": 50,
+      "unit": "percent",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "cpu.p95.group-ceiling",
+      "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
+      "scope": "group",
+      "role": "target",
+      "metric": "cpuPct",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 80,
+      "unit": "percent",
+      "minN": 20,
+      "minRuns": 5,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "multisession-density",
+        "rpa-ui-responsiveness",
+        "host-logon-storm",
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "cpu.p95.over",
+      "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
+      "scope": "run",
+      "role": "band",
+      "metric": "cpuPct",
+      "statistic": "p95",
+      "op": "gt",
+      "threshold": 80,
+      "unit": "percent",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "cpu.p95.watch",
+      "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
+      "scope": "run",
+      "role": "band",
+      "metric": "cpuPct",
+      "statistic": "p95",
+      "op": "between",
+      "threshold": [
+        50,
+        80
+      ],
+      "unit": "percent",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "input-delay.host.p95.gate",
+      "claimRef": "ref:avd-insights-use-cases#input-delay-host-100",
+      "scope": "run",
+      "role": "gate",
+      "metric": "inputDelayMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 100,
+      "unit": "ms",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "multisession-density",
+        "rpa-ui-responsiveness",
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "input-delay.host.p95.group-pass",
+      "claimRef": "ref:avd-insights-use-cases#input-delay-host-100",
+      "scope": "group",
+      "role": "gate",
+      "metric": "inputDelayMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 100,
+      "unit": "ms",
+      "minN": 20,
+      "minRuns": 5,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "multisession-density",
+        "rpa-ui-responsiveness",
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "input-delay.session.p95.good",
+      "claimRef": "ref:avd-insights-glossary#input-delay-bands",
+      "scope": "run",
+      "role": "target",
+      "metric": "inputDelayMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 150,
+      "unit": "ms",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "multisession-density",
+        "rpa-ui-responsiveness",
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "input-delay.user-expectation.p95",
+      "claimRef": "ref:session-host-sizing#input-delay-expectation",
+      "scope": "run",
+      "role": "target",
+      "metric": "inputDelayMs",
+      "statistic": "p95",
+      "op": "lt",
+      "threshold": 200,
+      "unit": "ms",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "multisession-density",
+        "rpa-ui-responsiveness",
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "gold-standards.yaml"
+    },
+    {
+      "id": "pql.p95.over",
+      "claimRef": "ref:perfmon-troubleshooting#pql-per-processor",
+      "scope": "run",
+      "role": "band",
+      "metric": "pqlPerCore",
+      "statistic": "p95",
+      "op": "gte",
+      "threshold": 2.0,
+      "unit": "ratio",
+      "minN": 20,
+      "requireNonDegenerate": false,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "rtt.p95.gate",
+      "claimRef": "ref:avd-prerequisites#rtt-under-150",
+      "scope": "run",
+      "role": "gate",
+      "metric": "rttMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 150,
+      "unit": "ms",
+      "minN": 20,
+      "requireNonDegenerate": true,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "rtt.p95.group-pass",
+      "claimRef": "ref:avd-prerequisites#rtt-under-150",
+      "scope": "group",
+      "role": "gate",
+      "metric": "rttMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 150,
+      "unit": "ms",
+      "minN": 20,
+      "minRuns": 5,
+      "requireNonDegenerate": true,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    },
+    {
+      "id": "rtt.p95.ideal",
+      "claimRef": "ref:avd-insights-use-cases#rtt-ideal-100-poor-200",
+      "scope": "run",
+      "role": "ideal",
+      "metric": "rttMs",
+      "statistic": "p95",
+      "op": "lte",
+      "threshold": 100,
+      "unit": "ms",
+      "minN": 20,
+      "requireNonDegenerate": true,
+      "minWindowHoursByTier": {
+        "observational": 168,
+        "synthetic": 0.25
+      },
+      "profiles": [
+        "insights-observational"
+      ],
+      "version": "1.0.0",
+      "source": "baselines.yaml"
+    }
+  ]
+}

@@ -61,6 +61,20 @@ entries:
     standing: candidate
     since: 2026-10-20
     why: Advisor's published target for a smaller size on a user-facing workload (P95 CPU 40% or less); used as the floor of the good band in the baseline profile. Not AVD-specific and not yet checked against a multi-session host.
+    predicates:
+      - id: cpu.headroom-resize.p95
+        claimRef: ref:advisor-vm-rightsize#user-facing-targets
+        scope: run
+        role: target
+        metric: cpuPct
+        statistic: p95
+        op: lte
+        threshold: 40
+        unit: percent
+        minN: 20
+        requireNonDegenerate: false
+        minWindowHoursByTier: {observational: 168, synthetic: 0.25}
+        version: 1.0.0
   - metric: memory-headroom-after-resize
     claim: ref:advisor-vm-rightsize#user-facing-targets
     standing: candidate
@@ -71,3 +85,18 @@ entries:
     standing: candidate
     since: 2026-10-20
     why: The sizing guide's outer bound (users expect under 200 ms); the Insights bands stay the reference for grading a session.
+    predicates:
+      - id: input-delay.user-expectation.p95
+        claimRef: ref:session-host-sizing#input-delay-expectation
+        scope: run
+        role: target
+        metric: inputDelayMs
+        statistic: p95
+        op: lt
+        threshold: 200
+        unit: ms
+        minN: 20
+        requireNonDegenerate: false
+        minWindowHoursByTier: {observational: 168, synthetic: 0.25}
+        profiles: [multisession-density, rpa-ui-responsiveness, insights-observational]
+        version: 1.0.0

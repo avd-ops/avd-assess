@@ -1,5 +1,5 @@
 {
-  "schema": "avd-assessment/v1",
+  "schema": "avd-assessment/v2",
   "estate": "est-0a1b2c3d",
   "generatedUtc": "2026-10-20T10:00:00Z",
   "producer": { "name": "avd_current_state_assess.ps1", "version": "1.0.0" },
@@ -18,10 +18,10 @@
   ],
   "planes": {
     "azure": { "score": 0.875, "coverage": 1, "pass": 1, "warn": 1, "gap": 0, "unknown": 0, "notApplicable": 0 },
-    "entra": { "score": null, "coverage": 0, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 },
-    "intune": { "score": null, "coverage": 0, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 },
-    "m365": { "score": null, "coverage": 0, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 },
-    "power-platform": { "score": null, "coverage": 0, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 }
+    "entra": { "score": null, "coverage": null, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 },
+    "intune": { "score": null, "coverage": null, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 },
+    "m365": { "score": null, "coverage": null, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 },
+    "power-platform": { "score": null, "coverage": null, "pass": 0, "warn": 0, "gap": 0, "unknown": 0, "notApplicable": 0 }
   },
   "decisions": [
     { "decision": "identity", "readiness": "decidable-with-intake", "status": "supported" },

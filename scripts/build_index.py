@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Builds index.json (contract C20, avd-assess-index/v1) from references/, observations/ and gaps/,
 map.json (avd-assess-map/v1) from pillars.yaml, dimensions.yaml, baselines.yaml, use-cases.yaml and
-gold-standards.yaml, endpoints.json (avd-assess-endpoints/v1) from endpoints.yaml, and security-review.json
-(avd-assess-security-review/v1) from security-review.yaml, so readers need no YAML parser. --check fails
-when any of them is stale.
+gold-standards.yaml, predicates.json (avd-assess-predicates/v1) from structured predicates blocks in
+baselines.yaml and gold-standards.yaml, endpoints.json (avd-assess-endpoints/v1) from endpoints.yaml,
+and security-review.json (avd-assess-security-review/v1) from security-review.yaml, so readers need no
+YAML parser. --check fails when any of them is stale.
 
 Personal project, not for production, as is; not affiliated with the author's employer,
 Liquidware or Microsoft.
@@ -18,6 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "index.json"
 MAP = ROOT / "map.json"
+PREDICATES = ROOT / "predicates.json"
 SECURITY = ROOT / "security-review.json"
 ENDPOINTS = ROOT / "endpoints.json"
 # Where a probe can run, and the lists each vantage judges, in the order views are written.
@@ -63,6 +65,15 @@ def build():
     return json.dumps(doc, indent=2, ensure_ascii=True) + "\n"
 
 
+def _strip_predicates(node):
+    """Removes inline predicates blocks so map.json keeps its existing v1 shape and idPaths."""
+    if isinstance(node, dict):
+        return {k: _strip_predicates(v) for k, v in node.items() if k != "predicates"}
+    if isinstance(node, list):
+        return [_strip_predicates(item) for item in node]
+    return node
+
+
 def build_map():
     """The map as one document: the pillars and every row, baseline, persona and registry entry, as written."""
     def read(name):
@@ -73,12 +84,38 @@ def build_map():
         "pillars": read("pillars.yaml").get("pillars", []),
         "landingZone": dims.get("landingZone", {}),
         "dimensions": dims.get("dimensions", []),
-        "baselines": {k: v for k, v in read("baselines.yaml").items() if k != "schema"},
+        "baselines": _strip_predicates({k: v for k, v in read("baselines.yaml").items() if k != "schema"}),
         "useCases": read("use-cases.yaml").get("entries", []),
-        "goldStandards": read("gold-standards.yaml").get("entries", []),
+        "goldStandards": _strip_predicates(read("gold-standards.yaml").get("entries", [])),
         "benchmarks": read("benchmarks/profiles.yaml").get("profiles", []),
         "designTracks": {k: v for k, v in read("tracks.yaml").items() if k != "schema"},
     }
+    return json.dumps(doc, indent=2, ensure_ascii=True, default=str) + "\n"
+
+
+def build_predicates():
+    """Compiles structured predicates blocks from baselines.yaml and gold-standards.yaml."""
+    def collect(node, source, out):
+        if isinstance(node, dict):
+            preds = node.get("predicates")
+            if isinstance(preds, list):
+                for p in preds:
+                    entry = dict(p)
+                    entry["source"] = source
+                    out.append(entry)
+            for k, v in node.items():
+                if k != "predicates":
+                    collect(v, source, out)
+        elif isinstance(node, list):
+            for item in node:
+                collect(item, source, out)
+
+    items = []
+    for name in ("baselines.yaml", "gold-standards.yaml"):
+        data = yaml.safe_load((ROOT / name).read_text(encoding="utf-8")) or {}
+        collect(data, name, items)
+    items.sort(key=lambda p: p["id"])
+    doc = {"schema": "avd-assess-predicates/v1", "predicates": items}
     return json.dumps(doc, indent=2, ensure_ascii=True, default=str) + "\n"
 
 
@@ -139,13 +176,19 @@ def build_security():
 
 
 def main():
-    wanted = {OUT: build(), MAP: build_map(), ENDPOINTS: build_endpoints(), SECURITY: build_security()}
+    wanted = {
+        OUT: build(),
+        MAP: build_map(),
+        PREDICATES: build_predicates(),
+        ENDPOINTS: build_endpoints(),
+        SECURITY: build_security(),
+    }
     if "--check" in sys.argv:
         stale = [p.name for p, text in wanted.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         if stale:
             print(f"RESULT FAIL {', '.join(stale)} stale; run python3 scripts/build_index.py")
             return 1
-        print("RESULT PASS index.json, map.json, endpoints.json and security-review.json are current")
+        print("RESULT PASS index.json, map.json, predicates.json, endpoints.json and security-review.json are current")
         return 0
     for p, text in wanted.items():
         p.write_text(text, encoding="utf-8", newline="\n")
