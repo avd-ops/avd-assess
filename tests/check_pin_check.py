@@ -354,8 +354,45 @@ with tempfile.TemporaryDirectory() as tmp:
     if not tam_err or "sha256 mismatch" not in tam_err:
         errors.append(f"tampered store should fail closed, got {tam_err!r}")
 
+# Bounded Wayback archive sweep caps and circuit-breaker.
+arch_refs = [{"id": f"r{i}", "url": f"https://learn.microsoft.com/azure/r{i}"} for i in range(5)]
+
+ar_rows, ar_fail, ar_stats = check_pins.bounded_archive_sweep(
+    arch_refs,
+    lambda r: ("found", f"| `{r['id']}` | `snap` | {r['url']} |"),
+)
+if len(ar_rows) != 5 or ar_fail or ar_stats != {"totalUnarchived": 5, "checked": 5, "skipped": 0, "stopReason": "complete"}:
+    errors.append(f"bounded_archive_sweep complete unexpected: rows={len(ar_rows)}, fail={ar_fail}, stats={ar_stats}")
+
+ar_rows, ar_fail, ar_stats = check_pins.bounded_archive_sweep(
+    arch_refs,
+    lambda r: ("found", r["id"]),
+    max_items=2,
+)
+if ar_rows != ["r0", "r1"] or ar_stats != {"totalUnarchived": 5, "checked": 2, "skipped": 3, "stopReason": "max_items"}:
+    errors.append(f"bounded_archive_sweep max_items unexpected: rows={ar_rows}, stats={ar_stats}")
+
+clock_vals = iter([0.0, 0.0, 50.0, 95.0])
+ar_rows, ar_fail, ar_stats = check_pins.bounded_archive_sweep(
+    arch_refs,
+    lambda r: ("found", r["id"]),
+    budget_seconds=90,
+    monotonic=lambda: next(clock_vals),
+)
+if ar_rows != ["r0", "r1"] or ar_stats != {"totalUnarchived": 5, "checked": 2, "skipped": 3, "stopReason": "budget_seconds"}:
+    errors.append(f"bounded_archive_sweep budget_seconds unexpected: rows={ar_rows}, stats={ar_stats}")
+
+outcomes = iter([("fail", "f0"), ("found", "ok1"), ("fail", "f2"), ("fail", "f3"), ("found", "never")])
+ar_rows, ar_fail, ar_stats = check_pins.bounded_archive_sweep(
+    arch_refs,
+    lambda _r: next(outcomes),
+    max_consecutive_failures=2,
+)
+if ar_rows != ["ok1"] or ar_fail != ["f0", "f2", "f3"] or ar_stats != {"totalUnarchived": 5, "checked": 4, "skipped": 1, "stopReason": "consecutive_failures"}:
+    errors.append(f"bounded_archive_sweep circuit-breaker unexpected: rows={ar_rows}, fail={ar_fail}, stats={ar_stats}")
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
     sys.exit(1)
-print("RESULT PASS (pin check retries, failures, deprecated-ref, dedup, pruning, bounded history, trusted store passed)")
+print("RESULT PASS (pin check retries, failures, deprecated-ref, dedup, pruning, bounded history, bounded archive, trusted store passed)")

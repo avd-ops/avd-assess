@@ -22,6 +22,7 @@ concurrency:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       items: ${{ steps.pins.outputs.items }}
       unchecked: ${{ steps.pins.outputs.unchecked }}
@@ -37,7 +38,7 @@ jobs:
         id: pins
         run: |
           mkdir -p out
-          python3 scripts/check_pins.py --archive --json out/drift.json --write-pin-status out/pin-status.json --write-report out/report.md
+          python3 scripts/check_pins.py --archive --archive-limit 25 --archive-budget-seconds 90 --json out/drift.json --write-pin-status out/pin-status.json --write-report out/report.md
       - name: Run full-graph hygiene audit (report-only)
         run: python3 scripts/audit_hygiene.py --json out/hygiene.json --append-report out/report.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
