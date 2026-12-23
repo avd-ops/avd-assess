@@ -522,6 +522,78 @@ if index_schema is not None:
             if not strict_v1.is_valid(clouds_scope.project_index_v1_compat(annotated)):
                 err(idx_ex_path, "v1-compat projection of annotated sample fails strict pre-Phase-1 v1 schema")
 
+# ADR 0061 additive C11/C19/C21 scoped design-analysis & waiver schema checks.
+if "current-state-facts.schema.json" in schemas:
+    c11v = Draft202012Validator(schemas["current-state-facts.schema.json"])
+    c11_base = {
+        "schema": "avd-current-state-facts/v1",
+        "estate": "est-0a1b2c3d",
+        "generatedUtc": "2026-12-22T12:00:00Z",
+        "producer": {"name": "avd_current_state_facts.ps1", "version": "1.4.0"},
+        "sources": [{"kind": "collector", "generatedUtc": "2026-12-22T12:00:00Z", "manifestSha256": "a" * 64}],
+        "subscriptions": [],
+        "validations": [],
+        "redactedValues": 0,
+        "entra": {"subscribedSkus": {"SPE_E5": 100}},
+        "isolationEdges": [{"scopeId": "hp-00000001", "sharedWithScopeId": "hp-00000002", "surface": "storage"}],
+    }
+    report(SCHEMAS / "current-state-facts.schema.json", c11v, c11_base, "adr0061 ")
+
+if "intake.schema.json" in schemas:
+    c19v = Draft202012Validator(schemas["intake.schema.json"])
+    c19_ex = load(CONTRACTS / "examples/assess/intake.example.json")
+    if c19_ex is not None:
+        scoped_c19 = copy.deepcopy(c19_ex)
+        scoped_c19["isolationClass"] = "cleanroom"
+        scoped_c19["availabilityClass"] = "standard-business"
+        scoped_c19["legacyAuthRequired"] = "entra-kerberos-only"
+        scoped_c19["scopeDeclarations"] = [{"scopeId": "hp-00000001", "isolationClass": "cleanroom", "infraPosture": "near-zero"}]
+        scoped_c19["waivers"] = [{
+            "checkId": "asm-files-private-endpoint",
+            "scopeId": "sub-1a2b3c4d",
+            "reasonCode": "third-party-equivalent",
+            "compensatingControlClass": "service-endpoints-default-deny",
+            "approverRole": "security-architect",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-22",
+            "evidenceHash": "sha256:" + ("b" * 64),
+        }]
+        report(SCHEMAS / "intake.schema.json", c19v, scoped_c19, "adr0061 ")
+        for bad_label, mutate in (
+            ("bad expiryDays", lambda d: d["waivers"][0].__setitem__("expiryDays", 45)),
+            ("free-text evidenceHash", lambda d: d["waivers"][0].__setitem__("evidenceHash", "approved by Bob")),
+        ):
+            bad_doc = copy.deepcopy(scoped_c19)
+            mutate(bad_doc)
+            if c19v.is_valid(bad_doc):
+                err(SCHEMAS / "intake.schema.json", f"C19 schema accepted invalid waiver ({bad_label})")
+
+if "assessment.schema.json" in schemas:
+    c21v = Draft202012Validator(schemas["assessment.schema.json"])
+    c21_ex = load(CONTRACTS / "examples/assess/assessment.example.json")
+    if c21_ex is not None:
+        scoped_c21 = copy.deepcopy(c21_ex)
+        scoped_c21["schema"] = "avd-assessment/v2"
+        scoped_c21["results"][0]["reason"] = "satisfied-by-alternate"
+        scoped_c21["trackFingerprint"] = "sha256:" + ("c" * 64)
+        scoped_c21["provisional"] = False
+        scoped_c21["designScopes"] = [{
+            "scopeId": "sub-1a2b3c4d",
+            "scopeKind": "sub",
+            "presetLabel": "q2-e5-near-zero",
+            "isolationClass": "standard",
+            "fixedOverheadRatio": {"ratio": 0.02, "idleMonthlyUsd": 0.5, "standing": "prior"},
+        }]
+        scoped_c21["constraintResults"] = [{
+            "ruleId": "q3-cost-risk-inversion",
+            "scopeId": "sub-1a2b3c4d",
+            "class": "tension",
+            "outcome": "conditional",
+            "waivable": True,
+            "resolutions": ["attest-waiver"],
+        }]
+        report(SCHEMAS / "assessment.schema.json", c21v, scoped_c21, "adr0061 ")
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
