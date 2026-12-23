@@ -11051,6 +11051,21 @@
       "date": "2026-10-20"
     },
     {
+      "id": "maester-v3-minimal-scope-entitlement-skips",
+      "claim": "ref:maester#readonly-entra-and-ca-whatif",
+      "verdict": "agrees",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "clouds": [
+        "commercial"
+      ],
+      "observed": "Commercial lab validation of Maester 3.0.0 (MIT core, SchemaVersion 2.1) completed in 86 seconds with MAESTER_DISABLE_TELEMETRY=1, -DisableTelemetry -SkipVersionCheck -ExcludeAffectedObjects -RedactUserIdentity AllOutputs -NonInteractive -SkipGraphConnect, and minimal read-only Microsoft Graph scopes (Policy.Read.All, Directory.Read.All). Results across 915 total tests were 54 Passed, 144 Failed, 364 Skipped, 330 NotRun, and 23 Error; skip reasons included 31 NotLicensedEntraIDP2, 2 NotLicensedEntraIDP2OrGovernance, and 1 LicensedEntraIDPremium, empirically confirming conditional entitlement reporting. In Maester 3.0.x, Install-MaesterTests is no longer required (built-in tests run from any folder), and hosts with Pester 6.x installed must import Pester 5.x before Maester.",
+      "evidence": [
+        "https://github.com/avd-ops/avd-ops/blob/8698dd33412c8e51d2f6bc5c56e0c5c471e77b6b/docs/knowledge/getting-started/near-zero-security-validation.md"
+      ],
+      "date": "2026-12-22"
+    },
+    {
       "id": "power-role-at-resource-group-scope",
       "claim": "ref:autoscale-plan#role-at-subscription",
       "verdict": "not-yet-tested",
@@ -11100,6 +11115,21 @@
         "https://github.com/avd-ops/avd-landing-zone/blob/91c7acf2924ccf3cf82458b3969c0f3fbb9db2bc/docs/design-decisions.md"
       ],
       "date": "2026-10-21"
+    },
+    {
+      "id": "prowler-azure-zero-avd-checks-commercial",
+      "claim": "ref:prowler-azure#readonly-substrate-checks",
+      "verdict": "agrees",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "clouds": [
+        "commercial"
+      ],
+      "observed": "Commercial Azure lab validation of Prowler 5.55.0 (Apache-2.0, read-only json-ocsf output) completed in 112 seconds (exit code 3, normal when FAIL findings exist) with 1,617 findings across 65 unique Azure substrate checks (575 PASS, 647 FAIL, 395 MANUAL, 0 indeterminate) covering iam (439), manual (395), entra (268), network (169), defender (146), monitor (118), keyvault (66), policy (10), and appinsights (6), and confirmed 0 Desktop Virtualization (AVD) checks. On Windows with LongPathsEnabled=0, running via uvx failed with FileNotFoundError on defender_additional_email_configured_with_a_security_contact.metadata.json due to Win32 MAX_PATH; running from a short venv succeeded cleanly.",
+      "evidence": [
+        "https://github.com/avd-ops/avd-ops/blob/8698dd33412c8e51d2f6bc5c56e0c5c471e77b6b/docs/knowledge/getting-started/near-zero-security-validation.md"
+      ],
+      "date": "2026-12-22"
     },
     {
       "id": "recovery-tiers-not-yet-tested",

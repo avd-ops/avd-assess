@@ -1,0 +1,10 @@
+id: prowler-azure-zero-avd-checks-commercial
+claim: ref:prowler-azure#readonly-substrate-checks
+verdict: agrees
+evidenceKind: operational
+replication: single
+clouds: [commercial]
+observed: Commercial Azure lab validation of Prowler 5.55.0 (Apache-2.0, read-only json-ocsf output) completed in 112 seconds (exit code 3, normal when FAIL findings exist) with 1,617 findings across 65 unique Azure substrate checks (575 PASS, 647 FAIL, 395 MANUAL, 0 indeterminate) covering iam (439), manual (395), entra (268), network (169), defender (146), monitor (118), keyvault (66), policy (10), and appinsights (6), and confirmed 0 Desktop Virtualization (AVD) checks. On Windows with LongPathsEnabled=0, running via uvx failed with FileNotFoundError on defender_additional_email_configured_with_a_security_contact.metadata.json due to Win32 MAX_PATH; running from a short venv succeeded cleanly.
+evidence:
+  - https://github.com/avd-ops/avd-ops/blob/8698dd33412c8e51d2f6bc5c56e0c5c471e77b6b/docs/knowledge/getting-started/near-zero-security-validation.md
+date: 2026-12-22
