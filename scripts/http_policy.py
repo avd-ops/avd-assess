@@ -54,8 +54,8 @@ ALLOWLISTED_GH_REPOS = frozenset({
 })
 
 LEARN_SECTIONS = (
-    "azure|cloud-computing|compliance|defender-endpoint|dynamics365|entra|fslogix|graph|"
-    "intune|mem|microsoft-365|microsoftteams|power-platform|previous-versions|rest|"
+    "azure|cloud-computing|compliance|copilot|defender-endpoint|dynamics365|entra|fslogix|graph|"
+    "intune|mem|microsoft-365|microsoftteams|power-platform|previous-versions|purview|rest|"
     "security|sharepoint|surface|troubleshoot|universal-print|windows|windows-365|"
     "windows-app|windows-server"
 )
