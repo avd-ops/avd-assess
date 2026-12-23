@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests scripts/build_benchmarks.py: empty honest corpus baseline, distinct runRecordRef
-replication gate, run-level Welch's t (with df), bootstrap CI, Hedges' g, and Cliff's delta.
+"""Tests scripts/build_benchmarks.py: corpus baseline, distinct runRecordRef and explicit batchId
+replication gate, strict 1-to-1 pairing, exact Fraction paired sign-flip permutation, and inversion CI.
 
 Personal project, not for production, as is; not affiliated with the author's employer,
 Liquidware or Microsoft.
@@ -66,18 +66,19 @@ with tempfile.TemporaryDirectory() as tmp:
     dup_hash_corpus = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
     expect(dup_hash_corpus["groups"][0]["maturity"] == "pilot", "duplicate rawArtifactSha256 and estate records without clearance must stay pilot")
 
-# 2) Five distinct runRecordRefs per arm -> replicated + run-level Welch t, df, bootstrap CI, Hedges g, Cliff's delta.
+# 2) Six distinct 1-to-1 pairs across >= 3 explicit batchIds -> replicated + exact sign-flip + inversion CI.
 with tempfile.TemporaryDirectory() as tmp:
     ev = Path(tmp) / "multisession-density"
     ev.mkdir(parents=True)
 
     base_ids = []
-    for i in range(5):
+    for i in range(6):
         b = copy.deepcopy(sample)
         b["id"] = f"bm-20261209-base-{i}"
         b["experiment"] = {
             "role": "baseline",
             "factor": "wdotProfile",
+            "batchId": f"batch-{i % 3}",
             "rawArtifactSha256": f"{i:064x}",
             "runRecordRef": "avd-landing-zone@" + ("a" * 40) + f"#run-b-{i}",
         }
@@ -86,7 +87,7 @@ with tempfile.TemporaryDirectory() as tmp:
         base_ids.append(b["id"])
         (ev / f"{b['id']}.json").write_text(json.dumps(b), encoding="utf-8")
 
-    for i in range(5):
+    for i in range(6):
         t = copy.deepcopy(sample)
         t["id"] = f"bm-20261209-treat-{i}"
         t["environment"]["wdotProfile"] = "none"
@@ -94,6 +95,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "role": "treatment",
             "pairedBaselineId": base_ids[i],
             "factor": "wdotProfile",
+            "batchId": f"batch-{i % 3}",
             "rawArtifactSha256": f"{i + 10:064x}",
             "runRecordRef": "avd-landing-zone@" + ("a" * 40) + f"#run-t-{i}",
         }
@@ -103,16 +105,50 @@ with tempfile.TemporaryDirectory() as tmp:
 
     syn = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
     expect(len(syn["groups"]) == 2, f"expected 2 groups, got {len(syn['groups'])}")
-    expect(all(g["maturity"] == "replicated" and g["distinctRunCount"] == 5 for g in syn["groups"]), "5 distinct runRecordRefs should reach replicated")
+    expect(all(g["maturity"] == "replicated" and g["distinctRunCount"] == 6 for g in syn["groups"]), "6 distinct runs across 3 batchIds should reach replicated")
     expect(len(syn["pairedComparisons"]) == 1, f"expected 1 arm-level comparison, got {len(syn['pairedComparisons'])}")
     pc = syn["pairedComparisons"][0]
     expect(pc["statisticalStatus"] == "replicated-comparison", f"got {pc['statisticalStatus']}")
+    expect(pc["pairCount"] == 6 and pc["distinctBatchCount"] == 3, f"unexpected pair/batch counts: {pc}")
     cpu_p95 = pc["comparisons"]["cpuPct"]["p95"]
-    expect("welchZ" not in cpu_p95, "welchZ must not be present")
-    for req in ("welchT", "df", "bootstrapDiffCi95", "hedgesG", "cliffsDelta"):
-        expect(req in cpu_p95, f"missing run-level stat {req}")
-    expect(cpu_p95["df"] <= 8.0 and cpu_p95["welchT"] > 0, f"unexpected t/df: {cpu_p95}")
-    expect(cpu_p95["cliffsDelta"] == 1.0, f"expected complete separation Cliff's delta=1.0, got {cpu_p95['cliffsDelta']}")
+    expect("welchZ" not in cpu_p95 and "bootstrapDiffCi95" not in cpu_p95, "legacy unpaired/bootstrap keys must not be present")
+    for req in ("pairCount", "signFlipP", "meanDiff", "medianDiff", "zeroTies", "inversionCi95", "ciContiguous"):
+        expect(req in cpu_p95, f"missing paired stat {req}")
+    expect(cpu_p95["signFlipP"] == 0.03125, f"expected exact N=6 p=0.03125, got {cpu_p95['signFlipP']}")
+    expect(cpu_p95["inversionCi95"] is not None, "expected finite inversion CI at N=6")
+
+# 3) Six distinct runs WITHOUT explicit batchIds stay pilot (no fake prefix parsing).
+with tempfile.TemporaryDirectory() as tmp:
+    ev = Path(tmp) / "multisession-density"
+    ev.mkdir(parents=True)
+    for i in range(6):
+        nb = copy.deepcopy(sample)
+        nb["id"] = f"bm-20261209-nobatch-{i}"
+        nb["experiment"] = {
+            "role": "baseline",
+            "factor": "wdotProfile",
+            "rawArtifactSha256": f"{i + 20:064x}",
+            "runRecordRef": "avd-landing-zone@" + ("a" * 40) + f"#run-nb-{i}",
+        }
+        (ev / f"{nb['id']}.json").write_text(json.dumps(nb), encoding="utf-8")
+    nb_corpus = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
+    expect(nb_corpus["groups"][0]["maturity"] == "pilot", "runs without >= 3 explicit batchIds must stay pilot")
+
+# 4) Duplicate pairedBaselineId produces invalid-pairing status.
+with tempfile.TemporaryDirectory() as tmp:
+    ev = Path(tmp) / "multisession-density"
+    ev.mkdir(parents=True)
+    b = copy.deepcopy(sample)
+    b["id"] = "bm-20261209-one-base"
+    b["experiment"] = {"role": "baseline", "factor": "wdotProfile", "rawArtifactSha256": "e" * 64, "runRecordRef": "r@" + "a" * 40 + "#run-ob"}
+    (ev / f"{b['id']}.json").write_text(json.dumps(b), encoding="utf-8")
+    for i in range(2):
+        t = copy.deepcopy(sample)
+        t["id"] = f"bm-20261209-dup-t-{i}"
+        t["experiment"] = {"role": "treatment", "pairedBaselineId": b["id"], "factor": "wdotProfile", "rawArtifactSha256": f"{i + 30:064x}", "runRecordRef": "r@" + "a" * 40 + f"#run-dt-{i}"}
+        (ev / f"{t['id']}.json").write_text(json.dumps(t), encoding="utf-8")
+    inv = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
+    expect(any(p["statisticalStatus"] == "invalid-pairing" for p in inv["pairedComparisons"]), "duplicate pairedBaselineId must report invalid-pairing")
 
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))

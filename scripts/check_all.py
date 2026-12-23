@@ -37,6 +37,7 @@ CHECKS = [
     ["tests/check_routing.py"],
     ["tests/check_bundle.py"],
     ["tests/check_sot_verifier.py"],
+    ["tests/check_math.py"],
 ]
 
 failed = []

@@ -1,0 +1,84 @@
+{
+  "tolerance": 1e-6,
+  "quantileHf7": [
+    { "name": "even-median", "values": [10, 20, 30, 40], "qNum": 50, "expected": 25.0 },
+    { "name": "even-q25", "values": [10, 20, 30, 40], "qNum": 25, "expected": 17.5 },
+    { "name": "even-q75", "values": [10, 20, 30, 40], "qNum": 75, "expected": 32.5 },
+    { "name": "odd-p95-shortcircuit-with-inf", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, "inf"], "qNum": 95, "expected": 20.0 }
+  ],
+  "iqrHf7": [
+    { "name": "four-points", "values": [10, 20, 30, 40], "expected": 15.0 },
+    { "name": "single-point", "values": [42], "expected": 0.0 }
+  ],
+  "popoviciu": [
+    { "name": "even-n-2", "range": 10.0, "n": 2, "expected": 7.0710678118654755 },
+    { "name": "odd-n-3", "range": 10.0, "n": 3, "expected": 5.773502691896258 },
+    { "name": "even-n-6", "range": 10.0, "n": 6, "expected": 5.477225575051661 }
+  ],
+  "censoring": [
+    { "name": "n20-m1-p95-censored", "n": 20, "mCensored": 1, "qNum": 95, "expected": false },
+    { "name": "n21-m1-p95-identifiable", "n": 21, "mCensored": 1, "qNum": 95, "expected": true },
+    { "name": "n100-m1-p99-censored", "n": 100, "mCensored": 1, "qNum": 99, "expected": false },
+    { "name": "n101-m1-p99-identifiable", "n": 101, "mCensored": 1, "qNum": 99, "expected": true }
+  ],
+  "pairedSignFlip": [
+    {
+      "name": "n5-floor",
+      "baseline": [10, 10, 10, 10, 10],
+      "treatment": [11, 12, 13, 14, 15],
+      "expectedP": 0.0625,
+      "expectedZeroTies": 0,
+      "expectedCi": null
+    },
+    {
+      "name": "n6-floor",
+      "baseline": [10, 10, 10, 10, 10, 10],
+      "treatment": [11, 12, 13, 14, 15, 16],
+      "expectedP": 0.03125,
+      "expectedZeroTies": 0,
+      "expectedCi": { "low": 1.0, "high": 6.0 }
+    },
+    {
+      "name": "n6-one-zero-tie",
+      "baseline": [10, 10, 10, 10, 10, 10],
+      "treatment": [10, 11, 12, 13, 14, 15],
+      "expectedP": 0.0625,
+      "expectedZeroTies": 1,
+      "expectedCi": { "low": 0.0, "high": 5.0 }
+    },
+    {
+      "name": "n7-one-zero-tie",
+      "baseline": [10, 10, 10, 10, 10, 10, 10],
+      "treatment": [10, 11, 12, 13, 14, 15, 16],
+      "expectedP": 0.03125,
+      "expectedZeroTies": 1,
+      "expectedCi": { "low": 1.0, "high": 5.0 }
+    },
+    {
+      "name": "n8-one-zero-tie",
+      "baseline": [10, 10, 10, 10, 10, 10, 10, 10],
+      "treatment": [10, 11, 12, 13, 14, 15, 16, 17],
+      "expectedP": 0.015625,
+      "expectedZeroTies": 1,
+      "expectedCi": { "low": 1.3333333333333333, "high": 5.666666666666667 }
+    }
+  ],
+  "holm": [
+    { "name": "three-endpoints", "pValues": [0.01, 0.04, 0.03], "expected": [0.03, 0.06, 0.06] },
+    { "name": "n7-tie-fails-m3", "pValues": [0.03125, 0.03125, 0.03125], "expected": [0.09375, 0.09375, 0.09375] },
+    { "name": "n8-tie-passes-m3", "pValues": [0.015625, 0.015625, 0.015625], "expected": [0.046875, 0.046875, 0.046875] }
+  ],
+  "clopperPearson": [
+    { "name": "k0-n5", "k": 0, "n": 5, "alpha": 0.05, "expected": 0.0 },
+    { "name": "k5-n5", "k": 5, "n": 5, "alpha": 0.05, "expected": 0.5492802716530589 },
+    { "name": "k6-n6", "k": 6, "n": 6, "alpha": 0.05, "expected": 0.6069622310029172 },
+    { "name": "k7-n7", "k": 7, "n": 7, "alpha": 0.05, "expected": 0.6518363458612214 }
+  ],
+  "spearman": [
+    { "name": "perfect-positive", "x": [1, 2, 3, 4], "y": [10, 20, 30, 40], "expected": 1.0 },
+    { "name": "zero-variance", "x": [5, 5, 5], "y": [1, 2, 3], "expected": null }
+  ],
+  "krippendorffOrdinal": [
+    { "name": "perfect-agreement", "matrix": [[1, 2, 3, 4], [1, 2, 3, 4]], "expected": 1.0 }
+  ]
+}

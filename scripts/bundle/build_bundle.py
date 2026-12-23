@@ -42,9 +42,10 @@ INCLUDE = [
     "contracts/c26-bindings.json",
     "contracts/gpu-skus.json", "contracts/estate-views.json",
     "contracts/schemas/*.json", "evidence/schema.json", "contracts/examples/**",
-    "methods/*.md", "gaps/*.md", "recipes/*.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
+    "methods/*.md", "gaps/*.md", "recipes/*.md", "docs/math-spec.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
-    "tools/ingest_pin_status.py", "tools/c36_validators.py", "tools/verify_sot_claims.py",
+    "tools/ingest_pin_status.py", "tools/c36_validators.py", "tools/verify_sot_claims.py", "tools/verify_math.py",
+    "tests/fixtures/math/golden-vectors.json",
     "tests/public-ids.txt", "tests/public-ipv4.txt",
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and
