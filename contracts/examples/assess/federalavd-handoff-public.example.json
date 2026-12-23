@@ -1,0 +1,38 @@
+{
+  "schema": "federalavd-handoff/v1",
+  "exportMode": "public-redacted",
+  "federalAvdRef": "83fd7b29e25311a0761f48c06b45209946de55cf",
+  "path": "standard",
+  "cloud": "commercial",
+  "identitySolution": "EntraKerberos-CloudOnly",
+  "isLab": true,
+  "deployedAtUtc": "2026-12-23T18:00:00Z",
+  "teardownDeadlineUtc": "2026-12-24T18:00:00Z",
+  "externalAttachEligible": true,
+  "automatedHostPool": false,
+  "outputs": {
+    "hostPoolResourceId": "/subscriptions/<id-1>/resourceGroups/<rg-1>/providers/Microsoft.DesktopVirtualization/hostPools/<pool-1>",
+    "workspaceResourceId": "/subscriptions/<id-1>/resourceGroups/<rg-2>/providers/Microsoft.DesktopVirtualization/workspaces/<ws-1>",
+    "hostResourceGroupId": "/subscriptions/<id-1>/resourceGroups/<rg-3>",
+    "vnetResourceId": "/subscriptions/<id-1>/resourceGroups/<rg-4>/providers/Microsoft.Network/virtualNetworks/<vnet-1>",
+    "subnetResourceIds": [
+      "/subscriptions/<id-1>/resourceGroups/<rg-4>/providers/Microsoft.Network/virtualNetworks/<vnet-1>/subnets/<subnet-1>"
+    ],
+    "logAnalyticsWorkspaceResourceId": "/subscriptions/<id-1>/resourceGroups/<rg-5>/providers/Microsoft.OperationalInsights/workspaces/<law-1>",
+    "fslogixLocalProfileStorageAccountResourceIds": [],
+    "createdResourceGroups": [
+      "<rg-1>",
+      "<rg-2>",
+      "<rg-3>",
+      "<rg-4>",
+      "<rg-5>"
+    ],
+    "subscriptionIds": [
+      "<id-1>"
+    ],
+    "roleAssignmentIds": [],
+    "policyAssignmentIds": [],
+    "policyDefinitionIds": [],
+    "labRunId": "lab-20261223-001"
+  }
+}
