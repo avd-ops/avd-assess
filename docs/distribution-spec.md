@@ -153,7 +153,7 @@ One semantic version for the whole bundle, `MAJOR.MINOR.PATCH`, starting at `1.0
 
 ## 7. Release process
 
-1. **Release PR** (a session may open it): runs `diff_bundle.py` against the last release and states the version and the notes. No version file to edit; the tag carries it.
+1. **Rolling Release PR (`.github/workflows/release-pr.yml`):** On merges to `main`, `scripts/bundle/prepare_release_pr.py` runs `tools/diff_bundle.py` against the latest attested release and opens or updates a single rolling PR on `chore/release-prepare` (recording `.github/release-state.json` outside the published bundle) with the computed semver bump and leak-scanned diff notes. Merging that PR posts the exact tag command below -- or, if optional `RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY` secrets are configured, pushes the annotated tag via the scoped App token so `release.yml` fires automatically. No version file inside the bundle is edited; the tag carries it.
 2. **The owner tags** from Cloud Shell after merging, with a block like:
 
    ```powershell
