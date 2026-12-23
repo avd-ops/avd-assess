@@ -1,0 +1,13 @@
+id: azure-government-roadmap
+title: Microsoft Azure Government Product General Availability Roadmap
+url: https://learn.microsoft.com/azure/azure-government/documentation-government-product-roadmap
+pin: "Learn git_commit_id 9d03f21e0b8a7d0ee6a161d92f986fa2f574c924, updated_at 2026-12-04"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [governance, security-posture]
+notes: Verified live 2026-12-22 for ADR 0061 sovereign-enclave environment gate; AVD is GA in Azure Government Secret (DoD IL6), an air-gapped cloud outside public portal reach.
+claims:
+  - id: avd-ga-gov-and-secret
+    says: Azure Virtual Desktop is generally available across FedRAMP High, DoD IL4, DoD IL5 WI, and DoD IL6 in Azure Government Secret, an air-gapped cloud environment.
+    kind: published

@@ -8719,5 +8719,468 @@
         ]
       }
     ]
+  },
+  "designConstraints": {
+    "scopes": [
+      "est",
+      "sub",
+      "hp",
+      "cross-scope"
+    ],
+    "classes": [
+      "infeasible",
+      "ineligible",
+      "tension"
+    ],
+    "outcomes": [
+      "blocked",
+      "conditional",
+      "unresolved",
+      "allowed"
+    ],
+    "naTaxonomy": [
+      "not-applicable-structural",
+      "not-applicable-declared",
+      "satisfied-by-alternate",
+      "waived"
+    ],
+    "rules": [
+      {
+        "id": "avd-azure-local-disconnected",
+        "scope": "hp",
+        "when": [
+          {
+            "field": "hostPlacement",
+            "op": "eq",
+            "value": "azure-local"
+          },
+          {
+            "field": "connectivity",
+            "op": "eq",
+            "value": "disconnected"
+          }
+        ],
+        "class": "infeasible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "unsupported-environment",
+          "enable-alternate-control"
+        ],
+        "claims": [
+          "ref:avd-azure-local#requires-azure-broker-not-standalone",
+          "ref:azure-local-disconnected#supported-services-omit-avd"
+        ],
+        "summary": "AVD on Azure Local requires Azure-hosted brokering and is absent from disconnected operations supported services.",
+        "positiveFixture": {
+          "hostPlacement": "azure-local",
+          "connectivity": "disconnected"
+        },
+        "negativeFixture": {
+          "hostPlacement": "azure-local",
+          "connectivity": "connected"
+        }
+      },
+      {
+        "id": "sovereign-enclave-portal-gate",
+        "scope": "sub",
+        "when": [
+          {
+            "field": "isolationClass",
+            "op": "eq",
+            "value": "sovereign-enclave"
+          }
+        ],
+        "class": "infeasible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "unsupported-environment"
+        ],
+        "claims": [
+          "ref:azure-government-roadmap#avd-ga-gov-and-secret",
+          "gap:design-tracks"
+        ],
+        "summary": "AVD is GA in Azure Government Secret (DoD IL6), but the public browser portal cannot execute inside air-gapped enclaves.",
+        "positiveFixture": {
+          "isolationClass": "sovereign-enclave"
+        },
+        "negativeFixture": {
+          "isolationClass": "sovereign-usgov"
+        }
+      },
+      {
+        "id": "e7-gsa-multisession",
+        "scope": "hp",
+        "when": [
+          {
+            "field": "poolType",
+            "op": "eq",
+            "value": "pooled"
+          },
+          {
+            "field": "hostAgent",
+            "op": "eq",
+            "value": "sse-ztna-client"
+          }
+        ],
+        "class": "infeasible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "migrate-off-multisession",
+          "enable-alternate-control"
+        ],
+        "claims": [
+          "ref:gsa-known-limitations#no-multi-session",
+          "gap:design-tracks"
+        ],
+        "summary": "Windows Global Secure Access client does not support pooled multi-session AVD session hosts.",
+        "positiveFixture": {
+          "poolType": "pooled",
+          "hostAgent": "sse-ztna-client"
+        },
+        "negativeFixture": {
+          "poolType": "personal",
+          "hostAgent": "sse-ztna-client"
+        }
+      },
+      {
+        "id": "entra-only-legacy-ad-auth",
+        "scope": "hp",
+        "when": [
+          {
+            "field": "identityLane",
+            "op": "eq",
+            "value": "entra-only"
+          },
+          {
+            "field": "legacyAuthRequired",
+            "op": "eq",
+            "value": "ad-ds-ntlm-ldap"
+          }
+        ],
+        "class": "infeasible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "switch-identity-lane"
+        ],
+        "claims": [
+          "ref:avd-authentication#external-identity-requirements",
+          "ref:entra-kerberos-overview#cloud-only-supported-workloads",
+          "gap:design-tracks"
+        ],
+        "summary": "Entra-only hosts support Entra Kerberos for Azure Files and AVD SSO, but legacy AD DS, NTLM, or LDAP apps require hybrid-ad or entra-ds.",
+        "positiveFixture": {
+          "identityLane": "entra-only",
+          "legacyAuthRequired": "ad-ds-ntlm-ldap"
+        },
+        "negativeFixture": {
+          "identityLane": "entra-only",
+          "legacyAuthRequired": "entra-kerberos-only"
+        }
+      },
+      {
+        "id": "cleanroom-cloud-ai-service",
+        "scope": "sub",
+        "when": [
+          {
+            "field": "isolationClass",
+            "op": "eq",
+            "value": "cleanroom"
+          },
+          {
+            "field": "cloudOnlyServiceEnabled",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "class": "infeasible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "enable-alternate-control",
+          "unsupported-environment"
+        ],
+        "claims": [
+          "ref:azure-government-roadmap#avd-ga-gov-and-secret",
+          "gap:design-tracks"
+        ],
+        "summary": "Cleanroom zero-exfiltration boundaries cannot attach public cloud-only AI, Purview, or Sentinel Data Lake control planes.",
+        "positiveFixture": {
+          "isolationClass": "cleanroom",
+          "cloudOnlyServiceEnabled": true
+        },
+        "negativeFixture": {
+          "isolationClass": "cleanroom",
+          "cloudOnlyServiceEnabled": false
+        }
+      },
+      {
+        "id": "cleanroom-shared-edge",
+        "scope": "cross-scope",
+        "when": [
+          {
+            "field": "isolationClass",
+            "op": "eq",
+            "value": "cleanroom"
+          },
+          {
+            "field": "sharesBoundaryWithStandard",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "class": "infeasible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "isolate-shared-dependency"
+        ],
+        "claims": [
+          "ref:avd-security-guide#shared-responsibility",
+          "gap:design-tracks"
+        ],
+        "summary": "Cleanroom scope shares peering, storage, gallery, Log Analytics, DNS, CA exclusion, or subscription with a lower-isolation scope.",
+        "positiveFixture": {
+          "isolationClass": "cleanroom",
+          "sharesBoundaryWithStandard": true
+        },
+        "negativeFixture": {
+          "isolationClass": "cleanroom",
+          "sharesBoundaryWithStandard": false
+        }
+      },
+      {
+        "id": "gpu-grid-25-user-cap",
+        "scope": "hp",
+        "when": [
+          {
+            "field": "gpuVendor",
+            "op": "eq",
+            "value": "nvidia"
+          },
+          {
+            "field": "poolType",
+            "op": "eq",
+            "value": "pooled"
+          },
+          {
+            "field": "maxSessionLimit",
+            "op": "gt",
+            "value": 25
+          }
+        ],
+        "class": "ineligible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "lower-availability-goal",
+          "migrate-off-multisession"
+        ],
+        "claims": [
+          "ref:avd-gpu-acceleration#grid-license-25",
+          "ref:avd-gpu-acceleration#density-tradeoff"
+        ],
+        "summary": "Azure VM sizes with an NVIDIA GPU include a GRID license limited to 25 concurrent users; fractional GPU performance density stays empirical.",
+        "positiveFixture": {
+          "gpuVendor": "nvidia",
+          "poolType": "pooled",
+          "maxSessionLimit": 30
+        },
+        "negativeFixture": {
+          "gpuVendor": "nvidia",
+          "poolType": "pooled",
+          "maxSessionLimit": 25
+        }
+      },
+      {
+        "id": "f1-ineligible",
+        "scope": "est",
+        "when": [
+          {
+            "field": "licenseSku",
+            "op": "eq",
+            "value": "m365-f1"
+          },
+          {
+            "field": "hasWindowsClientAddOn",
+            "op": "eq",
+            "value": false
+          }
+        ],
+        "class": "ineligible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "raise-license-tier"
+        ],
+        "claims": [
+          "ref:avd-licensing#eligible-windows-client-skus",
+          "ref:m365-frontline-plans#f3-no-desktop-apps"
+        ],
+        "summary": "Microsoft 365 F1 is ineligible for Windows 10 or 11 Enterprise multi-session without Windows Enterprise E3, VDA, or RDS CAL with SA.",
+        "positiveFixture": {
+          "licenseSku": "m365-f1",
+          "hasWindowsClientAddOn": false
+        },
+        "negativeFixture": {
+          "licenseSku": "m365-f1",
+          "hasWindowsClientAddOn": true
+        }
+      },
+      {
+        "id": "f3-desktop-apps",
+        "scope": "hp",
+        "when": [
+          {
+            "field": "licenseSku",
+            "op": "eq",
+            "value": "m365-f3"
+          },
+          {
+            "field": "desktopOfficeDeployed",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "class": "ineligible",
+        "defaultOutcome": "blocked",
+        "waivable": false,
+        "resolutions": [
+          "raise-license-tier",
+          "remove-desktop-apps"
+        ],
+        "claims": [
+          "ref:m365-frontline-plans#f3-no-desktop-apps",
+          "gap:design-tracks"
+        ],
+        "summary": "Microsoft 365 F3 is AVD-eligible for Windows multi-session but excludes Microsoft 365 desktop client apps.",
+        "positiveFixture": {
+          "licenseSku": "m365-f3",
+          "desktopOfficeDeployed": true
+        },
+        "negativeFixture": {
+          "licenseSku": "m365-f3",
+          "desktopOfficeDeployed": false
+        }
+      },
+      {
+        "id": "e5-sentinel-grant-misuse",
+        "scope": "sub",
+        "when": [
+          {
+            "field": "licenseTier",
+            "op": "in",
+            "value": [
+              "e5",
+              "e7"
+            ]
+          },
+          {
+            "field": "sentinelGrantMisuseDetected",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "class": "tension",
+        "defaultOutcome": "conditional",
+        "waivable": true,
+        "resolutions": [
+          "enable-alternate-control",
+          "attest-waiver"
+        ],
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "gap:design-tracks"
+        ],
+        "summary": "Eligible M365 security tables require Sentinel enabled to use the E5 data grant; non-granted ingestion and Data Lake bill separate meters.",
+        "positiveFixture": {
+          "licenseTier": "e5",
+          "sentinelGrantMisuseDetected": true
+        },
+        "negativeFixture": {
+          "licenseTier": "e5",
+          "sentinelGrantMisuseDetected": false
+        }
+      },
+      {
+        "id": "q3-cost-risk-inversion",
+        "scope": "sub",
+        "when": [
+          {
+            "field": "licenseTier",
+            "op": "eq",
+            "value": "floor"
+          },
+          {
+            "field": "infraPosture",
+            "op": "eq",
+            "value": "enterprise"
+          }
+        ],
+        "class": "tension",
+        "defaultOutcome": "conditional",
+        "waivable": true,
+        "resolutions": [
+          "raise-license-tier",
+          "attest-waiver"
+        ],
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "ref:waf-cost-optimization-checklist#CO:08",
+          "gap:design-tracks"
+        ],
+        "summary": "Standing enterprise Azure meters paired with floor licensing require explicit attestation; regulated-itar-cui activates its regulatory catalog rather than waiving controls.",
+        "positiveFixture": {
+          "licenseTier": "floor",
+          "infraPosture": "enterprise"
+        },
+        "negativeFixture": {
+          "licenseTier": "e5",
+          "infraPosture": "enterprise"
+        }
+      },
+      {
+        "id": "near-zero-subhour-rto",
+        "scope": "sub",
+        "when": [
+          {
+            "field": "infraPosture",
+            "op": "eq",
+            "value": "near-zero"
+          },
+          {
+            "field": "availabilityClass",
+            "op": "in",
+            "value": [
+              "mission-critical-sub-hour",
+              "multi-region-active"
+            ]
+          }
+        ],
+        "class": "tension",
+        "defaultOutcome": "conditional",
+        "waivable": true,
+        "resolutions": [
+          "lower-availability-goal",
+          "attest-waiver"
+        ],
+        "claims": [
+          "obs:for-scale-curve-calibration",
+          "gap:design-tracks"
+        ],
+        "summary": "Sub-hour or multi-region active RPO/RTO goals conflict with near-zero standing cost floors; ships advisory until budget envelopes and settled C17 ledgers exist.",
+        "positiveFixture": {
+          "infraPosture": "near-zero",
+          "availabilityClass": "mission-critical-sub-hour"
+        },
+        "negativeFixture": {
+          "infraPosture": "near-zero",
+          "availabilityClass": "standard-business"
+        }
+      }
+    ]
   }
 }

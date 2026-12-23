@@ -26,3 +26,9 @@ claims:
   - id: local-smb-for-profiles
     says: FSLogix profile containers on Azure Local use an on-premises SMB share - a clustered file server on the instance, or an external SMB share on the same network for larger deployments.
     kind: guidance
+  - id: requires-azure-broker-not-standalone
+    says: Azure Virtual Desktop on Azure Local requires a connection to the Azure-hosted AVD service for brokering connections and is not supported as a standalone or Arc-enabled service outside Azure.
+    kind: published
+  - id: usgov-preview-no-portal
+    says: Azure Virtual Desktop on Azure Local for Azure Government is in preview with HCI 23H2 or newer and does not support portal provisioning.
+    kind: published

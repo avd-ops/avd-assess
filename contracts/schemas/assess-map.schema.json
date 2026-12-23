@@ -231,6 +231,37 @@
           }
         }
       }
+    },
+    "designConstraints": {
+      "type": "object",
+      "description": "Flat deterministic constraint rule table generated from constraints.yaml (methods/design-tracks.md, gap:design-tracks, avd-ops ADR 0061). Optional and additive.",
+      "properties": {
+        "scopes": {"type": "array", "items": {"enum": ["est", "sub", "hp", "cross-scope"]}},
+        "classes": {"type": "array", "items": {"enum": ["infeasible", "ineligible", "tension"]}},
+        "outcomes": {"type": "array", "items": {"enum": ["blocked", "conditional", "unresolved", "allowed"]}},
+        "naTaxonomy": {"type": "array", "items": {"enum": ["not-applicable-structural", "not-applicable-declared", "satisfied-by-alternate", "waived"]}},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "scope", "when", "class", "defaultOutcome", "waivable", "resolutions", "claims", "summary", "positiveFixture", "negativeFixture"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "scope": {"enum": ["est", "sub", "hp", "cross-scope"]},
+              "when": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "object"}},
+              "class": {"enum": ["infeasible", "ineligible", "tension"]},
+              "defaultOutcome": {"enum": ["blocked", "conditional"]},
+              "waivable": {"type": "boolean"},
+              "resolutions": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+              "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cite"}},
+              "summary": {"type": "string"},
+              "positiveFixture": {"type": "object"},
+              "negativeFixture": {"type": "object"}
+            }
+          }
+        }
+      }
     }
   }
 }

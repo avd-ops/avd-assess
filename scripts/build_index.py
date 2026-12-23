@@ -89,6 +89,7 @@ def build_map():
         "goldStandards": _strip_predicates(read("gold-standards.yaml").get("entries", [])),
         "benchmarks": read("benchmarks/profiles.yaml").get("profiles", []),
         "designTracks": {k: v for k, v in read("tracks.yaml").items() if k != "schema"},
+        "designConstraints": {k: v for k, v in read("constraints.yaml").items() if k != "schema"},
     }
     return json.dumps(doc, indent=2, ensure_ascii=True, default=str) + "\n"
 
