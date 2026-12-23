@@ -1,0 +1,321 @@
+# Behavioral, jargon-free question bank for the zero-LLM deterministic design interrogation
+# engine (avd-ops ADR 0062). Binds directly to avd-assess constraints.yaml v1 fields and
+# interrogation-aggregates.yaml fields. Every guard uses the canonical expr AST (eq, ne, in,
+# gt, gte, lt, lte, is_absent, is_unknown, is_undecided, is_unset, all, any, not, implies).
+schema: avd-assess-interrogation-questions/v1
+
+questions:
+  - id: q-isolation-class
+    scope: sub
+    tier: triage
+    loadBearing: true
+    binds: [isolationClass]
+    prompt: "Which security or sovereignty boundary governs this user group?"
+    disambiguationNote: "Air-gapped Secret enclaves cannot run the public browser portal."
+    guard: null
+    options:
+      - { id: standard, label: "Standard commercial workload", sets: { isolationClass: standard }, epistemicMeta: confirmed }
+      - { id: regulated-itar-cui, label: "Regulated ITAR/CUI workload", sets: { isolationClass: regulated-itar-cui }, epistemicMeta: confirmed }
+      - { id: sovereign-usgov, label: "Azure US Government (GCC High / DoD IL5)", sets: { isolationClass: sovereign-usgov }, epistemicMeta: confirmed }
+      - { id: cleanroom, label: "Zero-exfiltration cleanroom", sets: { isolationClass: cleanroom }, epistemicMeta: confirmed }
+      - { id: sovereign-enclave, label: "Air-gapped Secret / Top Secret enclave", sets: { isolationClass: sovereign-enclave }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Not yet confirmed with compliance", sets: { isolationClass: null }, epistemicMeta: unknown }
+    claims: [ref:azure-government-roadmap#avd-ga-gov-and-secret, gap:design-tracks]
+
+  - id: q-host-placement
+    scope: hp
+    tier: triage
+    loadBearing: true
+    binds: [hostPlacement]
+    prompt: "Where will the virtual desktop host VMs run?"
+    disambiguationNote: "On-premises Azure Local still requires Azure-hosted AVD brokering."
+    guard: null
+    options:
+      - { id: azure, label: "Azure public or US Government regions", sets: { hostPlacement: azure }, epistemicMeta: confirmed }
+      - { id: azure-local, label: "On-premises Azure Local cluster", sets: { hostPlacement: azure-local }, epistemicMeta: confirmed }
+      - { id: undecided, label: "Platform decision deferred", sets: { hostPlacement: null }, epistemicMeta: undecided }
+    claims: [ref:avd-azure-local#requires-azure-broker-not-standalone]
+
+  - id: q-connectivity-mode
+    scope: hp
+    tier: triage
+    loadBearing: true
+    binds: [connectivity]
+    prompt: "Will the cluster maintain continuous outbound connectivity to Azure control-plane endpoints?"
+    disambiguationNote: "AVD on Azure Local is absent from disconnected operations supported services."
+    guard: { field: hostPlacement, op: eq, value: azure-local }
+    options:
+      - { id: connected, label: "Connected to Azure control plane", sets: { connectivity: connected }, epistemicMeta: confirmed }
+      - { id: disconnected, label: "Fully disconnected / air-gapped", sets: { connectivity: disconnected }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Network boundary not yet verified", sets: { connectivity: null }, epistemicMeta: unknown }
+    claims: [ref:azure-local-disconnected#supported-services-omit-avd]
+
+  - id: q-pool-type
+    scope: hp
+    tier: triage
+    loadBearing: true
+    binds: [poolType]
+    prompt: "Do multiple users share the same desktop VM concurrently, or does each user need a dedicated desktop?"
+    disambiguationNote: "Shared pools reduce idle compute; dedicated VMs suit local admin or incompatible apps."
+    guard: null
+    options:
+      - { id: pooled, label: "Shared multi-session desktop pool", sets: { poolType: pooled }, epistemicMeta: confirmed }
+      - { id: personal, label: "Dedicated single-session desktop per user", sets: { poolType: personal }, epistemicMeta: confirmed }
+      - { id: undecided, label: "Pool model deferred", sets: { poolType: null }, epistemicMeta: undecided }
+    claims: [ref:caf-avd-assess#persona-to-host-pool, ref:avd-azure-local-workload#multi-session-when]
+
+  - id: q-identity-lane
+    scope: hp
+    tier: triage
+    loadBearing: true
+    binds: [identityLane]
+    prompt: "How will session host VMs join identity management?"
+    disambiguationNote: "User-only Entra Connect sync still runs on Entra-joined hosts with Entra Kerberos."
+    guard: null
+    options:
+      - { id: entra-only, label: "Cloud-only Entra ID join (no AD DS domain join)", sets: { identityLane: entra-only }, epistemicMeta: confirmed }
+      - { id: hybrid-ad, label: "Hybrid AD DS + Entra ID join", sets: { identityLane: hybrid-ad }, epistemicMeta: confirmed }
+      - { id: entra-ds, label: "Microsoft Entra Domain Services join", sets: { identityLane: entra-ds }, epistemicMeta: confirmed }
+      - { id: undecided, label: "Identity lane deferred", sets: { identityLane: null }, epistemicMeta: undecided }
+    claims: [ref:files-entra-kerberos#clients-entra-joined, gap:intake]
+
+  - id: q-legacy-auth-required
+    scope: hp
+    tier: core
+    loadBearing: true
+    binds: [legacyAuthRequired]
+    prompt: "Does any required app need on-premises AD computer objects (legacy Kerberos/NTLM/LDAP or unmigrated GPOs)?"
+    disambiguationNote: "Synced user identities alone do NOT require AD computer objects on session hosts."
+    guard: null
+    options:
+      - { id: none, label: "No - modern cloud auth only", sets: { legacyAuthRequired: none }, epistemicMeta: confirmed }
+      - { id: entra-kerberos-only, label: "Azure Files profile access via Entra Kerberos only", sets: { legacyAuthRequired: entra-kerberos-only }, epistemicMeta: confirmed }
+      - { id: ad-ds-ntlm-ldap, label: "Yes - legacy AD DS, NTLM, or LDAP required", sets: { legacyAuthRequired: ad-ds-ntlm-ldap }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Not yet confirmed with app owners", sets: { legacyAuthRequired: null }, epistemicMeta: unknown }
+    claims: [ref:entra-kerberos-overview#cloud-only-supported-workloads, ref:avd-authentication#external-identity-requirements]
+
+  - id: q-license-sku
+    scope: est
+    tier: triage
+    loadBearing: true
+    binds: [licenseSku]
+    prompt: "Which base Microsoft 365 or Windows license covers this user cohort?"
+    disambiguationNote: "M365 F1 is ineligible for Windows 10/11 Enterprise AVD without a separate Windows/VDA add-on."
+    guard: null
+    options:
+      - { id: m365-f1, label: "Microsoft 365 F1", sets: { licenseSku: m365-f1 }, epistemicMeta: confirmed }
+      - { id: m365-f3, label: "Microsoft 365 F3", sets: { licenseSku: m365-f3 }, epistemicMeta: confirmed }
+      - { id: m365-e3, label: "Microsoft 365 E3 / Business Premium", sets: { licenseSku: m365-e3 }, epistemicMeta: confirmed }
+      - { id: m365-e5, label: "Microsoft 365 E5", sets: { licenseSku: m365-e5 }, epistemicMeta: confirmed }
+      - { id: m365-e7, label: "Microsoft 365 E7", sets: { licenseSku: m365-e7 }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Licensing SKU not yet verified", sets: { licenseSku: null }, epistemicMeta: unknown }
+    claims: [ref:avd-licensing#eligible-windows-client-skus, ref:m365-frontline-plans#f3-no-desktop-apps]
+
+  - id: q-windows-client-addon
+    scope: est
+    tier: core
+    loadBearing: true
+    binds: [hasWindowsClientAddOn]
+    prompt: "Do F1-licensed users hold a separate Windows Enterprise E3, VDA, or RDS CAL with Software Assurance?"
+    disambiguationNote: "Without this add-on, F1 users cannot access Windows 10/11 Enterprise AVD pools."
+    guard: { field: licenseSku, op: eq, value: m365-f1 }
+    options:
+      - { id: has-addon, label: "Yes - covered by Windows E3 / VDA / RDS CAL+SA", sets: { hasWindowsClientAddOn: true }, epistemicMeta: confirmed }
+      - { id: no-addon, label: "No - F1 only", sets: { hasWindowsClientAddOn: false }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Add-on entitlement unverified", sets: { hasWindowsClientAddOn: null }, epistemicMeta: unknown }
+    claims: [ref:avd-licensing#eligible-windows-client-skus]
+
+  - id: q-desktop-office-deployed
+    scope: hp
+    tier: core
+    loadBearing: true
+    binds: [desktopOfficeDeployed]
+    prompt: "Do these users need desktop Word, Excel, PowerPoint, or Outlook installed inside the session?"
+    disambiguationNote: "M365 F3 permits AVD multi-session access but excludes desktop M365 client apps."
+    guard: { field: licenseSku, op: eq, value: m365-f3 }
+    options:
+      - { id: desktop-needed, label: "Yes - desktop Office apps required", sets: { desktopOfficeDeployed: true }, epistemicMeta: confirmed }
+      - { id: web-only, label: "No - web and mobile apps suffice", sets: { desktopOfficeDeployed: false }, epistemicMeta: confirmed }
+      - { id: unknown, label: "App requirement not yet confirmed", sets: { desktopOfficeDeployed: null }, epistemicMeta: unknown }
+    claims: [ref:m365-frontline-plans#f3-no-desktop-apps]
+
+  - id: q-license-tier
+    scope: est
+    tier: core
+    loadBearing: false
+    binds: [licenseTier]
+    prompt: "Which security/governance license envelope best matches the estate's entitlements?"
+    disambiguationNote: "Used for non-blocking posture tension checks such as Q3 cost-risk inversion."
+    guard: null
+    options:
+      - { id: floor, label: "Floor (F3 / BP / E3 / VDA)", sets: { licenseTier: floor }, epistemicMeta: confirmed }
+      - { id: e5, label: "Microsoft 365 E5", sets: { licenseTier: e5 }, epistemicMeta: confirmed }
+      - { id: e7, label: "Microsoft 365 E7", sets: { licenseTier: e7 }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Not yet determined", sets: { licenseTier: null }, epistemicMeta: unknown }
+    claims: [ref:sentinel-billing#sentinel-separate-azure-meters, gap:design-tracks]
+
+  - id: q-infra-posture
+    scope: sub
+    tier: core
+    loadBearing: false
+    binds: [infraPosture]
+    prompt: "Which standing Azure platform overhead posture is targeted for this landing zone?"
+    disambiguationNote: "Near-zero minimizes idle platform meters; enterprise retains always-on firewalls and hubs."
+    guard: null
+    options:
+      - { id: near-zero, label: "Near-zero consumption-first overhead", sets: { infraPosture: near-zero }, epistemicMeta: confirmed }
+      - { id: enterprise, label: "Full standing enterprise hub/firewall overhead", sets: { infraPosture: enterprise }, epistemicMeta: confirmed }
+      - { id: undecided, label: "Posture decision deferred", sets: { infraPosture: null }, epistemicMeta: undecided }
+    claims: [obs:for-scale-curve-calibration, gap:design-tracks]
+
+  - id: q-availability-class
+    scope: sub
+    tier: core
+    loadBearing: false
+    binds: [availabilityClass]
+    prompt: "If an Azure region suffers an outage, how quickly must this cohort resume work?"
+    disambiguationNote: "Sub-hour or active-active targets conflict with near-zero standing cost floors."
+    guard: null
+    options:
+      - { id: best-effort, label: "Best-effort rebuild", sets: { availabilityClass: best-effort }, epistemicMeta: confirmed }
+      - { id: standard-business, label: "Standard business hours recovery", sets: { availabilityClass: standard-business }, epistemicMeta: confirmed }
+      - { id: mission-critical-sub-hour, label: "Sub-hour regional recovery (RTO < 1 hr)", sets: { availabilityClass: mission-critical-sub-hour }, epistemicMeta: confirmed }
+      - { id: multi-region-active, label: "Multi-region active-active", sets: { availabilityClass: multi-region-active }, epistemicMeta: confirmed }
+      - { id: undecided, label: "RTO/RPO target deferred", sets: { availabilityClass: null }, epistemicMeta: undecided }
+    claims: [ref:avd-multiregion-bcdr#active-active-vs-passive, gap:reliability-scope]
+
+  - id: q-host-agent-gsa
+    scope: hp
+    tier: core
+    loadBearing: true
+    binds: [hostAgent]
+    prompt: "Will the Windows Global Secure Access (SSE/ZTNA) client be installed inside the session host?"
+    disambiguationNote: "Windows Global Secure Access client does not support pooled multi-session AVD hosts."
+    guard: { field: poolType, op: eq, value: pooled }
+    options:
+      - { id: gsa-enabled, label: "Yes - SSE/ZTNA client (GSA) on hosts", sets: { hostAgent: sse-ztna-client }, epistemicMeta: confirmed }
+      - { id: no-gsa, label: "No - standard Defender/no ZTNA tunnel client on hosts", sets: { hostAgent: none }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Host agent stack not yet confirmed", sets: { hostAgent: null }, epistemicMeta: unknown }
+    claims: [ref:gsa-known-limitations#no-multi-session, gap:security-agents-scope]
+
+  - id: q-cloud-only-service
+    scope: sub
+    tier: core
+    loadBearing: true
+    binds: [cloudOnlyServiceEnabled]
+    prompt: "Will this boundary attach public cloud-only AI, Purview, or Sentinel Data Lake control planes?"
+    disambiguationNote: "Zero-exfiltration cleanrooms cannot attach public cloud-only control planes."
+    guard: { field: isolationClass, op: eq, value: cleanroom }
+    options:
+      - { id: enabled, label: "Yes - attach cloud-only AI/governance services", sets: { cloudOnlyServiceEnabled: true }, epistemicMeta: confirmed }
+      - { id: disabled, label: "No - strictly isolated inside boundary", sets: { cloudOnlyServiceEnabled: false }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Control-plane attachment unverified", sets: { cloudOnlyServiceEnabled: null }, epistemicMeta: unknown }
+    claims: [gap:design-tracks]
+
+  - id: q-cleanroom-shared-edge
+    scope: cross-scope
+    tier: core
+    loadBearing: true
+    binds: [sharesBoundaryWithStandard]
+    prompt: "Does this cleanroom share peering, storage, gallery, Log Analytics, DNS, CA exclusions, or a subscription with standard workloads?"
+    disambiguationNote: "Any shared edge breaks isolation-boundary integrity for a cleanroom declaration."
+    guard: { field: isolationClass, op: eq, value: cleanroom }
+    options:
+      - { id: shares, label: "Yes - shares at least one boundary resource", sets: { sharesBoundaryWithStandard: true }, epistemicMeta: confirmed }
+      - { id: isolated, label: "No - fully dedicated boundary resources", sets: { sharesBoundaryWithStandard: false }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Cross-scope edges not yet inventoried", sets: { sharesBoundaryWithStandard: null }, epistemicMeta: unknown }
+    claims: [ref:avd-security-guide#shared-responsibility, gap:design-tracks]
+
+  - id: q-gpu-vendor
+    scope: hp
+    tier: core
+    loadBearing: true
+    binds: [gpuVendor]
+    prompt: "Do users require hardware GPU acceleration inside the session?"
+    disambiguationNote: "NVIDIA GPU VMs include a GRID license capped at 25 concurrent users."
+    guard: null
+    options:
+      - { id: none, label: "No - CPU-only hosts", sets: { gpuVendor: none }, epistemicMeta: confirmed }
+      - { id: nvidia, label: "Yes - NVIDIA GPU VM family", sets: { gpuVendor: nvidia }, epistemicMeta: confirmed }
+      - { id: other, label: "Yes - non-NVIDIA GPU family", sets: { gpuVendor: other }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Graphics requirement unverified", sets: { gpuVendor: null }, epistemicMeta: unknown }
+    claims: [ref:avd-gpu-acceleration#grid-license-25, ref:session-host-sizing#gpu-for-graphics]
+
+  - id: q-max-session-limit
+    scope: hp
+    tier: deep
+    loadBearing: true
+    binds: [maxSessionLimit]
+    prompt: "What maximum concurrent session limit per host is planned for this GPU pool?"
+    disambiguationNote: "NVIDIA GRID entitlement supports at most 25 concurrent users per VM."
+    guard:
+      all:
+        - { field: gpuVendor, op: eq, value: nvidia }
+        - { field: poolType, op: eq, value: pooled }
+    options:
+      - { id: cap-10, label: "Up to 10 concurrent users/host", sets: { maxSessionLimit: 10 }, epistemicMeta: confirmed }
+      - { id: cap-25, label: "Up to 25 concurrent users/host (GRID limit)", sets: { maxSessionLimit: 25 }, epistemicMeta: confirmed }
+      - { id: cap-30, label: "More than 25 concurrent users/host", sets: { maxSessionLimit: 30 }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Session cap not yet set", sets: { maxSessionLimit: null }, epistemicMeta: unknown }
+    claims: [ref:avd-gpu-acceleration#grid-license-25]
+
+  - id: q-sentinel-grant-misuse
+    scope: sub
+    tier: deep
+    loadBearing: false
+    binds: [sentinelGrantMisuseDetected]
+    prompt: "Are M365 or Entra logs being ingested into Log Analytics without Microsoft Sentinel enabled?"
+    disambiguationNote: "The M365 E5 data grant applies only when Sentinel is enabled on the workspace."
+    guard: { field: licenseTier, op: in, value: [e5, e7] }
+    options:
+      - { id: no-misuse, label: "No - Sentinel enabled or grant unused", sets: { sentinelGrantMisuseDetected: false }, epistemicMeta: confirmed }
+      - { id: misuse, label: "Yes - non-granted ingestion detected", sets: { sentinelGrantMisuseDetected: true }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Workspace routing not yet reviewed", sets: { sentinelGrantMisuseDetected: null }, epistemicMeta: unknown }
+    claims: [ref:sentinel-billing#sentinel-separate-azure-meters]
+
+  - id: q-app-multisession-compat
+    scope: hp
+    tier: core
+    loadBearing: true
+    binds: [appMultiSessionCompat]
+    prompt: "Can every required app run concurrently for multiple users on one shared Windows desktop without local admin?"
+    disambiguationNote: "Apps checking for non-Server OS strings or per-machine licenses break multi-session."
+    guard: { field: poolType, op: eq, value: pooled }
+    breakProbe:
+      predicateId: brk-non-multisession-app
+      supportsSubsetSplit: true
+      hardBreak: true
+      subsetPrompt: "Roughly how many users require the incompatible app or local admin?"
+    options:
+      - { id: compatible, label: "Yes - all required apps are compatible", sets: { appMultiSessionCompat: compatible }, epistemicMeta: confirmed }
+      - { id: subset-incompatible, label: "Most compatible, but a subset needs an incompatible app", sets: { appMultiSessionCompat: incompatible }, epistemicMeta: confirmed, triggersBreakProbe: true }
+      - { id: unknown, label: "Not yet tested on multi-session", sets: { appMultiSessionCompat: null }, epistemicMeta: unknown }
+    claims: [ref:windows-multisession-faq#reports-as-server, gap:use-case-library]
+
+  - id: q-endpoint-posture
+    scope: sub
+    tier: core
+    loadBearing: true
+    binds: [endpointPosture]
+    prompt: "Will users connect from personally owned (unmanaged BYOD) devices or organization-managed endpoints?"
+    disambiguationNote: "BYOD combined with regulated data requires tight redirection and app-protection controls."
+    guard: null
+    options:
+      - { id: managed, label: "Organization-managed compliant devices only", sets: { endpointPosture: managed }, epistemicMeta: confirmed }
+      - { id: byod, label: "Includes unmanaged personal / BYOD devices", sets: { endpointPosture: byod }, epistemicMeta: confirmed }
+      - { id: unknown, label: "Endpoint policy not yet confirmed", sets: { endpointPosture: null }, epistemicMeta: unknown }
+    claims: [ref:avd-security-guide#device-redirection, gap:endpoints-scope]
+
+  - id: q-storage-media-tier
+    scope: hp
+    tier: deep
+    loadBearing: true
+    binds: [mediaTier]
+    prompt: "Which Azure Files Provisioned v2 media tier backs profile containers?"
+    disambiguationNote: "SSD v2 caps at 102,400 IOPS / 10,340 MiB/s; HDD v2 caps at 50,000 IOPS / 5,120 MiB/s."
+    guard: { field: poolType, op: eq, value: pooled }
+    options:
+      - { id: ssd, label: "SSD (Premium / Provisioned v2 SSD)", sets: { mediaTier: ssd }, epistemicMeta: confirmed }
+      - { id: hdd, label: "HDD (Provisioned v2 HDD)", sets: { mediaTier: hdd }, epistemicMeta: confirmed }
+      - { id: undecided, label: "Storage tier deferred", sets: { mediaTier: null }, epistemicMeta: undecided }
+    claims: [ref:avd-fslogix-storage#tier-by-workload, ref:azure-files-vdi#users-per-share]
