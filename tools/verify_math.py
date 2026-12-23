@@ -152,8 +152,8 @@ def check_distribution_invariants(dist, unit=None, raw=False):
 
 
 def predicates_file_sha256(path=DEFAULT_PREDICATES):
-    """Raw SHA-256 hex digest of the immutable bundled predicates.json file bytes."""
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """Canonical LF-normalized SHA-256 hex digest of the immutable bundled predicates.json file."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load_predicates(path=DEFAULT_PREDICATES):
