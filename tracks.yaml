@@ -72,18 +72,18 @@ traps:
 priors:
   - id: for-active-max-pct
     metric: fixedOverheadRatio
-    value: 15
+    value: 5
     unit: percent
     standing: prior
-    calibration: 6-band offline Azure Retail Prices API sweep (5 to 2,500 users at 10%, 15%, 25% cutoffs) plus T+3d settled C17 standing-cost ledgers.
-    claims: [gap:design-tracks, gap:finops-scope]
+    calibration: Calibrated 2026-12-22 from 15% via 6-band centralus Retail Prices sweep (obs:for-scale-curve-calibration); pair with mandatory component-level standing-meter checks above ~200 users and T+3d settled C17 ledgers.
+    claims: [gap:design-tracks, gap:finops-scope, obs:for-scale-curve-calibration]
   - id: ear-e5-min-pct
     metric: earE5
     value: 80
     unit: percent
     standing: prior
-    calibration: Unweighted vs. severity-weighted sensitivity sweep (60%, 70%, 80%, 90%) and convergent check against Maester, LASR, and Defender Secure Score.
-    claims: [gap:design-tracks, gap:scoring]
+    calibration: Confirmed 2026-12-22 across unweighted, severity, and risk sensitivity checks (obs:for-scale-curve-calibration); pair with convergent checks against Maester, LASR, and Defender Secure Score.
+    claims: [gap:design-tracks, gap:scoring, obs:for-scale-curve-calibration]
   - id: for-idle-siem-usd
     metric: idleSiemMonthlyUsd
     value: 1

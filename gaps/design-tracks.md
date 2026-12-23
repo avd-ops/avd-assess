@@ -42,7 +42,9 @@ model, a shelfware activation ratio (`EAR_E5`), or a standing overhead ratio (`F
      excluding controls marked `not-applicable` because the operator declared a genuine third-party
      substitute (`intake.thirdPartySubstitutes`). Inactive applicable controls score `gap`.
    - `FOR` (dual bound): idle absolute-dollar floors (`<= $1/mo` SIEM, `<= $2/mo` paging,
-     `<= $10/mo` JIT recovery cold floor) plus active steady-state ratio (`<= 15%` prior).
+     `<= $10/mo` JIT recovery cold floor) plus active steady-state ratio (`<= 5%` prior, calibrated
+     2026-12-22 from 15% via `obs:for-scale-curve-calibration`, paired with mandatory
+     component-level standing-meter checks above ~200 users).
 5. **Five deterministic claim-validated traps (`gap`):**
    - `f1-ineligible`: Microsoft 365 F1 on Windows 10/11 Enterprise multi-session without VDA,
      Windows Enterprise E3, or RDS CAL with SA.
@@ -56,9 +58,11 @@ model, a shelfware activation ratio (`EAR_E5`), or a standing overhead ratio (`F
 
 ## Calibration and retirement
 
-All starting cutoffs (`FOR <= 15%`, `EAR_E5 >= 80%`, and idle dollar floors) remain
-`standing: prior` until calibrated via a 6-band offline retail-price sweep (5 to 2,500 users),
-settled C17 standing-cost ledgers, `EAR_E5` sensitivity and convergent checks against Maester,
-LASR, and Defender Secure Score, and paired `avd-benchmark` C25 A/B UX/density tax trials
-(`gap:workload-benchmark`). Changes occur only through reviewed pull requests citing logged
-observations. Retire this gap if Microsoft publishes an equivalent two-axis AVD design standard.
+All starting cutoffs (`FOR <= 5%`, `EAR_E5 >= 80%`, and idle dollar floors) remain
+`standing: prior`. Offline 6-band `centralus` calibration (`obs:for-scale-curve-calibration`,
+2026-12-22) tightened `FOR` from 15% to 5%, identified a ~59-user Q3 crossover versus the
+$21/u/mo E5-E3 commercial list delta, and confirmed `EAR_E5 >= 80%` across unweighted, severity,
+and risk weighting schemes; settled C17 ledgers and paired `avd-benchmark` C25 A/B UX/density tax
+trials (`gap:workload-benchmark`) remain pending. Changes occur only through reviewed pull
+requests citing logged observations. Retire this gap if Microsoft publishes an equivalent two-axis
+AVD design standard.

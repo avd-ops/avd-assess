@@ -1,0 +1,9 @@
+id: for-scale-curve-calibration
+claim: ref:sentinel-billing#sentinel-separate-azure-meters
+verdict: extends
+evidenceKind: design
+replication: none
+observed: A 2026-12-22 offline 6-band centralus Retail Prices sweep (5-2,500 users; live azure-mcp rates plus documented NAT GW $0.045/hr and PE $0.01/hr) found clean Near-Zero overhead at 0.01%-0.71% (0.03%-2.73% with $5/mo JIT recovery). A $91.35/mo leak slipped below 15% at 100+ users (7.74%) and Enterprise Q4 fell to 14.54% at 2,500 users; below ~59 users, Enterprise standing overhead exceeded the $21/u/mo E5-E3 list delta (11.72x at 5 users, 2.34x at 25). Tightened for-active-max-pct from 15% to 5% with mandatory component-level checks above ~200 users, and confirmed EAR_E5 >= 80% across unweighted, severity, and risk weights (100% activated vs. 0%-64.7% partial/shelfware).
+evidence:
+  - https://github.com/avd-ops/avd-ops/blob/d3c7cf492a2f57f9d592a01579638e794bdd0d0b/docs/knowledge/decisions/0058-dual-track-avd-design-and-research-framework.md
+date: 2026-12-22
