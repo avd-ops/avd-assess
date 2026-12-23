@@ -11798,6 +11798,18 @@
       "date": "2026-10-20"
     },
     {
+      "id": "win11-multisession-pilot-intune-enrollment-and-sxs",
+      "claim": "ref:intune-avd-multisession#enrollment-prerequisites",
+      "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "observed": "Live Win11 multi-session AVD pilot (Standard_D2as_v6, Entra-joined, Available, dynamic device group member, login.microsoftonline.com and graph.microsoft.com reachable) found 4 AVD SxS binaries under C:\\Program Files\\Microsoft RDInfra (rdpinit.exe, rdpshell.exe, rdpstartup.exe, rdpstartuplauncher.exe; rdpvchost.exe, rdpclipcdv.exe, rdpinputcdv.exe absent). Within a ~7-minute poll and sync window, Graph managedDevices and dsregcmd MdmUrl stayed false and TenantRestrictions (TRv2) keys had not landed despite Edge policy keys and fDisableClip=1 being present. Confirming Intune MDM enrollment and TRv2 landing requires an explicit managedDevices / MdmUrl gate.",
+      "evidence": [
+        "https://github.com/avd-ops/avd-landing-zone/blob/7bf16e4b03f54a514a365315ff2b174578b9c93f/planes/intune/docs/staff-ai-governance.md"
+      ],
+      "date": "2026-12-23"
+    },
+    {
       "id": "win11-patchmode-automatic-by-os",
       "claim": "ref:autopatch-avd#exclude-multisession",
       "verdict": "extends",
