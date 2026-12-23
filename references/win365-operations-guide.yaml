@@ -1,0 +1,14 @@
+id: win365-operations-guide
+title: Windows 365 operations guide (daily ownership, cadences, runbook templates)
+url: https://learn.microsoft.com/windows-365/enterprise/windows-365-operations-guide
+pin: "Learn git_commit_id ee9e74ba30ededdcd61af05e787fec555b0e0221, updated_at 2026-11-23"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: daily-ops-ownership
+    says: Name at least two daily owners responsible for monitoring insights, alerts, distribution-list notifications, service health, and Message Center planned changes.
+    kind: guidance
+  - id: operational-runbook-cadence
+    says: Operate a recurring daily-to-annual review cadence and adapt standardized operational runbook templates to organizational incident and recovery procedures.
+    kind: guidance

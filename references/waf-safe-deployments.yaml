@@ -1,0 +1,20 @@
+id: waf-safe-deployments
+title: Well-Architected Framework, Safe deployment practices (OE:11)
+url: https://learn.microsoft.com/azure/well-architected/operational-excellence/safe-deployments
+pin: "Learn git_commit_id f6e2afbcd70b96e8b25b4c6e25c326257539fd0a, updated_at 2026-12-18"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: progressive-exposure-rings
+    says: Use progressive exposure (canary, blue-green, or deployment-stamp rings) with multi-hour or multi-day bake times that widen across phases to cover time zones and normal usage patterns.
+    kind: guidance
+  - id: health-gated-progression
+    says: Halt rollouts immediately when workload health or user-facing indicators regress; include usage metrics so a lack of reported issues or traffic does not mask hidden failures.
+    kind: guidance
+  - id: stateful-rollback-complexity
+    says: Rolling back stateful data changes is complex and requires explicit data-handling instructions in safe-deployment procedures rather than assuming simple reversal.
+    kind: guidance
+  - id: safe-decommissioning
+    says: "Treat deletion as irreversible: validate inactivity over a full business cycle, preserve state, disable before deleting, observe a watch window, and then remove residual references."
+    kind: guidance

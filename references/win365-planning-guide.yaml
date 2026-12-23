@@ -1,0 +1,17 @@
+id: win365-planning-guide
+title: Windows 365 Enterprise planning guide (rollout phases, communications, help desk)
+url: https://learn.microsoft.com/windows-365/enterprise/planning-guide
+pin: "Learn git_commit_id 3c2a17ccae148716fcff2f949ce41dd33574605e, updated_at 2026-02-10"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: phased-rollout-smart-metrics
+    says: Roll out in phases starting with feedback-willing pilot users and placing VIPs or executives later, gated by SMART success metrics such as user satisfaction and active usage.
+    kind: guidance
+  - id: three-phase-comms
+    says: Structure communications across kickoff, pilot, and onboarding phases explaining what is changing, why, rollout timing, connection instructions, and help-desk contact details.
+    kind: guidance
+  - id: early-helpdesk-involvement
+    says: Engage tiered help-desk and support teams early with scenario-based training and a shared issue-tracking workflow before production rollout begins.
+    kind: guidance

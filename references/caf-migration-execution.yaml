@@ -1,0 +1,17 @@
+id: caf-migration-execution
+title: Cloud Adoption Framework, Migration execution (cutover, validation, stabilization)
+url: https://learn.microsoft.com/azure/cloud-adoption-framework/migration/execution-cutover
+pin: "Learn git_commit_id 03e79cb5b0c5052f4c94bd1bc1c7a152e13a2896, updated_at 2026-12-01"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: cutover-readiness
+    says: Before execution, confirm the approved migration window, advance stakeholder notice, support coverage and escalation authority, operational Azure dependencies, and change controls including emergency changes.
+    kind: guidance
+  - id: validation-five-areas
+    says: Confirm migration success across five acceptance areas - business functionality, data integrity, performance, security and access, and operational health - with critical failures blocking acceptance.
+    kind: guidance
+  - id: stabilization-and-handoff
+    says: Keep enhanced support active until stable, update operational records and runbooks, retain the source through the approved fallback period, verify retention obligations before decommissioning, and close formally.
+    kind: guidance

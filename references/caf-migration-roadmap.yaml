@@ -1,0 +1,23 @@
+id: caf-migration-roadmap
+title: Cloud Adoption Framework, Migration roadmap (waves, downtime, data path, failure plan)
+url: https://learn.microsoft.com/azure/cloud-adoption-framework/migration/roadmap-waves
+pin: "Learn git_commit_id 03e79cb5b0c5052f4c94bd1bc1c7a152e13a2896, updated_at 2026-12-01"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: migration-groups
+    says: Group dependent workloads and components that must move together, including shared services such as DNS, before sequencing migration waves.
+    kind: guidance
+  - id: wave-sequencing
+    says: Sequence migration waves by fixed business deadlines first, then value, complexity, and available delivery capacity, starting smaller and expanding as predictability improves.
+    kind: guidance
+  - id: downtime-and-data-path
+    says: Confirm acceptable downtime (planned outage versus near-zero downtime) and validate that the selected transfer path (ExpressRoute, VPN, internet, or Data Box) fits the migration window.
+    kind: guidance
+  - id: failure-plan-fallback
+    says: Define rollback criteria, decision authority, rollback feasibility or data-loss limits, and fallback period duration balancing validation needs against dual-run cost.
+    kind: guidance
+  - id: financial-alignment
+    says: Keep the migration roadmap aligned with the approved business case; material shifts in duration or cost reopen the investment review, and near-term waves track in shared plans such as Azure DevOps Boards.
+    kind: guidance
