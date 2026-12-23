@@ -24,6 +24,7 @@ CHECKS = [
     ["tests/check_constraints.py"],
     ["scripts/build_interrogation_pack.py", "--check"],
     ["tests/check_interrogation.py"],
+    ["tests/check_mode_b.py"],
     ["scripts/check_evidence.py"],
     ["scripts/build_benchmarks.py", "--check"],
     ["tests/check_benchmarks.py"],
