@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Checks the method: references, observations, gaps, the method pages, the gold-standard registry and method.json.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import re

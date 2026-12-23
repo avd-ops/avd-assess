@@ -1,6 +1,6 @@
 # Desktop DevOps: how DevOps applies to Azure Virtual Desktop, Windows 365 and Microsoft Intune
 
-> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer, Liquidware or Microsoft. Azure Virtual Desktop, Windows 365 and Microsoft Intune are trademarks of their owner.
+> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer or Microsoft. Azure Virtual Desktop, Windows 365 and Microsoft Intune are trademarks of their owner.
 
 - **Status:** Built (`methods/desktop-devops.md`, `gaps/desktop-devops-scope.md`, `references/windows-365-intune.yaml`, `method.json` v6, `contracts/fact-register.json` v6)
 - **Date:** 2026-11-02

@@ -1,6 +1,6 @@
 # Case study: Migrating standing Bicep stacks to Terraform without recreation
 
-*Personal project, not for production use. Provided as is, without warranty of any kind. Not affiliated with the author's employer, Liquidware, or Microsoft.*
+*Personal project, not for production use. Provided as is, without warranty of any kind. Not affiliated with the author's employer or Microsoft.*
 
 ## Scenario
 

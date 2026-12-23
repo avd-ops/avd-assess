@@ -2,8 +2,7 @@
 """Runs every check a pull request runs, in order, and fails if any fails. check.yml and release.yml both
 call it, so a check added here runs at every release tag too (docs/distribution-spec.md section 7).
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import subprocess
 import sys

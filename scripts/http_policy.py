@@ -10,8 +10,7 @@ Implements avd-ops/docs/sot-claim-verification-spec.md section 3.3:
   hop re-validated against policy and DNS/IP rules.
 - Explicit timeout and max response byte limits.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import ipaddress
 import re

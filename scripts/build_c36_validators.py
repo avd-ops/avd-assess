@@ -5,8 +5,7 @@ and contracts/estate-views.json.
   python3 scripts/build_c36_validators.py          # write tools/c36_validators.py
   python3 scripts/build_c36_validators.py --check  # exit 1 if out of date (CI)
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 from __future__ import annotations
 
@@ -39,8 +38,7 @@ Stdlib-only (Python 3.10+) runtime validators for foundation contract C36:
 
 Source SHA-256: {source_sha256}
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 from __future__ import annotations
 

@@ -5,8 +5,7 @@ files, removes IDs, bumps fact-register.json versions, or deletes fixtures.
 
   python3 scripts/audit_hygiene.py [--json FILE] [--write-report FILE | --append-report FILE]
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import json

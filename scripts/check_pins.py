@@ -10,8 +10,7 @@ The report is always written, with a "Could not check" section for anything a fe
 exit code is 0: drift is a to-do, not a failure. Under GitHub Actions it also writes items= (drift found)
 and unchecked= (fetches that failed) to $GITHUB_OUTPUT; the workflow closes its issue when both are 0.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import os

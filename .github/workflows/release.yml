@@ -103,7 +103,7 @@ jobs:
           prev=$(cat history/previous)
           version="${TAG#v}"
           {
-            echo "avd-assess $version, built from \`$GITHUB_SHA\`. Personal project, not for production, as is; not affiliated with the author's employer, Liquidware, ServiceNow or Microsoft."
+            echo "avd-assess $version, built from \`$GITHUB_SHA\`. Personal project, not for production, as is; not affiliated with the author's employer or Microsoft."
             echo
             echo "Check before use: \`gh attestation verify avd-assess-$version.zip -R $GH_REPO\`, then pin the SHA-256 of \`datapackage.json\` (docs/distribution-spec.md section 9)."
             echo

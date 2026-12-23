@@ -18,8 +18,7 @@ schema finding (its key is printed below) to minor, for the owner to accept at t
 dates.json ({"1.0.0": "<published ISO time>"}); with it, an ID may be removed only when it carried a
 'deprecated' mark in a release published at least 30 days before --now (the deprecation gate).
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import json

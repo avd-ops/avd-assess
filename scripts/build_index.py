@@ -6,8 +6,7 @@ baselines.yaml and gold-standards.yaml, endpoints.json (avd-assess-endpoints/v1)
 and security-review.json (avd-assess-security-review/v1) from security-review.yaml, so readers need no
 YAML parser. --check fails when any of them is stale.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import re

@@ -3,8 +3,7 @@
 
 All IPv4/IPv6 test literals are assembled dynamically so tests/check_method.py stays leak-clean.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import copy
 import io

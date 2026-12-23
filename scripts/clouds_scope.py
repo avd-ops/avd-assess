@@ -12,8 +12,7 @@ section 3.2:
 Also provides project_index_v1_compat() so strict pre-Phase-1 consumers validating against
 additionalProperties: false can read a v1 projection while upgrading their vendored schema.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import copy
 import re

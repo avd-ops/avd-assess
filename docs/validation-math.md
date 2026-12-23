@@ -1,6 +1,6 @@
 # Validation Math and Epistemic Guarantees
 
-> Personal project, not for production, as is; not affiliated with the author's employer, Liquidware, ServiceNow or Microsoft.
+> Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 
 This note explains in plain English what `avd-assess` checks mathematically and cryptographically, what each check guarantees, and what it explicitly cannot prove. It pairs with the offline citation-integrity specification in `avd-ops/docs/sot-claim-verification-spec.md`.
 

@@ -4,8 +4,7 @@
 Standard library only; no network calls. Consumes output from tools/diff_bundle.py
 and writes .github/release-state.json (outside the published bundle) plus PR metadata JSON.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 
 from __future__ import annotations

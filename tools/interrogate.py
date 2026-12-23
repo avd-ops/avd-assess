@@ -16,8 +16,7 @@ Implements:
 - Exact wave-00 pilot formula min(N, min(250, max(5, ceil(0.03 * N)))).
 - Runtime export redaction linter and optional subordinated LLM proposal validator.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 from __future__ import annotations
 

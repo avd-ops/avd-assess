@@ -4,8 +4,7 @@ in references/ with an immutable Learn pin, the map was read at the pin each cit
 (lists and notes alike), no row restates an address, only concrete names are probed, a browser probes
 only HTTPS on 443, every claim a note cites exists, and endpoints.json passes its schema (contract C20, avd-assess-endpoints/v1).
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import re

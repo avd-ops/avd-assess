@@ -3,8 +3,7 @@
 evidence/<id>.json with a PR body that closes the issue, and refuses a broken form, a file the evidence
 check refuses, a mismatched source, an unsafe id and a duplicate.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import os

@@ -11,8 +11,7 @@ file under its base name). --check also runs the release gates that need no netw
 profile, the .gitattributes guard, the leak scan, unique base names, a deterministic rebuild and the
 Python verifier.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import hashlib
@@ -231,8 +230,7 @@ def build(ref="HEAD", version="0.0.0-dev", tag=None):
         "version": version,
         "created": created,
         "homepage": "https://github.com/avd-ops/avd-assess",
-        "description": "Personal project, not for production, as is; not affiliated with the author's employer, "
-                       "Liquidware, ServiceNow or Microsoft.",
+        "description": "Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.",
         "licenses": [{"name": "MIT", "path": "LICENSE"}],
         "sources": [{"title": "Microsoft Learn and the other pinned references in index.json, linked, never copied",
                      "path": "NOTICE"}],
