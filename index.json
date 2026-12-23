@@ -1351,6 +1351,29 @@
       ]
     },
     {
+      "id": "avd-clipboard-direction",
+      "title": "Configure the clipboard transfer direction in Azure Virtual Desktop",
+      "url": "https://learn.microsoft.com/azure/virtual-desktop/clipboard-transfer-direction-data-types",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "protocol",
+        "security-posture"
+      ],
+      "notes": "Supports disabling host-to-client clipboard transfers while keeping optional plain-text client-to-host paste to reduce session data exfiltration (avd-ops Decision 0057 Plane B).",
+      "claims": [
+        {
+          "id": "directional-clipboard-policy",
+          "says": "AVD supports restricting clipboard transfer direction and data types independently between session host and client, allowing host-to-client transfers to be disabled to reduce session exfiltration while keeping optional plain-text client-to-host paste.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "avd-connection-latency",
       "title": "Analyze connection quality in Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/connection-latency",
@@ -5333,6 +5356,34 @@
       ]
     },
     {
+      "id": "entra-tenant-restrictions-v2",
+      "title": "Configure Tenant Restrictions - Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/entra/external-id/tenant-restrictions-v2",
+      "pin": "Learn git_commit_id 7c3c70aee7408cb18e99984eb799c9b5a469430f, updated_at 2026-11-24",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "identity",
+        "security-posture"
+      ],
+      "notes": "Client-side Windows Tenant Restrictions v2 enforces cross-tenant access policies without a decrypting proxy; non-Edge browsers require separate app control (avd-ops Decision 0057 Plane B).",
+      "claims": [
+        {
+          "id": "client-side-enforcement",
+          "says": "Windows Tenant Restrictions v2 enforces cross-tenant access policies on Windows and Microsoft Edge without a decrypting forward proxy.",
+          "kind": "published"
+        },
+        {
+          "id": "block-consumer-msa",
+          "says": "Blocking the consumer Microsoft Account tenant in cross-tenant access policies prevents consumer Copilot sign-in while keeping work-account Copilot Chat available; non-Edge browsers require separate app control.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
       "id": "files-ad-ds-password",
       "title": "Update the password for an AD DS storage account identity",
       "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-ad-ds-update-password",
@@ -6685,6 +6736,33 @@
       ]
     },
     {
+      "id": "m365-copilot-edp",
+      "title": "Enterprise data protection in Microsoft Copilot and Microsoft Copilot Chat",
+      "url": "https://learn.microsoft.com/copilot/plan/enterprise-data-protection",
+      "pin": "Learn git_commit_id bdd41f1297bfd5b8e71886a30ba71f49968e43d6, updated_at 2026-12-09",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "notes": "Baseline data-protection terms for work-account Microsoft 365 Copilot and Copilot Chat used inside AVD sessions (avd-ops Decision 0057 Plane B).",
+      "claims": [
+        {
+          "id": "edp-commercial-protection",
+          "says": "Prompts and responses under work accounts in Microsoft 365 Copilot and Copilot Chat are covered by Microsoft Product Terms and DPA and are not used to train foundation models.",
+          "kind": "published"
+        },
+        {
+          "id": "copilot-chat-included",
+          "says": "Web-grounded Microsoft Copilot Chat with Enterprise Data Protection is included at no extra license fee on eligible Microsoft 365 plans.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "maester",
       "title": "Maester (PowerShell security test automation framework for Microsoft 365 and Entra ID)",
       "url": "https://github.com/maester365/maester",
@@ -7312,6 +7390,56 @@
         {
           "id": "AZR-000195",
           "says": "Azure.Storage.UseReplication, a storage account on locally redundant storage lives in one zone; use zone or geo replication (Reliability, important).",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "purview-edge-inline-dlp",
+      "title": "Learn about Data Loss Prevention for Cloud Apps in Edge for Business",
+      "url": "https://learn.microsoft.com/purview/dlp-browser-dlp-learn",
+      "pin": "Learn git_commit_id 62ecaf55d1fdd9d178ddb0593ce78cdf4b54108d, updated_at 2026-12-10",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "intune"
+      ],
+      "notes": "Optional Tier 1 Purview control for managed Microsoft Edge for Business on AVD session hosts; requires E5 or E3 plus Purview Suite (avd-ops Decision 0057 Plane B).",
+      "claims": [
+        {
+          "id": "inline-edge-dlp",
+          "says": "Purview inline DLP in Microsoft Edge for Business inspects and blocks or audits sensitive text and file uploads to supported managed and unmanaged AI web apps without Purview device onboarding.",
+          "kind": "published"
+        },
+        {
+          "id": "unmanaged-app-scope-limits",
+          "says": "Coverage is limited to the documented unmanaged AI app list and managed Edge browsers, so non-listed AI domains and alternative browsers still require hostname blocking and app control.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "purview-m365-copilot-dlp",
+      "title": "Microsoft Purview DLP for Microsoft 365 Copilot and Cowork",
+      "url": "https://learn.microsoft.com/purview/dlp-microsoft365-copilot-location-learn-about",
+      "pin": "Learn git_commit_id 87eb554fcdb207c085d9bfc865120e16cc31be76, updated_at 2026-12-09",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "notes": "Optional Tier 1 Purview control protecting sensitive or labeled content inside approved Microsoft 365 Copilot and Copilot Chat sessions (avd-ops Decision 0057 Plane B).",
+      "claims": [
+        {
+          "id": "copilot-dlp-location",
+          "says": "Microsoft Purview provides a dedicated Microsoft 365 Copilot and Copilot Chat DLP policy location to prevent processing sensitive or sensitivity-labeled items inside Copilot experiences.",
           "kind": "published"
         }
       ]

@@ -1,0 +1,13 @@
+id: avd-clipboard-direction
+title: Configure the clipboard transfer direction in Azure Virtual Desktop
+url: https://learn.microsoft.com/azure/virtual-desktop/clipboard-transfer-direction-data-types
+pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [protocol, security-posture]
+notes: Supports disabling host-to-client clipboard transfers while keeping optional plain-text client-to-host paste to reduce session data exfiltration (avd-ops Decision 0057 Plane B).
+claims:
+  - id: directional-clipboard-policy
+    says: AVD supports restricting clipboard transfer direction and data types independently between session host and client, allowing host-to-client transfers to be disabled to reduce session exfiltration while keeping optional plain-text client-to-host paste.
+    kind: published

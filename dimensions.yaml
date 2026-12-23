@@ -2665,4 +2665,16 @@ dimensions:
       says: Where machines are already Arc-enabled, query Microsoft.HybridCompute/machines in Resource Graph for OS and hardware facts, attach the Azure Monitor Agent for logs, and use Connected Machine agent Run command (1.33 or later) for zero-inbound script execution at no control-plane fee; use agentless discovery exports and VDI broker collectors when Arc is not deployed or when reading broker collections and profiles.
     measure: fact
     landingZone: []
+  - id: security.staff-ai-copilot-governance
+    area: security
+    pillar: security-posture
+    title: Staff AI and Microsoft 365 Copilot governance on session hosts
+    decides: Which sanctioned AI service staff use inside AVD sessions and how Entra, Edge for Business, RDP redirection, screen capture protection, and optional Purview DLP bound data egress.
+    home: {decision: proposed:hostPool.security, facts: [c11.hostPool.redirection.clipboard, c11.hostPool.redirection.drives, c11.hostPool.redirection.usb, c11.hostPool.redirection.printers, c11.hostPool.redirection.comPorts, c11.intune.multiSessionCatalogProfiles]}
+    baseline:
+      standing: published
+      claims: [ref:m365-copilot-edp#edp-commercial-protection, ref:m365-copilot-edp#copilot-chat-included, ref:entra-tenant-restrictions-v2#client-side-enforcement, ref:entra-tenant-restrictions-v2#block-consumer-msa, ref:avd-clipboard-direction#directional-clipboard-policy, ref:screen-capture-protection#host-policy, ref:purview-edge-inline-dlp#inline-edge-dlp, ref:purview-edge-inline-dlp#unmanaged-app-scope-limits, ref:purview-m365-copilot-dlp#copilot-dlp-location]
+      says: Use work-account Microsoft 365 Copilot Chat with Enterprise Data Protection as the baseline staff AI service, enforce Entra Conditional Access and client-side Windows Tenant Restrictions v2 to block consumer MSA Copilot, lock Edge for Business and directional clipboard/redirection with screen capture protection, and add Purview Copilot and Edge inline DLP where licensed.
+    measure: fact
+    landingZone: []
 

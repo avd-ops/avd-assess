@@ -1,0 +1,16 @@
+id: entra-tenant-restrictions-v2
+title: Configure Tenant Restrictions - Microsoft Entra ID
+url: https://learn.microsoft.com/entra/external-id/tenant-restrictions-v2
+pin: "Learn git_commit_id 7c3c70aee7408cb18e99984eb799c9b5a469430f, updated_at 2026-11-24"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [identity, security-posture]
+notes: Client-side Windows Tenant Restrictions v2 enforces cross-tenant access policies without a decrypting proxy; non-Edge browsers require separate app control (avd-ops Decision 0057 Plane B).
+claims:
+  - id: client-side-enforcement
+    says: Windows Tenant Restrictions v2 enforces cross-tenant access policies on Windows and Microsoft Edge without a decrypting forward proxy.
+    kind: published
+  - id: block-consumer-msa
+    says: Blocking the consumer Microsoft Account tenant in cross-tenant access policies prevents consumer Copilot sign-in while keeping work-account Copilot Chat available; non-Edge browsers require separate app control.
+    kind: guidance
