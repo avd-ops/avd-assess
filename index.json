@@ -10896,6 +10896,18 @@
       "date": "2026-10-21"
     },
     {
+      "id": "avd-screen-capture-not-in-builtin-settings-catalog",
+      "claim": "ref:screen-capture-protection#host-policy",
+      "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "observed": "Live Microsoft Graph /beta/deviceManagement/configurationSettings queries showed the built-in Intune Settings Catalog exposes device_vendor_msft_policy_config_admx_terminalserver_ts_client_clipboard (_1 = disable clipboard redirection) but does not expose AVD-specific fEnableScreenCaptureProtection or directional SCClipLevel under those setting IDs; deploying AVD screen capture protection or directional clipboard restriction requires importing terminalserver-avd.admx into Intune Administrative Templates, GPO, Custom OMA-URI, or golden image registry policy.",
+      "evidence": [
+        "https://github.com/avd-ops/avd-landing-zone/blob/d179954286737c259e677c4280740bef0a51f73c/planes/intune/docs/staff-ai-governance.md"
+      ],
+      "date": "2026-12-23"
+    },
+    {
       "id": "az-rest-bap-unknown-audience",
       "claim": "ref:troubleshoot-overview#insights-or-kql",
       "verdict": "extends",
@@ -11379,6 +11391,18 @@
         "https://github.com/avd-ops/avd-landing-zone/blob/150331e37d66370438bdd7867398693eaa0935aa/docs/design-decisions.md"
       ],
       "date": "2026-10-20"
+    },
+    {
+      "id": "trv2-settings-catalog-required-children",
+      "claim": "ref:entra-tenant-restrictions-v2#client-side-enforcement",
+      "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "observed": "Live Microsoft Graph /beta/deviceManagement/configurationPolicies validation showed configuretenantrestrictions_1 requires all 7 dependent child instances (payloadcloudid, payloadtenantid, payloadpolicyid, enforcefirewall, payloadhostnamesid, payloadsubdomainsupportedhostnamesid, payloadiprangesid; minDeviceOccurrence: 1). Omitting any of the 4 optional fields (which accept \"\" or []) fails with HTTP 400 BadRequest. Live Graph also confirmed Edge DnsOverHttpsMode lives under microsoft_edgev83diff~policy~microsoft_edge_dnsoverhttpsmode with Choice child ..._dnsoverhttpsmode_off, not microsoft_edge~policy~...",
+      "evidence": [
+        "https://github.com/avd-ops/avd-landing-zone/blob/d179954286737c259e677c4280740bef0a51f73c/planes/intune/docs/staff-ai-governance.md"
+      ],
+      "date": "2026-12-23"
     },
     {
       "id": "tuning-levers-set-by-hand",

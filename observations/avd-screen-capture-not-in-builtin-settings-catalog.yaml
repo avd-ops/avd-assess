@@ -1,0 +1,9 @@
+id: avd-screen-capture-not-in-builtin-settings-catalog
+claim: ref:screen-capture-protection#host-policy
+verdict: extends
+evidenceKind: operational
+replication: single
+observed: "Live Microsoft Graph /beta/deviceManagement/configurationSettings queries showed the built-in Intune Settings Catalog exposes device_vendor_msft_policy_config_admx_terminalserver_ts_client_clipboard (_1 = disable clipboard redirection) but does not expose AVD-specific fEnableScreenCaptureProtection or directional SCClipLevel under those setting IDs; deploying AVD screen capture protection or directional clipboard restriction requires importing terminalserver-avd.admx into Intune Administrative Templates, GPO, Custom OMA-URI, or golden image registry policy."
+evidence:
+  - https://github.com/avd-ops/avd-landing-zone/blob/d179954286737c259e677c4280740bef0a51f73c/planes/intune/docs/staff-ai-governance.md
+date: '2026-12-23'

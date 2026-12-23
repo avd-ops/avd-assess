@@ -1,0 +1,9 @@
+id: trv2-settings-catalog-required-children
+claim: ref:entra-tenant-restrictions-v2#client-side-enforcement
+verdict: extends
+evidenceKind: operational
+replication: single
+observed: "Live Microsoft Graph /beta/deviceManagement/configurationPolicies validation showed configuretenantrestrictions_1 requires all 7 dependent child instances (payloadcloudid, payloadtenantid, payloadpolicyid, enforcefirewall, payloadhostnamesid, payloadsubdomainsupportedhostnamesid, payloadiprangesid; minDeviceOccurrence: 1). Omitting any of the 4 optional fields (which accept \"\" or []) fails with HTTP 400 BadRequest. Live Graph also confirmed Edge DnsOverHttpsMode lives under microsoft_edgev83diff~policy~microsoft_edge_dnsoverhttpsmode with Choice child ..._dnsoverhttpsmode_off, not microsoft_edge~policy~..."
+evidence:
+  - https://github.com/avd-ops/avd-landing-zone/blob/d179954286737c259e677c4280740bef0a51f73c/planes/intune/docs/staff-ai-governance.md
+date: '2026-12-23'
