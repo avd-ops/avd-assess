@@ -1,0 +1,9 @@
+id: aca-ingress-cors-policy-options-preflight
+claim: ref:aca-mcp-authentication#easy-auth-bearer-return401
+verdict: extends
+evidenceKind: operational
+replication: single
+observed: "Live ACA re-check of avd-swarm-mcp Mode B with ingress.corsPolicy configured to the exact 16-hex M365 widget origin (allowCredentials: false, exposeHeaders: ['Mcp-Session-Id'], maxAge: 600, no wildcard '*') confirmed ACA Envoy answers unauthenticated browser CORS preflight OPTIONS /mcp with 200 and a single matching Access-Control-Allow-Origin header before Easy Auth Return401. Unauthenticated OPTIONS /mcp from an untrusted origin returned 401 with no ACAO header, authenticated POST /mcp returned 200 with a single exact Access-Control-Allow-Origin header (no duplication with app-layer CORS), and untrusted-origin POST /mcp returned 403."
+evidence:
+  - https://github.com/avd-ops/avd-swarm/blob/101d5bd0aefe2888110f8d7ea5a1d9fdfc7077b7/templates/mcp-server/main.bicep
+date: '2026-12-23'
