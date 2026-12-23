@@ -1,0 +1,15 @@
+id: scubagear
+title: CISA ScubaGear (SCuBA security baseline assessment tool)
+url: https://github.com/cisagov/ScubaGear
+pin: https://github.com/cisagov/ScubaGear/tree/4562e288df0135b513e4b0cee821e51024a32c7c
+read: 2026-12-22
+license: CC0-1.0
+areas: [assessment]
+pillars: [security-posture, identity, governance]
+clouds: [commercial, usgov]
+notes: Verified LICENSE is CC0 1.0 Universal (public domain). Optional read-only companion for CISA SCuBA baselines; GCC High and DoD support is upstream-documented and requires independent environment verification.
+claims:
+  - id: readonly-scuba-baselines
+    says: Read-only PowerShell assessment tool checking Microsoft 365 and Entra ID configurations against CISA SCuBA security baselines across Commercial, GCC, GCC High, and DoD tenants at zero license cost.
+    kind: published
+    clouds: [commercial, usgov]
