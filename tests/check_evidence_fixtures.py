@@ -127,6 +127,23 @@ with tempfile.TemporaryDirectory() as tmp:
     if not any("non-monotonic" in p for p in check_evidence.check(bad_mono_path)):
         errors.append("non-monotonic quantiles should be refused")
 
+    # Verify M1.3 rounding-safe degeneracy and Bessel-Popoviciu checks in check_evidence.
+    bad_pop = json.loads(json.dumps(good_rep))
+    bad_pop["metrics"]["cpuPct"] = {"n": 2, "min": 10.0, "max": 20.0, "p50": 15.0, "p95": 20.0, "stddev": 9.0}
+    bad_pop_path = Path(tmp) / f"{bad_pop['id']}.json"
+    bad_pop_path.write_text(json.dumps(bad_pop), encoding="utf-8")
+    bad.append(bad_pop_path)
+    if not any("Bessel-Popoviciu" in p for p in check_evidence.check(bad_pop_path)):
+        errors.append("stddev exceeding Bessel-Popoviciu bound should be refused")
+
+    bad_mean = json.loads(json.dumps(good_rep))
+    bad_mean["metrics"]["cpuPct"] = {"n": 10, "min": 10.0, "max": 20.0, "p50": 15.0, "p95": 20.0, "mean": 25.0, "stddev": 2.0}
+    bad_mean_path = Path(tmp) / f"{bad_mean['id']}.json"
+    bad_mean_path.write_text(json.dumps(bad_mean), encoding="utf-8")
+    bad.append(bad_mean_path)
+    if not any("mean" in p and "max" in p for p in check_evidence.check(bad_mean_path)):
+        errors.append("mean > max should be refused")
+
     bad_treat = json.loads(json.dumps(good_rep))
     bad_treat["experiment"]["role"] = "treatment"
     bad_treat_path = Path(tmp) / f"{bad_treat['id']}.json"

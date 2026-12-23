@@ -19,6 +19,9 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import verify_math  # noqa: E402
+
 EVIDENCE = ROOT / "evidence"
 SCHEMA = json.loads((EVIDENCE / "schema.json").read_text(encoding="utf-8"))
 BENCHMARK_SCHEMA = json.loads((ROOT / "contracts" / "schemas" / "benchmark-result.schema.json").read_text(encoding="utf-8"))
@@ -69,19 +72,17 @@ def check_c25_stats(doc):
     for mname, mval in (doc.get("metrics") or {}).items():
         if not isinstance(mval, dict):
             continue
-        present = [(q, mval[q]) for q in QUANTILE_ORDER if q in mval]
-        for i in range(len(present) - 1):
-            q1, v1 = present[i]
-            q2, v2 = present[i + 1]
-            if v1 > v2:
-                problems.append(f"metrics/{mname}: non-monotonic quantiles ({q1}={v1} > {q2}={v2})")
-                break
-        if "p25" in mval and "p75" in mval and "iqr" in mval:
-            expected_iqr = mval["p75"] - mval["p25"]
-            if abs(mval["iqr"] - expected_iqr) > 1e-2:
-                problems.append(f"metrics/{mname}: iqr ({mval['iqr']}) does not match p75 - p25 ({expected_iqr:.4g})")
-        if "ci95" in mval and mval["ci95"]["low"] > mval["ci95"]["high"]:
-            problems.append(f"metrics/{mname}: ci95.low ({mval['ci95']['low']}) > ci95.high ({mval['ci95']['high']})")
+        unit = (
+            "ms"
+            if mname.endswith("Ms")
+            else "percent"
+            if mname.endswith("Pct")
+            else "mib"
+            if mname.endswith("MiB")
+            else None
+        )
+        for inv_err in verify_math.check_distribution_invariants(mval, unit=unit, raw=False):
+            problems.append(f"metrics/{mname}: {inv_err}")
         if maturity in {"replicated", "field-validated"}:
             if "n" not in mval:
                 problems.append(f"metrics/{mname}: replicated/field-validated evidence requires sample count 'n'")
@@ -228,7 +229,7 @@ def main(argv):
     known, metrics = known_claims(), {**EXTRA_METRICS, **registry()}
     observations, profiles = known_observations(), known_profiles()
     failed = 0
-    seen_refs, seen_hashes = {}, {}
+    seen_refs, seen_hashes, seen_paired = {}, {}, {}
     for path in paths:
         problems = check(path, known, metrics, observations, profiles)
         if not argv and not problems:
@@ -237,6 +238,7 @@ def main(argv):
                 exp = doc.get("experiment") or {}
                 ref = exp.get("runRecordRef")
                 rhash = exp.get("rawArtifactSha256")
+                pbid = exp.get("pairedBaselineId")
                 if ref and ref in seen_refs:
                     problems.append(f"duplicate experiment.runRecordRef {ref!r} (already in {seen_refs[ref]})")
                 elif ref:
@@ -245,6 +247,10 @@ def main(argv):
                     problems.append(f"duplicate experiment.rawArtifactSha256 {rhash[:12]}... (already in {seen_hashes[rhash]})")
                 elif rhash:
                     seen_hashes[rhash] = path.name
+                if pbid and pbid in seen_paired:
+                    problems.append(f"duplicate experiment.pairedBaselineId {pbid!r} (already paired in {seen_paired[pbid]})")
+                elif pbid:
+                    seen_paired[pbid] = path.name
         for p in problems:
             print(f"{path.name}: {p}")
         failed += bool(problems)

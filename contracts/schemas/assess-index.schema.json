@@ -235,7 +235,7 @@
               "replicated",
               "multi-estate"
             ],
-            "description": "Independent replication level: none (design or untested), single (one operational case or run), replicated (>=5 distinct runRecordRefs in corpus), or multi-estate (>=3 consenting estates)."
+            "description": "Independent replication level: none (design or untested), single (one operational case or run), replicated (>=5 distinct runRecordRefs in corpus), or multi-estate (>=5 consenting unlinkable estates)."
           },
           "clouds": {
             "$ref": "#/$defs/clouds"
