@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Offline, pure-stdlib mathematical verification tool for avd-assess (Phase 1).
+"""Offline, pure-stdlib mathematical verification tool for avd-assess (Phase 2 / v2).
 
-Implements canonical M1-M5 formulas from docs/math-spec.md with zero third-party
-dependencies and zero network access:
+Implements canonical M1-M5 formulas and predicate checks from docs/math-spec.md with zero
+third-party dependencies and zero network access:
   python3 tools/verify_math.py --self-test [--vectors tests/fixtures/math/golden-vectors.json]
-  python3 tools/verify_math.py --corpus benchmarks/corpus.json --evidence evidence/
+  python3 tools/verify_math.py --corpus benchmarks/corpus.json --evidence evidence/ [--predicates predicates.json]
 
 Exit codes:
   0: pass
   2: pass with descriptive-only / pilot / SKU feasibility warnings
-  1: arithmetic, invariant, pairing, maturity, or resource-bound failure
+  1: arithmetic, invariant, pairing, predicate, maturity, or resource-bound failure
 
 Personal project, not for production, as is; not affiliated with the author's employer,
 Liquidware, ServiceNow or Microsoft.
 """
 import argparse
+import hashlib
 import json
 import math
 import statistics
@@ -24,6 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_VECTORS = ROOT / "tests" / "fixtures" / "math" / "golden-vectors.json"
+DEFAULT_PREDICATES = ROOT / "predicates.json"
+LIFECYCLE_KEYS = ("tornDownClean", "residualMetersZero", "goBatchApproved", "tPlus3Reconciled")
+INTEGRITY_KEYS = ("dailyCapTruncated", "ingestionFlushComplete", "allLogsUsed")
 MAX_EVIDENCE_FILES = 1000
 MAX_EVIDENCE_BYTES = 256 * 1024
 MAX_EXACT_PAIRS = 12
@@ -134,11 +138,237 @@ def check_distribution_invariants(dist, unit=None, raw=False):
                 errors.append(f"min == max requires stddev == 0 on raw input, got {sd}")
             elif not raw and sd > tau + 1e-12:
                 errors.append(f"min == max requires stddev <= {tau} on rounded input, got {sd}")
-        elif "n" in dist and dist["n"] >= 2:
+        elif isinstance(dist.get("n"), int) and dist["n"] >= 2:
             bound = popoviciu_sample_sd_bound(dist["max"] - dist["min"], dist["n"])
             if sd > bound + tau + 1e-9:
                 errors.append(f"stddev ({sd}) exceeds Bessel-Popoviciu bound ({bound:.6g})")
+    if dist.get("n") == 1 and "min" in dist and "max" in dist and dist["min"] != dist["max"]:
+        errors.append(f"n == 1 requires min == max, got min={dist['min']}, max={dist['max']}")
+    censored = dist.get("censoredCount", 0)
+    if isinstance(censored, int) and censored > 0:
+        if "mean" in dist or "stddev" in dist:
+            errors.append("censoredCount > 0 requires omitting mean and stddev (M1.5)")
     return errors
+
+
+def predicates_file_sha256(path=DEFAULT_PREDICATES):
+    """Raw SHA-256 hex digest of the immutable bundled predicates.json file bytes."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_predicates(path=DEFAULT_PREDICATES):
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    return doc.get("predicates") or []
+
+
+def has_clean_lifecycle(doc):
+    """True iff all four redacted C17 lifecycle/spend-gate attestation flags are True."""
+    att = (doc.get("experiment") or {}).get("lifecycleAttestation")
+    return isinstance(att, dict) and all(att.get(k) is True for k in LIFECYCLE_KEYS)
+
+
+def uses_kql_tdigest(doc):
+    return any(
+        isinstance(v, dict) and v.get("quantileMethod") == "kql-tdigest"
+        for v in (doc.get("metrics") or {}).values()
+    )
+
+
+def is_telemetry_integrity_valid(doc):
+    """True if record does not use kql-tdigest, or has passing telemetryIntegrity attestation."""
+    if not uses_kql_tdigest(doc):
+        return True
+    ti = doc.get("telemetryIntegrity")
+    if not isinstance(ti, dict):
+        return False
+    return (
+        ti.get("dailyCapTruncated") is False
+        and ti.get("ingestionFlushComplete") is True
+        and ti.get("allLogsUsed") is False
+    )
+
+
+def has_complete_stats(doc):
+    dists = [v for v in (doc.get("metrics") or {}).values() if isinstance(v, dict)]
+    return bool(dists) and all(
+        isinstance(d.get("n"), int)
+        and not isinstance(d.get("n"), bool)
+        and d["n"] >= 1
+        and (any(k in d for k in ("stddev", "iqr", "ci95")) or ("p25" in d and "p75" in d))
+        for d in dists
+    )
+
+
+def max_holm_endpoints(pair_count, zero_ties=0):
+    """Maximum Holm-Bonferroni family size m attainable at alpha=0.05 (two-sided, M3.3)."""
+    if pair_count <= 5:
+        return 0
+    if pair_count == 6:
+        return 1 if zero_ties == 0 else 0
+    if pair_count == 7:
+        return 3 if zero_ties == 0 else 1
+    if pair_count == 8:
+        return 6 if zero_ties == 0 else 3
+    if pair_count == 9:
+        return 12 if zero_ties == 0 else 6
+    return 25 if zero_ties == 0 else 12
+
+
+def _compare_op(val, op, threshold):
+    if op == "eq":
+        return val == threshold
+    if op == "lt":
+        return val < threshold
+    if op == "lte":
+        return val <= threshold
+    if op == "gt":
+        return val > threshold
+    if op == "gte":
+        return val >= threshold
+    if op == "between":
+        lo, hi = threshold
+        return lo <= val <= hi
+    raise ValueError(f"unknown predicate op {op!r}")
+
+
+def _stat_to_qnum(stat):
+    if stat.startswith("p") and stat[1:].isdigit():
+        return int(stat[1:])
+    return None
+
+
+def _is_degenerate_dist(dist):
+    if "min" in dist and "max" in dist:
+        return dist["min"] == dist["max"]
+    qs = [dist[q] for q in QUANTILE_ORDER if q in dist]
+    return len(qs) >= 2 and len(set(qs)) == 1 and dist.get("stddev", 0) == 0
+
+
+def _predicate_applies_to_profile(pred, profile_id):
+    profs = pred.get("profiles")
+    return not profs or profile_id in profs
+
+
+def evaluate_run_predicate(pred, doc):
+    """Evaluate one scope='run' predicate against a C25 v2 record: agrees | disagrees | insufficient."""
+    if not is_telemetry_integrity_valid(doc):
+        return "insufficient"
+    metrics = doc.get("metrics") or {}
+    mname = pred["metric"]
+    if mname not in metrics:
+        return "insufficient"
+    tier = doc.get("tier")
+    source = doc.get("source")
+    wmap = pred.get("minWindowHoursByTier") or {}
+    min_hours = wmap.get(tier, wmap.get(source))
+    win_hours = (doc.get("environment") or {}).get("windowHours")
+    if min_hours is not None and (not isinstance(win_hours, (int, float)) or win_hours < min_hours):
+        return "insufficient"
+    mval = metrics[mname]
+    stat = pred["statistic"]
+    if isinstance(mval, dict):
+        if stat not in mval:
+            return "insufficient"
+        n_val = mval.get("n")
+        if not isinstance(n_val, int) or isinstance(n_val, bool) or n_val < pred["minN"]:
+            return "insufficient"
+        censored = mval.get("censoredCount", 0)
+        q_num = _stat_to_qnum(stat)
+        if q_num is not None and isinstance(censored, int) and censored > 0:
+            if not is_quantile_identifiable(n_val, censored, q_num):
+                return "insufficient"
+        if pred.get("requireNonDegenerate") and _is_degenerate_dist(mval):
+            return "insufficient"
+        observed = mval[stat]
+    else:
+        if stat != "value":
+            return "insufficient"
+        observed = mval
+    return "agrees" if _compare_op(observed, pred["op"], pred["threshold"]) else "disagrees"
+
+
+def aggregate_predicates(verdicts, combinator="all"):
+    """M4.2 compound-claim aggregation over three-state predicate verdicts."""
+    if not verdicts:
+        return "insufficient"
+    vset = set(verdicts)
+    if combinator == "all":
+        if "disagrees" in vset:
+            return "disagrees"
+        if "insufficient" in vset:
+            return "insufficient"
+        return "agrees"
+    if combinator == "any":
+        if "agrees" in vset:
+            return "agrees"
+        if "insufficient" in vset:
+            return "insufficient"
+        return "disagrees"
+    raise ValueError(f"unknown combinator {combinator!r}")
+
+
+def compute_experience_gate(doc, predicates):
+    """Deterministic M4.2 experienceGate: fail > insufficient > warn > pass."""
+    pid = (doc.get("profile") or {}).get("id")
+    metrics = doc.get("metrics") or {}
+    gate_verdicts = []
+    ideal_verdicts = []
+    if pid == "bcdr-profile-recovery":
+        rto = metrics.get("measuredRtoMinutes")
+        bkp = metrics.get("backupJobSuccess")
+        if rto is None or bkp is None:
+            gate_verdicts.append("insufficient")
+        else:
+            gate_verdicts.append("agrees" if rto <= 60 else "disagrees")
+            gate_verdicts.append("agrees" if bkp is True else "disagrees")
+    else:
+        for pred in predicates:
+            if pred.get("scope") != "run" or not _predicate_applies_to_profile(pred, pid):
+                continue
+            if pred["metric"] not in metrics:
+                continue
+            if pred.get("role") == "gate":
+                gate_verdicts.append(evaluate_run_predicate(pred, doc))
+            elif pred.get("role") == "ideal":
+                ideal_verdicts.append(evaluate_run_predicate(pred, doc))
+        if pid == "rpa-ui-responsiveness" and "stepSuccessRatePct" in metrics:
+            gate_verdicts.append("agrees" if metrics["stepSuccessRatePct"] >= 95.0 else "disagrees")
+    if "disagrees" in gate_verdicts:
+        return "fail"
+    if not gate_verdicts or "insufficient" in gate_verdicts:
+        return "insufficient"
+    if any(v != "agrees" for v in ideal_verdicts):
+        return "warn"
+    return "pass"
+
+
+def evaluate_group_predicate(pred, records, group_maturity):
+    """Evaluate one scope='group' predicate over a corpus cell."""
+    min_runs = pred.get("minRuns", 5)
+    run_verdicts = [evaluate_run_predicate(pred, r) for r in records]
+    if (
+        len(records) < min_runs
+        or group_maturity != "replicated"
+        or any(v == "insufficient" for v in run_verdicts)
+    ):
+        return {
+            "predicateId": pred["id"],
+            "claimRef": pred["claimRef"],
+            "verdict": "insufficient",
+            "passCount": sum(1 for v in run_verdicts if v == "agrees"),
+            "runCount": len(records),
+            "clopperPearsonLb95": None,
+        }
+    pass_count = sum(1 for v in run_verdicts if v == "agrees")
+    lb = round(clopper_pearson_lower_bound(pass_count, len(records), 0.05), 4)
+    return {
+        "predicateId": pred["id"],
+        "claimRef": pred["claimRef"],
+        "verdict": "agrees" if pass_count == len(records) else "disagrees",
+        "passCount": pass_count,
+        "runCount": len(records),
+        "clopperPearsonLb95": lb,
+    }
 
 
 def _to_fraction(val):
@@ -521,15 +751,28 @@ def run_self_test(vectors_path=DEFAULT_VECTORS):
     return 0
 
 
-def verify_corpus(corpus_path, evidence_dir):
-    """Independently recompute corpus summaries, invariants, pairing, and maturity."""
+def verify_corpus(corpus_path, evidence_dir, predicates_path=None):
+    """Independently recompute corpus summaries, invariants, predicates, pairing, and maturity."""
     print("Scope: internal verification and recomputation over packaged run summaries; raw guest/KQL telemetry not bundled.")
-    corpus = json.loads(Path(corpus_path).read_text(encoding="utf-8"))
+    corpus_path = Path(corpus_path)
+    corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
     ev_dir = Path(evidence_dir)
     paths = sorted(ev_dir.rglob("bm-*.json")) if ev_dir.exists() else []
     if len(paths) > MAX_EVIDENCE_FILES:
         print(f"RESULT FAIL evidence file count {len(paths)} exceeds bound {MAX_EVIDENCE_FILES}")
         return 1
+
+    if predicates_path is None:
+        sibling = corpus_path.resolve().parent.parent / "predicates.json"
+        predicates_path = sibling if sibling.exists() else DEFAULT_PREDICATES
+    predicates_path = Path(predicates_path)
+    predicates = load_predicates(predicates_path) if predicates_path.exists() else []
+    expected_pred_sha = predicates_file_sha256(predicates_path) if predicates_path.exists() else None
+    run_preds_by_claim = {}
+    for pred in predicates:
+        if pred.get("scope") == "run":
+            run_preds_by_claim.setdefault(pred["claimRef"], []).append(pred)
+    group_preds = [p for p in predicates if p.get("scope") == "group"]
 
     errors = []
     warnings = []
@@ -543,19 +786,49 @@ def verify_corpus(corpus_path, evidence_dir):
         if _json_depth(doc) > MAX_JSON_DEPTH:
             errors.append(f"{p.name}: JSON nesting exceeds depth {MAX_JSON_DEPTH}")
             continue
-        if doc.get("schema") != "avd-benchmark-result/v1":
+        if doc.get("schema") != "avd-benchmark-result/v2":
             continue
         records.append(doc)
+        rid = doc["id"]
+        if expected_pred_sha is not None:
+            got_sha = (doc.get("profile") or {}).get("predicatesSha256")
+            if got_sha != expected_pred_sha:
+                errors.append(f"{rid}: profile.predicatesSha256 ({got_sha}) != bundled predicates.json ({expected_pred_sha})")
         if doc.get("environment", {}).get("vcpu", 4) < MIN_MULTISESSION_VCPU:
-            warnings.append(f"{doc['id']}: vcpu ({doc['environment']['vcpu']}) < {MIN_MULTISESSION_VCPU} multi-session floor")
+            warnings.append(f"{rid}: vcpu ({doc['environment']['vcpu']}) < {MIN_MULTISESSION_VCPU} multi-session floor")
+        if uses_kql_tdigest(doc):
+            if not isinstance(doc.get("telemetryIntegrity"), dict):
+                errors.append(f"{rid}: kql-tdigest record requires telemetryIntegrity")
+            elif not is_telemetry_integrity_valid(doc):
+                warnings.append(f"{rid}: telemetryIntegrity failed (truncated/incomplete/allLogs)")
+        if not has_clean_lifecycle(doc):
+            warnings.append(f"{rid}: incomplete lifecycleAttestation (stays pilot)")
         for mname, mval in (doc.get("metrics") or {}).items():
             if not isinstance(mval, dict):
                 continue
             unit = "ms" if mname.endswith("Ms") else "percent" if mname.endswith("Pct") else "mib" if mname.endswith("MiB") else None
             for inv_err in check_distribution_invariants(mval, unit=unit, raw=False):
-                errors.append(f"{doc['id']}.metrics.{mname}: {inv_err}")
-            if "n" not in mval:
-                warnings.append(f"{doc['id']}.metrics.{mname}: missing sample count n (pre-v2 pilot)")
+                errors.append(f"{rid}.metrics.{mname}: {inv_err}")
+            if mval.get("n") is None:
+                warnings.append(f"{rid}.metrics.{mname}: sample count n is null (pre-amendment kql-tdigest pilot)")
+        if predicates:
+            want_gate = compute_experience_gate(doc, predicates)
+            got_gate = (doc.get("verdict") or {}).get("experienceGate")
+            if got_gate != want_gate:
+                errors.append(f"{rid}: verdict.experienceGate {got_gate!r} != computed {want_gate!r}")
+            pid = (doc.get("profile") or {}).get("id")
+            for c_item in (doc.get("verdict") or {}).get("claims", []):
+                claim = c_item["claim"]
+                verdict = c_item["verdict"]
+                if claim.startswith("gap:") and verdict in ("agrees", "disagrees"):
+                    errors.append(f"{rid}: gap claim {claim!r} cannot carry verdict {verdict!r}")
+                if verdict == "extends":
+                    continue
+                matching = [pr for pr in run_preds_by_claim.get(claim, []) if _predicate_applies_to_profile(pr, pid)]
+                if matching:
+                    expected_v = aggregate_predicates([evaluate_run_predicate(pr, doc) for pr in matching], "all")
+                    if verdict != expected_v:
+                        errors.append(f"{rid}: claim {claim!r} verdict {verdict!r} != computed {expected_v!r}")
 
     records.sort(key=lambda r: r["id"])
     by_id = {r["id"]: r for r in records}
@@ -603,20 +876,43 @@ def verify_corpus(corpus_path, evidence_dir):
             refs = {(r.get("experiment") or {}).get("runRecordRef") for r in recs if (r.get("experiment") or {}).get("runRecordRef")}
             hashes = {(r.get("experiment") or {}).get("rawArtifactSha256") for r in recs if (r.get("experiment") or {}).get("rawArtifactSha256")}
             batches = {(r.get("experiment") or {}).get("batchId") for r in recs if (r.get("experiment") or {}).get("batchId")}
-            has_stats = all(
-                all("n" in d and (any(k in d for k in ("stddev", "iqr", "ci95")) or ("p25" in d and "p75" in d)) for d in [v for v in (r.get("metrics") or {}).values() if isinstance(v, dict)])
+            all_clean = all(
+                has_clean_lifecycle(r) and has_complete_stats(r) and is_telemetry_integrity_valid(r)
                 for r in recs
             )
             expected_mat = (
                 "replicated"
-                if (len(recs) >= 5 and len(refs) == len(recs) and len(hashes) == len(recs) and len(batches) >= 3 and has_stats)
+                if (len(recs) >= 5 and len(refs) == len(recs) and len(hashes) == len(recs) and len(batches) >= 3 and all_clean)
                 else "pilot"
             )
             if cg["maturity"] != expected_mat:
                 errors.append(f"group {key}: maturity {cg['maturity']!r} != recomputed {expected_mat!r}")
-            for pc in corpus.get("pairedComparisons", []):
-                if pc.get("pairCount", 0) > MAX_EXACT_PAIRS:
-                    errors.append(f"paired comparison exceeds MAX_EXACT_PAIRS={MAX_EXACT_PAIRS}")
+            if predicates:
+                expected_pv = [
+                    evaluate_group_predicate(pr, recs, expected_mat)
+                    for pr in group_preds
+                    if _predicate_applies_to_profile(pr, cg["profileId"])
+                ]
+                expected_pv.sort(key=lambda item: item["predicateId"])
+                got_pv = sorted(cg.get("predicateVerdicts", []), key=lambda item: item["predicateId"])
+                if got_pv != expected_pv:
+                    errors.append(f"group {key}: predicateVerdicts mismatch")
+
+    prof_by_id = {p["id"]: p for p in corpus.get("profiles", [])}
+    for pc in corpus.get("pairedComparisons", []):
+        pair_count = pc.get("pairCount", 0)
+        if pair_count > MAX_EXACT_PAIRS:
+            errors.append(f"paired comparison exceeds MAX_EXACT_PAIRS={MAX_EXACT_PAIRS}")
+        pid = (pc.get("baselineGroup") or {}).get("profileId")
+        prof = prof_by_id.get(pid)
+        if prof and pair_count == 6 and pc.get("statisticalStatus") == "replicated-comparison":
+            primary = prof.get("primaryEndpoint")
+            if primary:
+                for mname, qmap in (pc.get("comparisons") or {}).items():
+                    for qname, stats in qmap.items():
+                        is_prim = mname == primary["metric"] and qname == primary["statistic"]
+                        if stats.get("confirmatory") is True and not is_prim:
+                            errors.append(f"paired comparison N=6 marks non-primary {mname}.{qname} confirmatory")
 
     if errors:
         print("\n".join(f"RESULT FAIL {e}" for e in errors))
@@ -635,11 +931,12 @@ def main(argv=None):
     parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS, help="Path to golden-vectors.json")
     parser.add_argument("--corpus", type=Path, default=None, help="Path to benchmarks/corpus.json")
     parser.add_argument("--evidence", type=Path, default=None, help="Path to evidence/ directory")
+    parser.add_argument("--predicates", type=Path, default=None, help="Path to predicates.json")
     args = parser.parse_args(argv)
     if args.self_test:
         return run_self_test(args.vectors)
     if args.corpus and args.evidence:
-        return verify_corpus(args.corpus, args.evidence)
+        return verify_corpus(args.corpus, args.evidence, args.predicates)
     parser.error("specify --self-test or both --corpus and --evidence")
     return 1
 

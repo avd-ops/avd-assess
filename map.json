@@ -7830,6 +7830,28 @@
       "title": "Profile share and OS disk I/O micro-benchmark",
       "summary": "Measures local OS disk and FSLogix profile share IOPS, throughput and latency (p50/p95/p99) for VHDX attach, sequential logon read and steady-state 4K random read/write.",
       "harness": "Microsoft diskspd (MIT, pinned release) plus PowerShell VHDX mount timer",
+      "primaryEndpoint": {
+        "metric": "vhdxAttachMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "readLatencyMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "writeLatencyMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "readIops",
+          "statistic": "p50"
+        },
+        {
+          "metric": "writeIops",
+          "statistic": "p50"
+        }
+      ],
       "parameters": [
         {
           "name": "blockSizeKiB",
@@ -7890,6 +7912,24 @@
       "title": "Concurrent session sign-in storm benchmark",
       "summary": "Measures staggered or concurrent session sign-in duration broken down by stage (broker, transport, Entra Kerberos auth, FSLogix profile attach, policy evaluation and shell ready) alongside host CPU and memory spikes.",
       "harness": "PowerShell session orchestrator plus TerminalServices and FSLogix Operational event logs and WVDConnections",
+      "primaryEndpoint": {
+        "metric": "timeToConnectMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "profileLoadMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "vhdxAttachMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "cpuPct",
+          "statistic": "p95"
+        }
+      ],
       "parameters": [
         {
           "name": "concurrentSessions",
@@ -7944,6 +7984,28 @@
       "title": "Multi-session persona density and experience gate benchmark",
       "summary": "Ramps scripted multi-user processes calibrated to light (6/vCPU), medium (4/vCPU), heavy (2/vCPU) and power (1/vCPU) classes on one host while sampling CPU, processor queue length, memory per session and User Input Delay.",
       "harness": "PowerShell multi-session persona worker loops plus PerfMon counters (User Input Delay per Session, Processor Time, Processor Queue Length, Available MBytes)",
+      "primaryEndpoint": {
+        "metric": "inputDelayMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "maxPassingSessionsPerVcpu",
+          "statistic": "value"
+        },
+        {
+          "metric": "cpuPct",
+          "statistic": "p95"
+        },
+        {
+          "metric": "pqlPerCore",
+          "statistic": "p95"
+        },
+        {
+          "metric": "memoryPerSessionMiB",
+          "statistic": "p95"
+        }
+      ],
       "parameters": [
         {
           "name": "stepDurationMinutes",
@@ -8012,6 +8074,28 @@
       "title": "In-session GUI/RPA step latency and responsiveness benchmark",
       "summary": "Drives a deterministic self-contained Win32/WPF desktop fixture inside active sandboxed AVD sessions using semantic Windows UI Automation locators, measuring step-level UI latencies alongside User Input Delay and host counters.",
       "harness": "In-session Windows UI Automation worker (in-session-uia category, MIT open-source library on .NET Framework 4.8) plus PerfMon counters (User Input Delay per Session, Processor Time, Processor Queue Length, Available MBytes)",
+      "primaryEndpoint": {
+        "metric": "actionLatencyMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "inputDelayMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "stepSuccessRatePct",
+          "statistic": "value"
+        },
+        {
+          "metric": "appLaunchMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "windowReadyMs",
+          "statistic": "p95"
+        }
+      ],
       "parameters": [
         {
           "name": "stepDurationMinutes",
@@ -8143,6 +8227,20 @@
       "title": "Autoscale, Start VM on Connect and agent maintenance benchmark",
       "summary": "Measures cold boot to Available latency, Start VM on Connect wake wait time, scaling plan ramp-up/drain reaction time, RBAC scope behavior and scheduled agent update window completion.",
       "harness": "Azure Resource Graph, WVDConnections, WVDAgentHealthStatus and Activity Log timers",
+      "primaryEndpoint": {
+        "metric": "coldBootToAvailableSec",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "startOnConnectWaitSec",
+          "statistic": "p95"
+        },
+        {
+          "metric": "drainToDeallocateSec",
+          "statistic": "p95"
+        }
+      ],
       "parameters": [
         {
           "name": "lookbackHours",
@@ -8185,6 +8283,20 @@
       "title": "Profile share backup and recovery drill benchmark (R0/R1/R2)",
       "summary": "Executes and times R0 (rebuild), R1 (restore anywhere) and R2 (warm standby) recovery drills and verifies Azure Files snapshot and vaulted backup jobs with shared-key access disabled.",
       "harness": "avd-landing-zone recovery drill timer plus Azure Backup job status reader",
+      "primaryEndpoint": {
+        "metric": "measuredRtoMinutes",
+        "statistic": "value"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "measuredRpoMinutes",
+          "statistic": "value"
+        },
+        {
+          "metric": "backupJobSuccess",
+          "statistic": "value"
+        }
+      ],
       "parameters": [
         {
           "name": "recoveryModel",
@@ -8224,6 +8336,28 @@
       "title": "Longitudinal AVD Insights and PerfMon telemetry benchmark",
       "summary": "Read-only 7-to-30-day KQL aggregation of WVDConnections, WVDConnectionNetworkData and Perf counters during working hours, grouped by public VM SKU, join type, storage SKU and session density band.",
       "harness": "avd-current-state read-only KQL exporter (Export-AvdBenchmarkEvidence.ps1)",
+      "primaryEndpoint": {
+        "metric": "rttMs",
+        "statistic": "p95"
+      },
+      "secondaryEndpoints": [
+        {
+          "metric": "inputDelayMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "timeToConnectMs",
+          "statistic": "p95"
+        },
+        {
+          "metric": "cpuPct",
+          "statistic": "p95"
+        },
+        {
+          "metric": "connectionFailureRatePct",
+          "statistic": "value"
+        }
+      ],
       "parameters": [
         {
           "name": "minWindowDays",

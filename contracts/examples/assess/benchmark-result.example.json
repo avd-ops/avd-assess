@@ -1,5 +1,5 @@
 {
-  "schema": "avd-benchmark-result/v1",
+  "schema": "avd-benchmark-result/v2",
   "id": "bm-20261028-multisession-density-e4sv5",
   "date": "2026-10-28",
   "source": "sandbox",
@@ -9,6 +9,13 @@
     "replications": 5,
     "role": "baseline",
     "factor": "vmSku-memory-ratio",
+    "batchId": "batch-20261028-01",
+    "lifecycleAttestation": {
+      "tornDownClean": true,
+      "residualMetersZero": true,
+      "goBatchApproved": true,
+      "tPlus3Reconciled": true
+    },
     "rawArtifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "runRecordRef": "avd-landing-zone@150331e37d66370438bdd7867398693eaa0935aa#run-example-01"
   },
@@ -17,7 +24,8 @@
     "version": "1.0.0",
     "workloadClass": "medium",
     "assessCommit": "cfcc3026b968c3c15a4150b8c7160891a138d3f0",
-    "benchmarkCommit": "0123456789abcdef0123456789abcdef01234567"
+    "benchmarkCommit": "0123456789abcdef0123456789abcdef01234567",
+    "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
   },
   "environment": {
     "vmSku": "Standard_E4s_v5",
@@ -37,15 +45,17 @@
     "networkEgress": "nat-gateway",
     "sampleHostsBand": "1-2",
     "sampleSessionsBand": "10-25",
+    "sampleHostsCount": 1,
+    "sampleSessionsCount": 16,
     "windowHours": 2
   },
   "metrics": {
     "sessionsPerVcpuTested": 4.0,
-    "cpuPct": { "n": 240, "p25": 51.0, "p50": 58.2, "p75": 66.5, "p90": 74.1, "p95": 78.6, "max": 86.0, "iqr": 15.5, "mean": 59.1, "stddev": 9.4, "ci95": { "low": 57.9, "high": 60.3 } },
-    "pqlPerCore": { "n": 240, "p50": 0.4, "p90": 1.1, "p95": 1.4, "stddev": 0.35 },
-    "availableMemoryMiB": { "n": 240, "min": 7680, "p10": 8420, "p50": 11240, "stddev": 1450 },
-    "memoryPerSessionMiB": { "n": 240, "p50": 1180, "p90": 1420, "p95": 1510, "stddev": 135 },
-    "inputDelayMs": { "n": 240, "p50": 24, "p90": 52, "p95": 68, "p99": 94, "stddev": 18.2 }
+    "cpuPct": { "n": 240, "quantileMethod": "exact-hf7", "p25": 51.0, "p50": 58.2, "p75": 66.5, "p90": 74.1, "p95": 78.6, "max": 86.0, "iqr": 15.5, "mean": 59.1, "stddev": 9.4, "ci95": { "low": 57.9, "high": 60.3 } },
+    "pqlPerCore": { "n": 240, "quantileMethod": "exact-hf7", "p50": 0.4, "p90": 1.1, "p95": 1.4, "stddev": 0.35 },
+    "availableMemoryMiB": { "n": 240, "quantileMethod": "exact-hf7", "min": 7680, "p10": 8420, "p50": 11240, "stddev": 1450 },
+    "memoryPerSessionMiB": { "n": 240, "quantileMethod": "exact-hf7", "p50": 1180, "p90": 1420, "p95": 1510, "stddev": 135 },
+    "inputDelayMs": { "n": 240, "quantileMethod": "exact-hf7", "p50": 24, "p90": 52, "p95": 68, "p99": 94, "stddev": 18.2 }
   },
   "verdict": {
     "experienceGate": "pass",

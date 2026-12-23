@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://assess.avd-ops.dev/schemas/avd-assessment/v1.json",
-  "title": "avd-assessment/v1: one estate assessed with a pinned avd-assess method (assessment.json)",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-assessment/v2.json",
+  "title": "avd-assessment/v2: one estate assessed with a pinned avd-assess method (assessment.json)",
   "description": "Contract C21, written by avd-current-state's -Assess from a C11 snapshot, an optional C19 intake and the pinned method (C20). One row per check with its outcome and the pseudonyms and fact IDs it used, the pillar scores with their coverage, and each C14 decision's readiness. It holds no names, IDs or free text and passes the same guard as C11. Filed in the estate vault beside its snapshot.",
   "type": "object",
   "required": ["schema", "estate", "generatedUtc", "producer", "method", "inputs", "results", "pillars", "decisions"],
@@ -21,7 +21,7 @@
         "checks": { "type": "integer", "minimum": 0 },
         "assessed": { "type": "integer", "minimum": 0 },
         "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
-        "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "coverage": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "null when no check in the plane is applicable" },
         "pass": { "type": "integer", "minimum": 0 },
         "warn": { "type": "integer", "minimum": 0 },
         "gap": { "type": "integer", "minimum": 0 },
@@ -32,7 +32,7 @@
   },
   "properties": {
     "$schema": { "type": "string" },
-    "schema": { "const": "avd-assessment/v1" },
+    "schema": { "const": "avd-assessment/v2" },
     "estate": { "type": "string", "pattern": "^est-[0-9a-f]{8}$" },
     "generatedUtc": { "$ref": "#/$defs/utc" },
     "producer": {
@@ -111,7 +111,7 @@
           "assessed": { "type": "integer", "minimum": 0, "description": "Checks whose outcome isn't unknown or not-applicable" },
           "notApplicable": { "type": "integer", "minimum": 0 },
           "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "null when nothing in the pillar could be assessed" },
-          "coverage": { "type": "number", "minimum": 0, "maximum": 1 }
+          "coverage": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "null when no check in the pillar is applicable" }
         }
       }
     },

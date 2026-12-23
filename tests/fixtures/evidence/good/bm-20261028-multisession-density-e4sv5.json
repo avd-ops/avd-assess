@@ -1,11 +1,18 @@
 {
-  "schema": "avd-benchmark-result/v1",
+  "schema": "avd-benchmark-result/v2",
   "id": "bm-20261028-multisession-density-e4sv5",
   "date": "2026-10-28",
   "source": "sandbox",
   "tier": "synthetic",
   "experiment": {
     "role": "baseline",
+    "batchId": "batch-20261028-01",
+    "lifecycleAttestation": {
+      "tornDownClean": true,
+      "residualMetersZero": true,
+      "goBatchApproved": true,
+      "tPlus3Reconciled": true
+    },
     "rawArtifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "runRecordRef": "avd-landing-zone@150331e37d66370438bdd7867398693eaa0935aa#run-example-01"
   },
@@ -14,7 +21,8 @@
     "version": "1.0.0",
     "workloadClass": "medium",
     "assessCommit": "cfcc3026b968c3c15a4150b8c7160891a138d3f0",
-    "benchmarkCommit": "0123456789abcdef0123456789abcdef01234567"
+    "benchmarkCommit": "0123456789abcdef0123456789abcdef01234567",
+    "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
   },
   "environment": {
     "vmSku": "Standard_E4s_v5",
@@ -34,15 +42,17 @@
     "networkEgress": "nat-gateway",
     "sampleHostsBand": "1-2",
     "sampleSessionsBand": "10-25",
+    "sampleHostsCount": 1,
+    "sampleSessionsCount": 16,
     "windowHours": 2
   },
   "metrics": {
     "sessionsPerVcpuTested": 4.0,
-    "cpuPct": { "p50": 58.2, "p90": 74.1, "p95": 78.6, "max": 86.0 },
-    "pqlPerCore": { "p50": 0.4, "p90": 1.1, "p95": 1.4 },
-    "availableMemoryMiB": { "p50": 11240, "p10": 8420, "min": 7680 },
-    "memoryPerSessionMiB": { "p50": 1180, "p90": 1420, "p95": 1510 },
-    "inputDelayMs": { "p50": 24, "p90": 52, "p95": 68, "p99": 94 }
+    "cpuPct": { "n": 240, "quantileMethod": "exact-hf7", "p50": 58.2, "p90": 74.1, "p95": 78.6, "max": 86.0 },
+    "pqlPerCore": { "n": 240, "quantileMethod": "exact-hf7", "p50": 0.4, "p90": 1.1, "p95": 1.4 },
+    "availableMemoryMiB": { "n": 240, "quantileMethod": "exact-hf7", "p50": 11240, "p10": 8420, "min": 7680 },
+    "memoryPerSessionMiB": { "n": 240, "quantileMethod": "exact-hf7", "p50": 1180, "p90": 1420, "p95": 1510 },
+    "inputDelayMs": { "n": 240, "quantileMethod": "exact-hf7", "p50": 24, "p90": 52, "p95": 68, "p99": 94 }
   },
   "verdict": {
     "experienceGate": "pass",

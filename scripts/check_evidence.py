@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks evidence submissions (evidence/*.json and evidence/*/*.json, avd-assess-evidence/v1 or
-avd-benchmark-result/v1 C25, gap:evidence-intake and gap:workload-benchmark) before they are merged:
+avd-benchmark-result/v2 C25, gap:evidence-intake and gap:workload-benchmark) before they are merged:
 the schema, the privacy rules, and that every metric, profile, claim and observation exists. Anyone
 runs the same check on their own file before submitting, and CI runs it on every pull request.
 
@@ -25,6 +25,7 @@ import verify_math  # noqa: E402
 EVIDENCE = ROOT / "evidence"
 SCHEMA = json.loads((EVIDENCE / "schema.json").read_text(encoding="utf-8"))
 BENCHMARK_SCHEMA = json.loads((ROOT / "contracts" / "schemas" / "benchmark-result.schema.json").read_text(encoding="utf-8"))
+PREDICATES_PATH = ROOT / "predicates.json"
 
 # Metrics the baselines measure that have no registry entry yet; each says where its baseline lives.
 EXTRA_METRICS = {
@@ -48,7 +49,7 @@ ESTATE_QUARANTINE_ACTIVE = True
 
 
 def check_c25_stats(doc):
-    """Checks distribution quantile order, dispersion consistency, and per-run provenance rules."""
+    """Checks distribution quantile order, dispersion consistency, predicates, and provenance rules."""
     problems = []
     exp = doc.get("experiment") or {}
     source = doc.get("source")
@@ -57,6 +58,10 @@ def check_c25_stats(doc):
             problems.append(f"source {source!r} requires experiment.runRecordRef naming the producing run")
         if not exp.get("rawArtifactSha256"):
             problems.append(f"source {source!r} requires experiment.rawArtifactSha256")
+        if not exp.get("batchId"):
+            problems.append(f"source {source!r} requires experiment.batchId")
+        if not isinstance(exp.get("lifecycleAttestation"), dict):
+            problems.append(f"source {source!r} requires experiment.lifecycleAttestation")
     maturity = exp.get("maturity", "pilot")
     replications = exp.get("replications")
     if maturity == "replicated":
@@ -64,12 +69,27 @@ def check_c25_stats(doc):
             problems.append("experiment.maturity 'replicated' requires experiment.replications >= 5")
         if not exp.get("rawArtifactSha256"):
             problems.append("experiment.maturity 'replicated' requires experiment.rawArtifactSha256")
+        if not exp.get("batchId"):
+            problems.append("experiment.maturity 'replicated' requires experiment.batchId")
+        if not verify_math.has_clean_lifecycle(doc):
+            problems.append("experiment.maturity 'replicated' requires all lifecycleAttestation flags true")
+        if not verify_math.is_telemetry_integrity_valid(doc):
+            problems.append("experiment.maturity 'replicated' requires valid telemetryIntegrity for kql-tdigest")
     elif maturity == "field-validated":
         problems.append("experiment.maturity 'field-validated' cannot be self-declared on individual submissions (requires offline estate quarantine clearance)")
     if exp.get("role") == "treatment" and not exp.get("pairedBaselineId"):
         problems.append("experiment.role 'treatment' requires experiment.pairedBaselineId")
 
-    for mname, mval in (doc.get("metrics") or {}).items():
+    if verify_math.uses_kql_tdigest(doc) and not isinstance(doc.get("telemetryIntegrity"), dict):
+        problems.append("kql-tdigest distribution requires telemetryIntegrity")
+
+    metrics = doc.get("metrics") or {}
+    if "stepSuccessRatePct" in metrics and "stepTimeoutRatePct" in metrics:
+        expected_timeout = 100.0 - metrics["stepSuccessRatePct"]
+        if abs(metrics["stepTimeoutRatePct"] - expected_timeout) > verify_math.unit_tolerance("percent"):
+            problems.append("metrics/stepTimeoutRatePct must equal 100 - stepSuccessRatePct within rounding tolerance")
+
+    for mname, mval in metrics.items():
         if not isinstance(mval, dict):
             continue
         unit = (
@@ -84,11 +104,42 @@ def check_c25_stats(doc):
         for inv_err in verify_math.check_distribution_invariants(mval, unit=unit, raw=False):
             problems.append(f"metrics/{mname}: {inv_err}")
         if maturity in {"replicated", "field-validated"}:
-            if "n" not in mval:
-                problems.append(f"metrics/{mname}: replicated/field-validated evidence requires sample count 'n'")
+            if not isinstance(mval.get("n"), int) or isinstance(mval.get("n"), bool):
+                problems.append(f"metrics/{mname}: replicated/field-validated evidence requires integer sample count 'n'")
             has_disp = any(k in mval for k in ("stddev", "iqr", "ci95")) or ("p25" in mval and "p75" in mval)
             if not has_disp:
                 problems.append(f"metrics/{mname}: replicated/field-validated evidence requires dispersion (stddev, iqr, ci95, or p25+p75)")
+
+    if PREDICATES_PATH.exists():
+        want_sha = verify_math.predicates_file_sha256(PREDICATES_PATH)
+        got_sha = (doc.get("profile") or {}).get("predicatesSha256")
+        if got_sha != want_sha:
+            problems.append(f"profile.predicatesSha256 ({got_sha}) does not match bundled predicates.json ({want_sha})")
+        predicates = verify_math.load_predicates(PREDICATES_PATH)
+        pid = (doc.get("profile") or {}).get("id")
+        want_gate = verify_math.compute_experience_gate(doc, predicates)
+        got_gate = (doc.get("verdict") or {}).get("experienceGate")
+        if got_gate != want_gate:
+            problems.append(f"verdict.experienceGate {got_gate!r} does not match computed {want_gate!r}")
+        run_preds_by_claim = {}
+        for pr in predicates:
+            if pr.get("scope") == "run":
+                run_preds_by_claim.setdefault(pr["claimRef"], []).append(pr)
+        for item in (doc.get("verdict") or {}).get("claims", []):
+            claim = item["claim"]
+            verdict = item["verdict"]
+            if verdict == "extends":
+                continue
+            matching = [
+                pr for pr in run_preds_by_claim.get(claim, [])
+                if not pr.get("profiles") or pid in pr["profiles"]
+            ]
+            if matching:
+                want_v = verify_math.aggregate_predicates(
+                    [verify_math.evaluate_run_predicate(pr, doc) for pr in matching], "all"
+                )
+                if verdict != want_v:
+                    problems.append(f"verdict claim {claim!r}: verdict {verdict!r} does not match computed {want_v!r}")
     return problems
 
 
@@ -144,15 +195,18 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
     except json.JSONDecodeError as e:
         return problems + [f"not valid JSON ({e.msg})"]
     schema_str = doc.get("schema") if isinstance(doc, dict) else None
-    active_schema = BENCHMARK_SCHEMA if schema_str == "avd-benchmark-result/v1" else SCHEMA
+    is_c25 = isinstance(schema_str, str) and schema_str.startswith("avd-benchmark-result/")
+    active_schema = BENCHMARK_SCHEMA if is_c25 else SCHEMA
     for e in sorted(Draft202012Validator(active_schema, format_checker=FormatChecker()).iter_errors(doc), key=lambda e: list(e.path))[:8]:
         where = "/".join(map(str, e.path)) or "(top)"
         problems.append(f"{where}: {e.message[:120]}")
+    if is_c25 and doc.get("source") == "fixture":
+        problems.append("a fixture run (source: fixture) cannot be submitted to evidence or corpus")
     if problems:
         return problems
     if doc["id"] != path.stem:
         problems.append(f"id {doc['id']!r} must match the file name")
-    if schema_str == "avd-benchmark-result/v1":
+    if schema_str == "avd-benchmark-result/v2":
         if doc["source"] == "fixture":
             problems.append("a fixture run (source: fixture) cannot be submitted to evidence or corpus")
         if doc["source"] == "estate":
@@ -234,7 +288,7 @@ def main(argv):
         problems = check(path, known, metrics, observations, profiles)
         if not argv and not problems:
             doc = json.loads(path.read_text(encoding="utf-8"))
-            if doc.get("schema") == "avd-benchmark-result/v1":
+            if doc.get("schema") == "avd-benchmark-result/v2":
                 exp = doc.get("experiment") or {}
                 ref = exp.get("runRecordRef")
                 rhash = exp.get("rawArtifactSha256")

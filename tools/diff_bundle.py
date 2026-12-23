@@ -85,7 +85,7 @@ def is_schema(doc):
 ANNOTATIONS = {"description", "title", "$id", "$schema", "$comment", "examples", "default", "deprecated",
                "readOnly", "writeOnly"}
 # Keywords handled by name below; every other keyword is compared generically.
-HANDLED = {"required", "enum", "type", "additionalProperties", "properties"}
+HANDLED = {"required", "enum", "type", "additionalProperties", "properties", "if", "then", "else"}
 COMBINATORS = ("allOf", "anyOf", "oneOf", "prefixItems")
 
 
@@ -140,6 +140,20 @@ def schema_diff(path, old, new, out, ptr=""):
             out.append(("minor", f"schema-added {key}/{f}", f"{key}: property '{f}' added"))
         for name in sorted(set(po) & set(pn)):
             schema_diff(path, po[name], pn[name], out, f"{ptr}/properties/{name}")
+    # Conditional keywords (if / then / else) handled explicitly so hidden breaking checks are caught.
+    for ck in ("if", "then", "else"):
+        in_old, in_new = ck in old, ck in new
+        if in_new and not in_old:
+            out.append(("major", f"schema-{ck} {key}", f"{key}: {ck} added"))
+        elif in_old and not in_new:
+            bump = "major" if (ck == "if" and ("then" in new or "else" in new)) else "minor"
+            out.append((bump, f"schema-{ck} {key}", f"{key}: {ck} removed"))
+        elif in_old and in_new:
+            if ck == "if":
+                if old[ck] != new[ck]:
+                    out.append(("major", f"schema-if {key}", f"{key}: if condition changed"))
+            else:
+                schema_diff(path, old[ck], new[ck], out, f"{ptr}/{ck}")
     for k in sorted((set(old) | set(new)) - ANNOTATIONS - HANDLED):
         if k == "$defs" or k == "definitions":
             a, b = old.get(k, {}), new.get(k, {})

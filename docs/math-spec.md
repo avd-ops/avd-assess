@@ -1,6 +1,6 @@
-# Validation Mathematics Specification (Phase 1)
+# Validation Mathematics Specification (Phase 2 / v2)
 
-Status: active Phase 1 reference (2026-12-22). Companion to `avd-ops/docs/formal-validation-math-spec.md` and `avd-ops` Decision 0059.
+Status: active Phase 2 reference (2026-12-22). Companion to `avd-ops/docs/formal-validation-math-spec.md` and `avd-ops` Decision 0059.
 
 Personal project, not for production, as is; not affiliated with the author's employer, Liquidware, ServiceNow, or Microsoft.
 
@@ -16,7 +16,7 @@ This specification defines an **internally verifiable**, pure-stdlib, offline ma
   - **Exact integer short-circuit:** If `r == 0`, return `x[k]` directly without touching `x[k + 1]` (prevents `0 * (+inf) = NaN` when `x[k + 1]` is right-censored).
   - Otherwise (`r > 0`, requiring both `x[k]` and `x[k + 1]` finite): `Q7(q) = x[k] + (r / 100) * (x[k + 1] - x[k])`.
 - **`nearest-rank`:** `x[max(0, ceil(q * n) - 1)]`.
-- **`kql-tdigest`:** Approximate Log Analytics `percentile()` (t-digest backend). Valid for observational ingestion; must not be golden-verified for exact equality against `exact-hf7`.
+- **`kql-tdigest`:** Approximate Log Analytics `percentile()` (t-digest backend). Valid for observational ingestion; must not be golden-verified for exact equality against `exact-hf7`. Under `avd-benchmark-result/v2`, any record using `kql-tdigest` must carry `telemetryIntegrity` (`dailyCapTruncated: false`, `ingestionFlushComplete: true`, `allLogsUsed: false`).
 
 ### M1.2 Interquartile Range (IQR)
 Under `exact-hf7`, `IQR = Q7(75) - Q7(25)`. Exclusive-median Tukey hinges are removed from `scripts/build_benchmarks.py`.
@@ -55,7 +55,7 @@ Examples:
    - Host-share rollup (`gaps/sample-check.md`): host exceeds threshold at `>= 5%` sampled hours; pool severity `low` (`> 0%`), `medium` (`>= 5%`), `high` (`>= 20%`).
 2. **Pillar / plane score and coverage:** For applicable set `A_p` (excluding `not-applicable`) and assessed set `E_p` (excluding `unknown`):
    - `S_p = sum(w(c) * u(o(c))) / sum(w(c))` when `sum(w(c)) > 0`, else `None`, with `u(pass)=1, u(warn)=warnFactor, u(gap)=0` and `w={high:3, medium:2, low:1}`.
-   - Interim `v1` coverage when `|A_p| == 0`: `0.0` (with `assessed: 0`, `score: None`, `notApplicable: len(C_p)`). Phase 2 `v2` makes `coverage` nullable (`None`).
+   - `v2` (`avd-assessment/v2`) makes `coverage` nullable (`None` when `|A_p| == 0`, with `assessed: 0`, `score: None`, and exact `notApplicable`).
 3. **Spearman rank correlation:** Returns `None` (undefined) whenever either rank vector has zero variance; never returns `1.0`.
 4. **Sensitivity sweep:** `tests/check_scoring.py --sensitivity` sweeps multiple deterministic synthetic vectors across weights `[1,2,3]`, `[1,3,9]`, `[1,1,1]`, `warnFactor` `{0.0, 0.25, 0.5, 0.75, 1.0}`, and both WAF pillars and control planes.
 
@@ -68,8 +68,9 @@ Examples:
   1. `>= 5` records in the cell,
   2. Distinct `experiment.runRecordRef` for every record,
   3. Distinct `experiment.rawArtifactSha256` for every record,
-  4. `>= 3` distinct explicit `experiment.batchId` values (Phase 1 keeps cells without `>= 3` explicit `batchId` values at `pilot`),
-  5. Statistical dispersion (`n` plus `stddev`, `iqr`, or `p25`+`p75`) on every distribution.
+  4. `>= 3` distinct explicit `experiment.batchId` values (matching `C17` `avd-run-record/v2` `batchId`),
+  5. Redacted lifecycle and spend-gate attestation (`experiment.lifecycleAttestation`: `tornDownClean`, `residualMetersZero`, `goBatchApproved`, and `tPlus3Reconciled` all `true`),
+  6. Complete integer `n` and statistical dispersion (`stddev`, `iqr`, `ci95`, or `p25`+`p75`) on every distribution, plus passing `telemetryIntegrity` for `kql-tdigest`.
 
 ### M3.2 Exact Paired Sign-Flip Permutation (Constant Additive Shift)
 For 1-to-1 paired differences `d_i = t_i - b_i` computed with exact `fractions.Fraction(str(v))` arithmetic (unit-invariant, zero PRNG, fails closed for `N > 12`):
@@ -92,7 +93,12 @@ For 1-to-1 paired differences `d_i = t_i - b_i` computed with exact `fractions.F
 - **Threshold claims on per-run tail quantiles:** For `k` passes out of `N` independent runs, exact one-sided 95% lower bound is `0.05 ** (1 / N)` for `k == N`, `0.0` for `k == 0`, and `Beta^-1(0.05; k, N - k + 1)` otherwise.
 - **Exploratory unpaired Welch's t (non-primary only):** Welch's `t`, Welch-Satterthwaite `df`, and two-sided `p = I_{df/(df+t^2)}(df/2, 1/2)`. Never substitutes for available 1-to-1 pairing.
 
-## M4. Per-Unit Tolerances and SKU Feasibility
+## M4. Structured Predicates, Per-Unit Tolerances, and SKU Feasibility
+- **Compiled predicates (`predicates.json`, `avd-assess-predicates/v1`):** Generated from structured `predicates:` blocks in `baselines.yaml` and `gold-standards.yaml` by `scripts/build_index.py` and shipped inside the release bundle. Every `C25` `v2` record pins the raw SHA-256 hex digest of the immutable `predicates.json` file bytes in `profile.predicatesSha256`.
+- **Three-state evaluation (`agrees | disagrees | insufficient`):** Checks `n >= minN`, `windowHours >= minWindowHoursByTier[tier]`, exact integer right-censoring (M1.5), non-degeneracy where required, and `telemetryIntegrity` for `kql-tdigest`. `gap:` claims cannot carry `agrees` or `disagrees`.
+- **Scopes:** `scope: "run"` predicates govern `verdict.claims[]` and `verdict.experienceGate` (`fail > insufficient > warn > pass`). `scope: "group"` predicates evaluate over corpus cells into `benchmarks/corpus.json` `groups[].predicateVerdicts`.
+- **Pre-registered endpoints:** Each profile in `benchmarks/profiles.yaml` declares one `primaryEndpoint` and ordered `secondaryEndpoints`. At `N = 6`, only `primaryEndpoint` is eligible for confirmatory testing.
+- **Exact counts privacy boundary:** `environment.sampleHostsCount` and `environment.sampleSessionsCount` are permitted only on `source: sandbox | lab`; JSON Schema forbids them on `source: estate`.
 - `ms`: `d=1, tau=0.1`
 - `iops`, `mib`, `bool`: `d=0, tau=1` (exact for `bool`)
 - `s`, `percent`, `ratio`, `users-per-vcpu`, `minutes`: `d=2, tau=0.01`

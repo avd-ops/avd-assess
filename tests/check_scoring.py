@@ -35,7 +35,7 @@ def _score_group(g_checks, outcome_by_id, custom_weights=None, custom_warn_facto
     )
     return {
         "score": round(pass_w / total_w, 4) if total_w > 0 else None,
-        "coverage": round(len(assessed) / len(applicable), 4) if applicable else 0.0,
+        "coverage": round(len(assessed) / len(applicable), 4) if applicable else None,
         "notApplicable": len(g_checks) - len(applicable),
     }
 
@@ -94,11 +94,11 @@ for p in pillars:
     if mixed_scores[p]["coverage"] >= 1.0:
         errors.append(f"pillar {p} unknown failed to reduce coverage: {mixed_scores[p]}")
 
-# 4. All not-applicable plane/pillar yields interim v1 coverage 0.0, score None, and exact notApplicable count.
+# 4. All not-applicable plane/pillar yields v2 coverage None, score None, and exact notApplicable count.
 all_na = score_planes({c["id"]: "not-applicable" for c in checks})
 for pl in planes:
-    if all_na[pl]["score"] is not None or all_na[pl]["coverage"] != 0.0:
-        errors.append(f"plane {pl} all-N/A expected score=None/coverage=0.0, got {all_na[pl]}")
+    if all_na[pl]["score"] is not None or all_na[pl]["coverage"] is not None:
+        errors.append(f"plane {pl} all-N/A expected score=None/coverage=None, got {all_na[pl]}")
 if _spearman_rank([1.0, 1.0, 1.0], [1.0, 2.0, 3.0]) is not None:
     errors.append("zero-variance Spearman rank correlation must return None, not 1.0")
 

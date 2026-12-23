@@ -1,6 +1,7 @@
 {
-  "schema": "avd-run-record/v1",
+  "schema": "avd-run-record/v2",
   "runId": "run-20261020-1652-k3p9",
+  "batchId": "batch-20261020-01",
   "useCase": "landing-zone",
   "level": "public",
   "producer": { "repo": "avd-landing-zone", "commit": "fc374c4", "entry": "Get-AvdRunStatus.ps1" },

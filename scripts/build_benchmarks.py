@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import verify_math  # noqa: E402
 
 PROFILES_PATH = ROOT / "benchmarks" / "profiles.yaml"
+PREDICATES_PATH = ROOT / "predicates.json"
 EVIDENCE_DIR = ROOT / "evidence"
 OUT = ROOT / "benchmarks" / "corpus.json"
 
@@ -43,11 +44,7 @@ def _iqr(vals, unit=None):
 
 
 def _has_stats(rec):
-    dists = [v for v in (rec.get("metrics") or {}).values() if isinstance(v, dict)]
-    return bool(dists) and all(
-        "n" in d and (any(k in d for k in ("stddev", "iqr", "ci95")) or ("p25" in d and "p75" in d))
-        for d in dists
-    )
+    return verify_math.has_complete_stats(rec)
 
 
 def _run_ref(rec):
@@ -75,13 +72,22 @@ def _distinct_batch_count(records):
 def _group_maturity(records):
     # field-validated is never inferred from public record counts (Decision 0035 section 2 / C1);
     # replicated requires >= 5 runs with distinct runRecordRef, distinct rawArtifactSha256,
-    # >= 3 distinct explicit C17 batchId values, and statistical dispersion (docs/math-spec.md M3.1).
-    valid = [r for r in records if _run_ref(r) and _raw_hash(r) and _has_stats(r)]
+    # >= 3 distinct explicit C17 batchId values, clean lifecycleAttestation, valid telemetryIntegrity,
+    # and complete statistical dispersion (docs/math-spec.md M3.1).
+    valid = [
+        r for r in records
+        if _run_ref(r)
+        and _raw_hash(r)
+        and _has_stats(r)
+        and verify_math.has_clean_lifecycle(r)
+        and verify_math.is_telemetry_integrity_valid(r)
+    ]
     refs = {_run_ref(r) for r in valid}
     hashes = {_raw_hash(r) for r in valid}
     batches = {_batch_id(r) for r in valid if _batch_id(r)}
     if (
-        len(valid) >= 5
+        len(records) >= 5
+        and len(valid) == len(records)
         and len(refs) == len(valid)
         and len(hashes) == len(valid)
         and len(batches) >= 3
@@ -160,9 +166,12 @@ def _group_key(r):
     )
 
 
-def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
+def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH, predicates_path=PREDICATES_PATH):
     profiles_doc = yaml.safe_load(profiles_path.read_text(encoding="utf-8")) or {}
     profiles = profiles_doc.get("profiles") or []
+    profile_by_id = {p["id"]: p for p in profiles if p.get("id")}
+    predicates = verify_math.load_predicates(predicates_path) if predicates_path and Path(predicates_path).exists() else []
+    group_preds = [pr for pr in predicates if pr.get("scope") == "group"]
     metric_units = {
         m["metric"]: m.get("unit")
         for p in profiles
@@ -174,7 +183,7 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
     if evidence_dir.exists():
         for p in sorted(evidence_dir.rglob("bm-*.json")):
             doc = json.loads(p.read_text(encoding="utf-8"))
-            if doc.get("schema") != "avd-benchmark-result/v1":
+            if doc.get("schema") != "avd-benchmark-result/v2":
                 continue
             records.append(doc)
     records.sort(key=lambda r: r["id"])
@@ -192,6 +201,13 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
         for r in recs:
             s = r["source"]
             src_counts[s] = src_counts.get(s, 0) + 1
+        maturity = _group_maturity(recs)
+        pverdicts = [
+            verify_math.evaluate_group_predicate(pr, recs, maturity)
+            for pr in group_preds
+            if not pr.get("profiles") or pid in pr["profiles"]
+        ]
+        pverdicts.sort(key=lambda item: item["predicateId"])
         groups.append({
             "profileId": pid,
             "profileMajorVersion": major,
@@ -204,7 +220,8 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
             "recordCount": len(recs),
             "distinctRunCount": _distinct_run_count(recs),
             "sources": dict(sorted(src_counts.items())),
-            "maturity": _group_maturity(recs),
+            "maturity": maturity,
+            "predicateVerdicts": pverdicts,
             "metrics": _summarize_metrics(recs, metric_units),
         })
 
@@ -271,8 +288,16 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
             and nt_runs == n_pairs
             and len({_raw_hash(x) for x in all_recs if _raw_hash(x)}) == len(all_recs)
             and n_batches >= 3
-            and all(_has_stats(x) for x in all_recs)
+            and all(
+                _has_stats(x) and verify_math.has_clean_lifecycle(x) and verify_math.is_telemetry_integrity_valid(x)
+                for x in all_recs
+            )
         )
+
+        prof_cfg = profile_by_id.get(bkey[0]) or {}
+        primary_ep = prof_cfg.get("primaryEndpoint")
+        secondary_eps = prof_cfg.get("secondaryEndpoints") or []
+        ordered_eps = ([primary_ep] if primary_ep else []) + list(secondary_eps)
 
         comparisons = {}
         shared_metrics = sorted(
@@ -302,11 +327,27 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
                     "baselineMedian": _round_for_unit(b_med, unit),
                     "treatmentMedian": _round_for_unit(t_med, unit),
                     "diffMedian": _round_for_unit(t_med - b_med, unit),
+                    "confirmatory": False,
+                    "holmAdjustedP": None,
                 }
                 entry.update(_paired_stats(b_vals, t_vals))
                 m_out[q] = entry
             if m_out:
                 comparisons[mname] = m_out
+
+        if replicated_pair and ordered_eps:
+            max_m = verify_math.max_holm_endpoints(n_pairs, zero_ties=0)
+            family = []
+            for ep in ordered_eps[:max_m]:
+                mname, stat = ep["metric"], ep["statistic"]
+                slot = (comparisons.get(mname) or {}).get(stat)
+                if slot is not None:
+                    family.append(slot)
+            if family:
+                adj = verify_math.holm_bonferroni([s["signFlipP"] for s in family])
+                for slot, ap in zip(family, adj):
+                    slot["confirmatory"] = True
+                    slot["holmAdjustedP"] = round(ap, 6)
 
         paired.append({
             "factor": factor,
@@ -332,6 +373,8 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH):
             "version": prof["version"],
             "tier": prof["tier"],
             "title": prof["title"],
+            "primaryEndpoint": prof.get("primaryEndpoint"),
+            "secondaryEndpoints": prof.get("secondaryEndpoints") or [],
             "recordCount": len(precs),
             "distinctRunCount": _distinct_run_count(precs),
             "estateCount": sum(1 for r in precs if r["source"] == "estate"),
