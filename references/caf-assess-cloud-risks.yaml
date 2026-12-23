@@ -1,0 +1,11 @@
+id: caf-assess-cloud-risks
+title: Cloud Adoption Framework, Assess cloud risks (risk register fields and review cadence)
+url: https://learn.microsoft.com/azure/cloud-adoption-framework/govern/assess-cloud-risks
+pin: "Learn git_commit_id f2041ecd9edef4dcdb441c4a399aaf9ca03ad40a, updated_at 2026-12-01"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: risk-register-fields
+    says: Track risks with ID, status, category, description, probability, impact (weighted higher), priority, strategy (mitigate, accept, avoid, or transfer), enforcement, owner, and closure date across scheduled and event-based reviews.
+    kind: guidance

@@ -1,0 +1,14 @@
+id: fasttrack-win365-app-assure
+title: Microsoft FastTrack, Windows 365 and App Assure scope
+url: https://learn.microsoft.com/microsoft-365/fasttrack/windows-365-and-app-assure
+pin: "Learn git_commit_id 19b2277aae2a7a40d772dac006657c6393f96e80, updated_at 2026-08-18"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: fasttrack-excludes-avd
+    says: FastTrack provides remote onboarding guidance for Windows 365 (Enterprise, Flex, Government) but explicitly does not provide onboarding assistance for Azure Virtual Desktop; VDI/AVD migrations are out of scope.
+    kind: published
+  - id: app-assure-avd-scope
+    says: App Assure helps remediate valid Windows and Microsoft 365 Apps compatibility issues on AVD, but app inventory and testing remain customer responsibilities.
+    kind: published

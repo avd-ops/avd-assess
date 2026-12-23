@@ -1,0 +1,11 @@
+id: azure-catalyst-overview
+title: About Azure Catalyst (formerly Azure Migrate)
+url: https://learn.microsoft.com/azure/migrate/migrate-services-overview?view=migrate
+pin: "Learn git_commit_id 0b1e89a72d16084da5fb45aa91ec63b1a788076c, updated_at 2026-11-24"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: catalyst-server-db-web-focus
+    says: Azure Catalyst (formerly Azure Migrate) provides free discovery, business-case TCO analysis, readiness, and migration tooling focused on servers, databases, web apps, and Data Box, relying on partner tools for virtual desktop assessment.
+    kind: published

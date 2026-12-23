@@ -1,0 +1,11 @@
+id: vdi-get-started-readiness
+title: Azure Architecture Center, Get started with virtual desktop architecture design
+url: https://learn.microsoft.com/azure/architecture/virtual-desktop/virtual-desktop-get-started
+pin: "Learn git_commit_id 90c39c3b51d3f885166ba5bf608ad09e207fcd8b, updated_at 2026-12-01"
+read: 2026-12-23
+license: Microsoft Learn content (link only)
+areas: [assessment]
+claims:
+  - id: organizational-readiness
+    says: Before virtual desktop rollout, validate AVD prerequisites, Azure landing zone design areas, and Well-Architected Framework guidance for Azure Virtual Desktop workloads.
+    kind: guidance
