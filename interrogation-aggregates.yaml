@@ -1,0 +1,164 @@
+# Additive global-aggregate rules and retail rate snapshot for the zero-LLM deterministic
+# design interrogation engine (avd-ops ADR 0062). Keeps local constraints.yaml v1 (arity 1..3)
+# untouched while capturing multi-cohort pool, stamp, and tier-conditional storage account caps.
+schema: avd-assess-interrogation-aggregates/v1
+
+retailRateSnapshot:
+  snapshotId: centralus-2026-12-22
+  region: centralus
+  redundancy: LRS
+  retrievedOn: "2026-12-22"
+  freshnessDays: 30
+  currency: USD
+  dutyCycle:
+    activeHoursPerMonth: 220
+    autoscaleMinActivePct: 0
+  rates:
+    d8adsV5HourlyUsd: 0.466
+    d4adsV5ProxyHourlyUsd: 0.233
+    p10OsDiskMonthlyUsd: 19.71
+    p15HibernationOsDiskMonthlyUsd: null
+    premiumFilesV1PerGibMonthlyUsd: 0.181
+    ssdV2PerGibMonthlyUsd: null
+    ssdV2PerIopsMonthlyUsd: null
+    ssdV2PerMibpsMonthlyUsd: null
+    hddV2PerGibMonthlyUsd: null
+    hddV2PerIopsMonthlyUsd: null
+    hddV2PerMibpsMonthlyUsd: null
+    privateEndpointMonthlyUsd: 7.30
+    privateDnsZoneMonthlyUsd: 0.50
+    egressPerGibUsd: null
+  missingOrStaleRatePolicy: return-unknown
+
+rules:
+  - id: pool-host-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    standing: prior
+    class: tension
+    defaultOutcome: conditional
+    waivable: true
+    resolutions: [isolate-shared-dependency, attest-waiver]
+    jointAggregator: { groupBy: poolId, fn: sum, field: estimatedHosts, op: lte, threshold: 150 }
+    claims: [gap:scale-and-sharding, ref:avd-service-limits#hosts-per-pool]
+    positiveFixture:
+      - { cohortId: hp-00000001, poolId: hp-00000001, estimatedHosts: 100 }
+      - { cohortId: hp-00000002, poolId: hp-00000001, estimatedHosts: 60 }
+    negativeFixture:
+      - { cohortId: hp-00000001, poolId: hp-00000001, estimatedHosts: 75 }
+      - { cohortId: hp-00000002, poolId: hp-00000001, estimatedHosts: 75 }
+
+  - id: pool-session-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    standing: prior
+    class: tension
+    defaultOutcome: conditional
+    waivable: true
+    resolutions: [isolate-shared-dependency, attest-waiver]
+    jointAggregator: { groupBy: poolId, fn: sum, field: peakSessions, op: lte, threshold: 2500 }
+    claims: [gap:scale-and-sharding]
+    positiveFixture:
+      - { cohortId: hp-00000001, poolId: hp-00000001, peakSessions: 1400 }
+      - { cohortId: hp-00000002, poolId: hp-00000001, peakSessions: 1200 }
+    negativeFixture:
+      - { cohortId: hp-00000001, poolId: hp-00000001, peakSessions: 1200 }
+      - { cohortId: hp-00000002, poolId: hp-00000001, peakSessions: 1300 }
+
+  - id: stamp-host-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    standing: prior
+    class: tension
+    defaultOutcome: conditional
+    waivable: true
+    resolutions: [isolate-shared-dependency, attest-waiver]
+    jointAggregator: { groupBy: stampId, fn: sum, field: estimatedHosts, op: lte, threshold: 400 }
+    claims: [gap:scale-and-sharding, ref:arch-avd-design-guide#platform-connectivity]
+    positiveFixture:
+      - { cohortId: hp-00000001, stampId: sub-1a2b3c4d, estimatedHosts: 150 }
+      - { cohortId: hp-00000002, stampId: sub-1a2b3c4d, estimatedHosts: 150 }
+      - { cohortId: hp-00000003, stampId: sub-1a2b3c4d, estimatedHosts: 150 }
+    negativeFixture:
+      - { cohortId: hp-00000001, stampId: sub-1a2b3c4d, estimatedHosts: 150 }
+      - { cohortId: hp-00000002, stampId: sub-1a2b3c4d, estimatedHosts: 150 }
+      - { cohortId: hp-00000003, stampId: sub-1a2b3c4d, estimatedHosts: 100 }
+
+  - id: stamp-user-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    standing: prior
+    class: tension
+    defaultOutcome: conditional
+    waivable: true
+    resolutions: [isolate-shared-dependency, attest-waiver]
+    jointAggregator: { groupBy: stampId, fn: sum, field: estimatedUsers, op: lte, threshold: 5000 }
+    claims: [gap:scale-and-sharding]
+    positiveFixture:
+      - { cohortId: hp-00000001, stampId: sub-1a2b3c4d, estimatedUsers: 3000 }
+      - { cohortId: hp-00000002, stampId: sub-1a2b3c4d, estimatedUsers: 2200 }
+    negativeFixture:
+      - { cohortId: hp-00000001, stampId: sub-1a2b3c4d, estimatedUsers: 2500 }
+      - { cohortId: hp-00000002, stampId: sub-1a2b3c4d, estimatedUsers: 2500 }
+
+  - id: storage-account-iops-ssd-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [isolate-shared-dependency]
+    where: { field: mediaTier, op: eq, value: ssd }
+    jointAggregator: { groupBy: storageAccountId, fn: sum, field: provisionedIops, op: lte, threshold: 102400 }
+    claims: [ref:azure-files-vdi#users-per-share, gap:scale-and-sharding]
+    positiveFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000001, mediaTier: ssd, provisionedIops: 60000 }
+      - { cohortId: hp-00000002, storageAccountId: st-00000001, mediaTier: ssd, provisionedIops: 42401 }
+    negativeFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000001, mediaTier: ssd, provisionedIops: 60000 }
+      - { cohortId: hp-00000002, storageAccountId: st-00000001, mediaTier: ssd, provisionedIops: 42400 }
+
+  - id: storage-account-iops-hdd-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [isolate-shared-dependency]
+    where: { field: mediaTier, op: eq, value: hdd }
+    jointAggregator: { groupBy: storageAccountId, fn: sum, field: provisionedIops, op: lte, threshold: 50000 }
+    claims: [ref:azure-files-vdi#users-per-share, gap:scale-and-sharding]
+    positiveFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000002, mediaTier: hdd, provisionedIops: 50001 }
+    negativeFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000002, mediaTier: hdd, provisionedIops: 50000 }
+
+  - id: storage-account-throughput-ssd-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [isolate-shared-dependency]
+    where: { field: mediaTier, op: eq, value: ssd }
+    jointAggregator: { groupBy: storageAccountId, fn: sum, field: provisionedThroughputMibps, op: lte, threshold: 10340 }
+    claims: [ref:azure-files-vdi#users-per-share, gap:scale-and-sharding]
+    positiveFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000001, mediaTier: ssd, provisionedThroughputMibps: 10341 }
+    negativeFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000001, mediaTier: ssd, provisionedThroughputMibps: 10340 }
+
+  - id: storage-account-throughput-hdd-ceiling
+    constraintKind: global-aggregate
+    scope: cross-scope
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [isolate-shared-dependency]
+    where: { field: mediaTier, op: eq, value: hdd }
+    jointAggregator: { groupBy: storageAccountId, fn: sum, field: provisionedThroughputMibps, op: lte, threshold: 5120 }
+    claims: [ref:azure-files-vdi#users-per-share, gap:scale-and-sharding]
+    positiveFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000002, mediaTier: hdd, provisionedThroughputMibps: 5121 }
+    negativeFixture:
+      - { cohortId: hp-00000001, storageAccountId: st-00000002, mediaTier: hdd, provisionedThroughputMibps: 5120 }
