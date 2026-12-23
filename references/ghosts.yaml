@@ -1,0 +1,22 @@
+id: ghosts
+title: GHOSTS NPC/user simulation framework (cmu-sei/GHOSTS)
+url: https://github.com/cmu-sei/GHOSTS
+pin: https://github.com/cmu-sei/GHOSTS/tree/5f630d870c1759727d8d20e44ecc7d0e34e9236c
+read: 2026-12-22
+license: MIT (LICENSE.md)
+areas: [benchmarks]
+pillars: [capacity, ux-measurement, profiles]
+notes: Inspected at commit 5f630d87 (v9.9.2). Ghosts.Client.Lite is skipped because it omits real browser and Office execution.
+claims:
+  - id: standalone-offline
+    says: Ghosts.Client.Universal runs standalone and offline from a local timeline.json when server hooks are disabled and Listener.Port is -1, supporting config/stop.txt shutdown and one-shot --handle CLI runs.
+    kind: guidance
+  - id: multisession-isolation
+    says: ProcessManager.GetProcessesInSession filters enumerated Windows processes by the current SessionId so per-session instances avoid terminating other users' apps on cleanup.
+    kind: guidance
+  - id: non-oss-dll-boundary
+    says: Ghosts.Client.Universal.csproj references proprietary Outlook Redemption DLLs and freeware AutoItX, which must be excluded in MIT-only builds or staged independently by licensed operators.
+    kind: guidance
+  - id: runtime-and-drivers
+    says: Targets net11.0-windows (requiring self-contained win-x64 publish on clean guests), packs only geckodriver for Selenium.WebDriver 4.49 (needing pre-staged msedgedriver offline), and blocks on Console.ReadLine on fatal startup errors.
+    kind: guidance

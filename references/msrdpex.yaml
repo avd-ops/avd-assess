@@ -1,0 +1,12 @@
+id: msrdpex
+title: MsRdpEx Microsoft RDP client extension library (Devolutions/MsRdpEx)
+url: https://github.com/Devolutions/MsRdpEx
+pin: https://github.com/Devolutions/MsRdpEx/tree/c487c4d44e2f2001adf9009880dc91a55fc04ee7
+read: 2026-12-22
+license: MIT (LICENSE)
+areas: [benchmarks]
+pillars: [protocol, endpoints]
+claims:
+  - id: rdp-client-hooking
+    says: Extends native Microsoft RDP clients (mstsc and msrdc) for programmatic session launch automation on isolated driver hosts during brokered logon-storm tests.
+    kind: guidance

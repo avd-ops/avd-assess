@@ -147,7 +147,7 @@
           "additionalProperties": false,
           "required": ["kind"],
           "properties": {
-            "kind": { "enum": ["native", "euc-score-byo"] },
+            "kind": { "enum": ["native", "euc-score-byo", "user-twin"] },
             "version": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,32}$" },
             "persona": { "enum": ["light", "medium", "heavy", "power", "knowledge-worker", "task-worker"] },
             "licenseSelfDeclared": { "const": "community-public-results" },

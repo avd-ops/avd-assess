@@ -1,0 +1,12 @@
+id: openadapt
+title: OpenAdapt deterministic desktop workflow replay (OpenAdaptAI/OpenAdapt)
+url: https://github.com/OpenAdaptAI/OpenAdapt
+pin: https://github.com/OpenAdaptAI/OpenAdapt/tree/4acf097e2a71f29a90a95449aee7862647a2562d
+read: 2026-12-22
+license: MIT (LICENSE)
+areas: [benchmarks]
+pillars: [ux-measurement, app-delivery]
+claims:
+  - id: auditable-replay-receipts
+    says: Compiles desktop demonstrations into local deterministic workflows with effect verification and signed proof receipts at zero AI cost on repeat runs, using a Python runtime footprint.
+    kind: guidance

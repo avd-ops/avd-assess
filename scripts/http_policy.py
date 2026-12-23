@@ -57,6 +57,13 @@ ALLOWLISTED_GH_REPOS = frozenset({
     "cisagov/scubagear",
     "datadog/stratus-red-team",
     "redcanaryco/atomic-red-team",
+    "activitywatch/activitywatch",
+    "cmu-sei/ghosts",
+    "devolutions/msrdpex",
+    "flaui/flaui",
+    "mediar-ai/terminator",
+    "microsoft/ufo",
+    "openadaptai/openadapt",
 })
 
 LEARN_SECTIONS = (

@@ -1,0 +1,12 @@
+id: terminator-uia
+title: Terminator deterministic Windows UIA workflow replay (mediar-ai/terminator)
+url: https://github.com/mediar-ai/terminator
+pin: https://github.com/mediar-ai/terminator/tree/73a381c0c1c33eda55f2c0ecb1d918bf5ec7561a
+read: 2026-12-22
+license: MIT (LICENSE)
+areas: [benchmarks]
+pillars: [ux-measurement, app-delivery]
+claims:
+  - id: deterministic-uia-replay
+    says: Combines Windows UIA, DOM, and pixel automation with a workflow recorder that exports deterministic YAML replayed at CPU speed, invoking AI only for recovery rather than per step.
+    kind: guidance
