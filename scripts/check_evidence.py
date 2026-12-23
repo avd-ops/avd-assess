@@ -184,16 +184,19 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
                 for gk in gen:
                     if gk not in allowed_gen:
                         problems.append(f"extensions.generator.{gk} is not an allowed property")
-                if gen.get("kind") not in {"native", "euc-score-byo"}:
-                    problems.append("extensions.generator.kind must be native or euc-score-byo")
+                kind = gen.get("kind")
+                if kind not in {"native", "euc-score-byo", "user-twin"}:
+                    problems.append("extensions.generator.kind must be native, euc-score-byo, or user-twin")
                 if not re.match(r"^(?:[0-9]+\.[0-9]+(?:\.[0-9]+)?|unknown)$", str(gen.get("version", ""))):
                     problems.append("extensions.generator.version must be semver or unknown")
                 if gen.get("persona") not in {"light", "medium", "heavy", "power", "knowledge-worker", "task-worker"}:
                     problems.append("extensions.generator.persona is not in the closed enum")
-                if gen.get("licenseSelfDeclared") != "community-public-results":
-                    problems.append("extensions.generator.licenseSelfDeclared must be community-public-results")
-                if not re.match(r"^[0-9a-f]{64}$", str(gen.get("exportSha256", ""))):
-                    problems.append("extensions.generator.exportSha256 must be a 64-char hex SHA-256")
+                if kind == "euc-score-byo" or "licenseSelfDeclared" in gen:
+                    if gen.get("licenseSelfDeclared") != "community-public-results":
+                        problems.append("extensions.generator.licenseSelfDeclared must be community-public-results")
+                if kind == "euc-score-byo" or "exportSha256" in gen:
+                    if not re.match(r"^[0-9a-f]{64}$", str(gen.get("exportSha256", ""))):
+                        problems.append("extensions.generator.exportSha256 must be a 64-char hex SHA-256")
         problems.extend(check_c25_stats(doc))
         return problems
     scope = doc["scope"]

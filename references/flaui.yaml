@@ -1,0 +1,12 @@
+id: flaui
+title: FlaUI pure-.NET Windows UI Automation library (FlaUI/FlaUI)
+url: https://github.com/FlaUI/FlaUI
+pin: https://github.com/FlaUI/FlaUI/tree/fd7cc64ab01908a0ae4cc7d05e704caa34f98d16
+read: 2026-12-22
+license: MIT (LICENSE.txt)
+areas: [benchmarks]
+pillars: [ux-measurement, app-delivery]
+claims:
+  - id: dotnet-uia3-primitive
+    says: Provides pure-.NET Windows UI Automation wrappers (UIA3/UIA2) with zero AI or cloud dependencies, suited to minimal air-gap-safe GUI benchmark workers.
+    kind: guidance

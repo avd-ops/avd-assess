@@ -216,6 +216,29 @@ with tempfile.TemporaryDirectory() as tmp:
     if not any("hostPoolManagement" in p for p in bad_fed_probs):
         errors.append("invalid C25 environment.hostPoolManagement should be refused")
 
+    # Verify additive extensions.generator.kind "user-twin" and unknown generator kind rejection
+    good_twin = json.loads(json.dumps(base_c25))
+    good_twin["profile"]["manifestCommit"] = "d" * 40
+    good_twin["extensions"] = {
+        "generator": {
+            "kind": "user-twin",
+            "version": "9.9.2",
+            "persona": "medium",
+        }
+    }
+    twin_path = Path(tmp) / f"{good_twin['id']}.json"
+    twin_path.write_text(json.dumps(good_twin), encoding="utf-8")
+    for p in check_evidence.check(twin_path):
+        errors.append(f"valid user-twin C25 should pass: {p}")
+
+    bad_kind = json.loads(json.dumps(good_twin))
+    bad_kind["extensions"]["generator"]["kind"] = "unknown-engine"
+    bad_kind_path = Path(tmp) / f"{bad_kind['id']}.json"
+    bad_kind_path.write_text(json.dumps(bad_kind), encoding="utf-8")
+    bad.append(bad_kind_path)
+    if not any("kind" in p for p in check_evidence.check(bad_kind_path)):
+        errors.append("unknown extensions.generator.kind should be refused")
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")

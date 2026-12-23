@@ -1,0 +1,12 @@
+id: activitywatch
+title: ActivityWatch local-first window and AFK activity tracker (ActivityWatch/activitywatch)
+url: https://github.com/ActivityWatch/activitywatch
+pin: https://github.com/ActivityWatch/activitywatch/tree/df53abdea1dd4b6466a4d64ded7b85e3828b8f8b
+read: 2026-12-22
+license: MPL-2.0 (LICENSE.txt)
+areas: [benchmarks]
+pillars: [use-cases, ux-measurement]
+claims:
+  - id: local-activity-calibration
+    says: Models local-first window-focus and active/idle (AFK) telemetry useful as prior art for calibrating redacted persona workload mixes without bundling a standing agent.
+    kind: guidance
