@@ -68,7 +68,7 @@ routes:
 
   - id: review-security-posture
     intent: Review AVD security posture, Zero Trust controls, policy guardrails, and defensible architecture
-    keywords: [security, zero trust, posture, defender, trusted launch, encryption, aof, attack surface, policy, c34]
+    keywords: [security, zero trust, posture, defender, trusted launch, encryption, aof, attack surface, policy, c34, pentest, penetration test, red team, prowler, azurehound, maester, stratus, near zero]
     position_files:
       - methods/security.md
       - security-review.yaml
@@ -80,8 +80,13 @@ routes:
       - ref:zero-trust-avd
       - ref:defender-endpoint-avd
       - ref:defender-endpoint-vdi
+      - ref:azure-pen-testing
+      - ref:mcsb-posture-vulnerability-management
+      - ref:defender-cspm-plans
+      - ref:defender-cloud-support-matrix
       - gap:aof-defensible-architecture
       - gap:security-scope
+      - gap:safe-near-zero-security-validation
     method_checks:
       - asm-hosts-trusted-launch
       - asm-hosts-encryption-at-host

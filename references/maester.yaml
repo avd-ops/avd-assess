@@ -1,0 +1,19 @@
+id: maester
+title: Maester (PowerShell security test automation framework for Microsoft 365 and Entra ID)
+url: https://github.com/maester365/maester
+pin: https://github.com/maester365/maester/tree/6921b294bb7410600ed924908efc9f164017bf2f
+read: 2026-12-22
+license: "MIT (core module; Maester Cloud is separate commercial SaaS)"
+areas: [assessment]
+pillars: [security-posture, identity]
+clouds: [commercial, usgov]
+notes: Verified LICENSE is MIT. Optional external companion outside core avd-current-state (Decision 0037); USGov support is upstream-documented and requires independent environment verification.
+claims:
+  - id: readonly-entra-and-ca-whatif
+    says: Pester-based framework validating Entra ID and Microsoft 365 posture via read-only Graph queries and bounded Conditional Access What-If evaluation without mutating tenant configuration.
+    kind: published
+    clouds: [commercial, usgov]
+  - id: external-companion-boundary
+    says: Requires PowerShell 7.4+ and broad Graph scopes by default, emits unredacted affected objects, and sends telemetry unless disabled, so avd-ops keeps it as an optional external companion rather than a core dependency.
+    kind: guidance
+    clouds: [commercial, usgov]

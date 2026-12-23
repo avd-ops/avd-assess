@@ -1,0 +1,25 @@
+id: azure-pen-testing
+title: Penetration testing in Azure
+url: https://learn.microsoft.com/azure/security/fundamentals/pen-testing
+pin: "Learn git_commit_id c940df72503e05dba9131c4de29e2da9d4c17a69, updated_at 2026-12-16"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [security-posture]
+notes: Summarizes Azure penetration testing authorization and links the Microsoft Cloud Unified Penetration Testing Rules of Engagement as the authoritative source.
+claims:
+  - id: no-preapproval
+    says: Pre-approval from Microsoft is not required since June 15, 2017 to penetration-test Azure resources you own or have explicit written authorization to test, subject to the Microsoft Cloud Unified Penetration Testing Rules of Engagement.
+    kind: published
+  - id: prohibited-activities
+    says: Rules of Engagement prohibit Denial of Service testing, scanning unauthorized tenants or assets, using credentials that are not your own, network-intensive fuzzing or excessive traffic, phishing via Microsoft services, and post-exploit actions against Microsoft infrastructure beyond proof of concept.
+    kind: published
+  - id: permitted-testing
+    says: Permitted tests on authorized resources include OWASP Top 10 and DAST testing, endpoint fuzzing and port scanning within traffic limits, Conditional Access and MAM evaluation, and testing tenant security monitoring and detection systems.
+    kind: guidance
+  - id: ddos-simulation-partners
+    says: DDoS resilience testing must use Microsoft-approved DDoS simulation partners rather than customer-run DoS traffic.
+    kind: guidance
+  - id: msrc-stop-and-report
+    says: Discovering a vulnerability in Microsoft online services requires stopping post-exploit activity immediately and reporting through MSRC.
+    kind: published

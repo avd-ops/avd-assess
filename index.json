@@ -818,6 +818,37 @@
       ]
     },
     {
+      "id": "atomic-red-team",
+      "title": "Atomic Red Team (MITRE ATT&CK guest-OS test library)",
+      "url": "https://github.com/redcanaryco/atomic-red-team",
+      "pin": "https://github.com/redcanaryco/atomic-red-team/tree/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6",
+      "read": "2026-12-22",
+      "license": "MIT",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "endpoint-protection"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Verified LICENSE.txt is MIT. Guest-OS level tests are cloud-agnostic and belong strictly in ephemeral sandbox session hosts.",
+      "claims": [
+        {
+          "id": "atomic-host-telemetry-validation",
+          "says": "Library of scoped, MITRE ATT&CK-mapped guest-OS tests with explicit cleanup commands for validating Windows session-host EDR, Sysmon, Event 4663/4688/4104, and canary-lure telemetry in ephemeral sandboxes.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        }
+      ]
+    },
+    {
       "id": "autopatch-avd",
       "title": "Register devices with Windows Autopatch groups (Azure Virtual Desktop workloads)",
       "url": "https://learn.microsoft.com/windows/deployment/windows-autopatch/deploy/windows-autopatch-register-devices",
@@ -3768,6 +3799,98 @@
       ]
     },
     {
+      "id": "azure-pen-testing",
+      "title": "Penetration testing in Azure",
+      "url": "https://learn.microsoft.com/azure/security/fundamentals/pen-testing",
+      "pin": "Learn git_commit_id c940df72503e05dba9131c4de29e2da9d4c17a69, updated_at 2026-12-16",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "notes": "Summarizes Azure penetration testing authorization and links the Microsoft Cloud Unified Penetration Testing Rules of Engagement as the authoritative source.",
+      "claims": [
+        {
+          "id": "no-preapproval",
+          "says": "Pre-approval from Microsoft is not required since June 15, 2017 to penetration-test Azure resources you own or have explicit written authorization to test, subject to the Microsoft Cloud Unified Penetration Testing Rules of Engagement.",
+          "kind": "published"
+        },
+        {
+          "id": "prohibited-activities",
+          "says": "Rules of Engagement prohibit Denial of Service testing, scanning unauthorized tenants or assets, using credentials that are not your own, network-intensive fuzzing or excessive traffic, phishing via Microsoft services, and post-exploit actions against Microsoft infrastructure beyond proof of concept.",
+          "kind": "published"
+        },
+        {
+          "id": "permitted-testing",
+          "says": "Permitted tests on authorized resources include OWASP Top 10 and DAST testing, endpoint fuzzing and port scanning within traffic limits, Conditional Access and MAM evaluation, and testing tenant security monitoring and detection systems.",
+          "kind": "guidance"
+        },
+        {
+          "id": "ddos-simulation-partners",
+          "says": "DDoS resilience testing must use Microsoft-approved DDoS simulation partners rather than customer-run DoS traffic.",
+          "kind": "guidance"
+        },
+        {
+          "id": "msrc-stop-and-report",
+          "says": "Discovering a vulnerability in Microsoft online services requires stopping post-exploit activity immediately and reporting through MSRC.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "azurehound",
+      "title": "AzureHound (BloodHound data collector for Microsoft Azure)",
+      "url": "https://github.com/SpecterOps/AzureHound",
+      "pin": "https://github.com/SpecterOps/AzureHound/tree/bebffccae147d6c5ba76289a15742861bbbf2a7f",
+      "read": "2026-12-22",
+      "license": "GPL-3.0-or-later (LICENSE.md; BloodHound CE graph UI is Apache-2.0)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "identity"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Verified LICENSE.md is GPL-3.0-or-later and constants/environments.go documents cloud, usgovl4, usgovl5, and china endpoints (upstream-documented, not yet lab-verified). Opt-in external CLI only; never embed or link in MIT avd-ops repos.",
+      "claims": [
+        {
+          "id": "readonly-graph-collection",
+          "says": "Collects Entra ID and Azure Resource Manager object and RBAC relationships read-only for offline attack-path graphing in BloodHound Community Edition without mutating Azure resources.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "sovereign-cloud-environments",
+          "says": "Upstream environment constants document Azure Commercial, Azure US Government L4 (GCC High), and Azure US Government L5 (DoD) authority, Graph, and ARM endpoints; functional sovereign coverage requires independent verification.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "gpl3-external-boundary",
+          "says": "Licensed GPL-3.0-or-later and emits sensitive full-tenant JSON, so avd-ops repository policy keeps it an opt-in external CLI with zero code embedding in MIT repos and governed local handling of exports.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        }
+      ]
+    },
+    {
       "id": "bastion",
       "title": "What is Azure Bastion?",
       "url": "https://learn.microsoft.com/azure/bastion/bastion-overview",
@@ -4770,6 +4893,45 @@
       ]
     },
     {
+      "id": "defender-cloud-support-matrix",
+      "title": "Support matrices for Microsoft Defender for Cloud",
+      "url": "https://learn.microsoft.com/azure/defender-for-cloud/support-matrix-defender-for-cloud",
+      "pin": "Learn git_commit_id 7c76331f5bac51614a598a3c26e38b4c82246bc5, updated_at 2026-12-14",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Authoritative cloud parity matrix for Foundational CSPM and Defender CSPM features across Azure Commercial and Azure Government.",
+      "claims": [
+        {
+          "id": "foundational-cspm-gov-ga",
+          "says": "Foundational CSPM asset inventory, Microsoft Cloud Security Benchmark recommendations, and Secure Score are GA in both Azure Commercial and Azure Government.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "attack-path-commercial-only",
+          "says": "Defender CSPM attack path analysis is GA in Azure Commercial and not available in Azure Government, leaving a documented sovereign capability gap that must be reported explicitly rather than inferred from Commercial results.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        }
+      ]
+    },
+    {
       "id": "defender-compute-recommendations",
       "title": "Defender for Cloud compute security recommendations",
       "url": "https://learn.microsoft.com/azure/defender-for-cloud/recommendations-reference-compute",
@@ -4786,6 +4948,47 @@
           "id": "vm-recommendations",
           "says": "Defender for Cloud assesses VMs for an EDR solution, vulnerability findings, Secure Boot and vTPM on supported VMs, and the Guest Attestation extension, among others.",
           "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "defender-cspm-plans",
+      "title": "Cloud Security Posture Management (CSPM) plans in Microsoft Defender for Cloud",
+      "url": "https://learn.microsoft.com/azure/defender-for-cloud/concept-cloud-security-posture-management",
+      "pin": "Learn git_commit_id 540cd61ce13198bf93fffa16bdf23a6997b700bb, updated_at 2026-12-21",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "finops"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Distinguishes free Foundational CSPM from the paid Defender CSPM plan for near-zero-cost architecture decisions.",
+      "claims": [
+        {
+          "id": "foundational-cspm-free",
+          "says": "Foundational CSPM is available at no cost in Azure Commercial and Azure Government, providing asset inventory, Microsoft Cloud Security Benchmark security recommendations, and Secure Score.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "defender-cspm-paid",
+          "says": "Defender CSPM is a paid per-resource plan that adds attack path analysis, cloud security explorer, governance, risk prioritization, and agentless machine scanning.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
         }
       ]
     },
@@ -6482,6 +6685,46 @@
       ]
     },
     {
+      "id": "maester",
+      "title": "Maester (PowerShell security test automation framework for Microsoft 365 and Entra ID)",
+      "url": "https://github.com/maester365/maester",
+      "pin": "https://github.com/maester365/maester/tree/6921b294bb7410600ed924908efc9f164017bf2f",
+      "read": "2026-12-22",
+      "license": "MIT (core module; Maester Cloud is separate commercial SaaS)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "identity"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Verified LICENSE is MIT. Optional external companion outside core avd-current-state (Decision 0037); USGov support is upstream-documented and requires independent environment verification.",
+      "claims": [
+        {
+          "id": "readonly-entra-and-ca-whatif",
+          "says": "Pester-based framework validating Entra ID and Microsoft 365 posture via read-only Graph queries and bounded Conditional Access What-If evaluation without mutating tenant configuration.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "external-companion-boundary",
+          "says": "Requires PowerShell 7.4+ and broad Graph scopes by default, emits unredacted affected objects, and sends telemetry unless disabled, so avd-ops keeps it as an optional external companion rather than a core dependency.",
+          "kind": "guidance",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        }
+      ]
+    },
+    {
       "id": "mcsb-avd-baseline",
       "title": "Azure security baseline for Azure Virtual Desktop (Microsoft cloud security benchmark)",
       "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-virtual-desktop-security-baseline",
@@ -6647,6 +6890,28 @@
         {
           "id": "LT-6",
           "says": "Set log retention by compliance, regulation and business need; Activity logs last 90 days unless routed elsewhere by a diagnostic setting.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "mcsb-posture-vulnerability-management",
+      "title": "Microsoft cloud security benchmark: posture and vulnerability management",
+      "url": "https://learn.microsoft.com/security/benchmark/azure/mcsb-posture-vulnerability-management",
+      "pin": "Learn git_commit_id 9d95bd44332d54f49c431bc5c42189c0e72884d5, updated_at 2026-03-30",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "notes": "Covers MCSB posture and vulnerability management controls including PV-7 regular red team operations under the Microsoft Cloud Penetration Testing Rules of Engagement.",
+      "claims": [
+        {
+          "id": "PV-7",
+          "says": "Conduct regular red team operations and penetration testing on Azure resources under the Microsoft Cloud Penetration Testing Rules of Engagement to complement vulnerability scanning and remediate critical findings.",
           "kind": "guidance"
         }
       ]
@@ -6983,6 +7248,47 @@
           "id": "zone-per-service",
           "says": "Each service has its own privatelink zone name, and clients must resolve the public name to the private address through it, by a zone linked to the network or by forwarding.",
           "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "prowler-azure",
+      "title": "Prowler Azure security posture provider",
+      "url": "https://github.com/prowler-cloud/prowler",
+      "pin": "https://github.com/prowler-cloud/prowler/tree/12cff743e8bf779d25098d0263caeccd5f9b6d5a/prowler/providers/azure",
+      "read": "2026-12-22",
+      "license": "Apache-2.0",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "governance"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Verified LICENSE is Apache-2.0. prowler/providers/azure/services covers Azure substrate services with no desktopvirtualization checks, and lib/regions/regions.py documents AzureUSGovernment and AzureCustom endpoints (upstream-documented, not yet lab-verified).",
+      "claims": [
+        {
+          "id": "readonly-substrate-checks",
+          "says": "Runs read-only posture and compliance checks across Azure substrate services including Defender, Entra, IAM, Key Vault, Logs, Monitor, Network, Policy, Recovery, Storage, and VM, with no Desktop Virtualization checks.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "sovereign-and-custom-clouds",
+          "says": "Upstream region configuration documents AzureCloud, AzureUSGovernment, AzureChinaCloud, AzureBleuCloud, and custom cloud endpoints for ARM, Graph, and Log Analytics; functional Government coverage requires independent verification.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
         }
       ]
     },
@@ -8181,6 +8487,38 @@
       ]
     },
     {
+      "id": "scubagear",
+      "title": "CISA ScubaGear (SCuBA security baseline assessment tool)",
+      "url": "https://github.com/cisagov/ScubaGear",
+      "pin": "https://github.com/cisagov/ScubaGear/tree/4562e288df0135b513e4b0cee821e51024a32c7c",
+      "read": "2026-12-22",
+      "license": "CC0-1.0",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "identity",
+        "governance"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Verified LICENSE is CC0 1.0 Universal (public domain). Optional read-only companion for CISA SCuBA baselines; GCC High and DoD support is upstream-documented and requires independent environment verification.",
+      "claims": [
+        {
+          "id": "readonly-scuba-baselines",
+          "says": "Read-only PowerShell assessment tool checking Microsoft 365 and Entra ID configurations against CISA SCuBA security baselines across Commercial, GCC, GCC High, and DoD tenants at zero license cost.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        }
+      ]
+    },
+    {
       "id": "service-alerts",
       "title": "Set up service alerts for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/set-up-service-alerts",
@@ -8416,6 +8754,50 @@
           "id": "slower-first-connection",
           "says": "Connecting to a deallocated host takes longer while it powers on.",
           "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "stratus-red-team",
+      "title": "Stratus Red Team (cloud adversary emulation)",
+      "url": "https://github.com/DataDog/stratus-red-team",
+      "pin": "https://github.com/DataDog/stratus-red-team/tree/2b63bed6d0d976b03e5124011ac9d53a9e6ecdf2",
+      "read": "2026-12-22",
+      "license": "Apache-2.0",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture"
+      ],
+      "clouds": [
+        "commercial"
+      ],
+      "notes": "Verified LICENSE is Apache-2.0. Emulates Azure and Entra ID techniques with Terraform warmup/cleanup; v2/internal/providers/azure.go uses default Commercial Azure SDK options with x-ms-client-request-id correlation.",
+      "claims": [
+        {
+          "id": "reversible-cloud-emulation",
+          "says": "Self-contained Go binary emulating Azure and Entra ID MITRE ATT&CK techniques (including VM Run Command, Bastion shareable links, Tenant Root RBAC escalation, Storage SAS and disk export, and Entra app backdoors) with Terraform-managed warmup and cleanup.",
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
+        },
+        {
+          "id": "activity-log-correlation-id",
+          "says": "Injects a unique correlation UUID into x-ms-client-request-id on Azure ARM and Blob calls so defenders can separate authorized simulations from real attacks in Azure Activity Logs.",
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
+        },
+        {
+          "id": "sandbox-only-and-hcl-lane",
+          "says": "Mutates live Azure and Entra resources using Commercial Azure SDK defaults and Terraform warmup prerequisites; tenant-scoped Entra and Tenant Root techniques require a dedicated sandbox tenant rather than a shared-tenant subscription.",
+          "kind": "guidance",
+          "clouds": [
+            "commercial"
+          ]
         }
       ]
     },
@@ -10630,6 +11012,10 @@
     {
       "id": "remote-protocols-scope",
       "title": "what a remote protocol and session assessment can judge, and from where"
+    },
+    {
+      "id": "safe-near-zero-security-validation",
+      "title": "near-zero incremental-cost Azure and AVD security posture and detection validation"
     },
     {
       "id": "sample-check",

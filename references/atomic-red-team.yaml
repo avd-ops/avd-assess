@@ -1,0 +1,15 @@
+id: atomic-red-team
+title: Atomic Red Team (MITRE ATT&CK guest-OS test library)
+url: https://github.com/redcanaryco/atomic-red-team
+pin: https://github.com/redcanaryco/atomic-red-team/tree/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6
+read: 2026-12-22
+license: MIT
+areas: [assessment]
+pillars: [security-posture, endpoint-protection]
+clouds: [commercial, usgov]
+notes: Verified LICENSE.txt is MIT. Guest-OS level tests are cloud-agnostic and belong strictly in ephemeral sandbox session hosts.
+claims:
+  - id: atomic-host-telemetry-validation
+    says: Library of scoped, MITRE ATT&CK-mapped guest-OS tests with explicit cleanup commands for validating Windows session-host EDR, Sysmon, Event 4663/4688/4104, and canary-lure telemetry in ephemeral sandboxes.
+    kind: published
+    clouds: [commercial, usgov]

@@ -1,0 +1,19 @@
+id: prowler-azure
+title: Prowler Azure security posture provider
+url: https://github.com/prowler-cloud/prowler
+pin: https://github.com/prowler-cloud/prowler/tree/12cff743e8bf779d25098d0263caeccd5f9b6d5a/prowler/providers/azure
+read: 2026-12-22
+license: Apache-2.0
+areas: [collection, assessment]
+pillars: [security-posture, governance]
+clouds: [commercial, usgov]
+notes: Verified LICENSE is Apache-2.0. prowler/providers/azure/services covers Azure substrate services with no desktopvirtualization checks, and lib/regions/regions.py documents AzureUSGovernment and AzureCustom endpoints (upstream-documented, not yet lab-verified).
+claims:
+  - id: readonly-substrate-checks
+    says: Runs read-only posture and compliance checks across Azure substrate services including Defender, Entra, IAM, Key Vault, Logs, Monitor, Network, Policy, Recovery, Storage, and VM, with no Desktop Virtualization checks.
+    kind: published
+    clouds: [commercial, usgov]
+  - id: sovereign-and-custom-clouds
+    says: Upstream region configuration documents AzureCloud, AzureUSGovernment, AzureChinaCloud, AzureBleuCloud, and custom cloud endpoints for ARM, Graph, and Log Analytics; functional Government coverage requires independent verification.
+    kind: published
+    clouds: [commercial, usgov]
