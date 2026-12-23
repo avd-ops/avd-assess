@@ -79,7 +79,7 @@ Beyond the methods, this repo holds the **map**: one row for every detail an AVD
 
 ## Releases
 
-The map ships as a versioned bundle: the JSON documents, their schemas, the method and gap pages, a [Data Package](https://datapackage.org/) manifest (`datapackage.json`) with a SHA-256 per file, and two small verifiers (`tools/avd_assess_bundle.py`, standard library Python; `tools/AvdAssessBundle.psm1`, Windows PowerShell 5.1 and PowerShell 7). Releases are immutable and attested; every file is byte-identical to git at the tagged commit. Check a download with `gh attestation verify <file> -R avd-ops/avd-assess`, then pin the SHA-256 of `datapackage.json`. How it works, and how versions are numbered: [docs/distribution-spec.md](docs/distribution-spec.md).
+The map ships as a versioned bundle: the JSON documents, their schemas, the method and gap pages, a [Data Package](https://datapackage.org/) manifest (`datapackage.json`) with a SHA-256 per file, and two small verifiers (`tools/avd_assess_bundle.py`, standard library Python; `tools/AvdAssessBundle.psm1`, Windows PowerShell 5.1 and PowerShell 7). The bundle also ships pure-stdlib offline SOT verification helpers (`tools/ingest_pin_status.py` and `tools/verify_sot_claims.py`); see [docs/validation-math.md](docs/validation-math.md) for what the deductive and empirical checks guarantee and cannot prove. Releases are immutable and attested; every file is byte-identical to git at the tagged commit. Check a download with `gh attestation verify <file> -R avd-ops/avd-assess`, then pin the SHA-256 of `datapackage.json`. How it works, and how versions are numbered: [docs/distribution-spec.md](docs/distribution-spec.md).
 
 ## How to cite
 
