@@ -40,6 +40,8 @@ EXAMPLES = {
     "examples/assess/fitness-outcome.example.json": "fitness-outcome.schema.json",
     "examples/assess/security-outputs.example.json": "security-outputs.schema.json",
     "examples/assess/security-posture.example.json": "security-posture.schema.json",
+    "examples/assess/federalavd-handoff-local.example.json": "federalavd-handoff.schema.json",
+    "examples/assess/federalavd-handoff-public.example.json": "federalavd-handoff.schema.json",
     "examples/estate-rag/estate-index.example.json": "estate-index.schema.json",
     "examples/estate-rag/estate-index-response.example.json": "estate-index-response.schema.json",
     "examples/estate-rag/estate-card.example.json": "estate-card.schema.json",
@@ -592,6 +594,27 @@ if "assessment.schema.json" in schemas:
             "resolutions": ["attest-waiver"],
         }]
         report(SCHEMAS / "assessment.schema.json", c21v, scoped_c21, "adr0061 ")
+
+if "federalavd-handoff.schema.json" in schemas:
+    fv = Draft202012Validator(schemas["federalavd-handoff.schema.json"])
+    flocal = load(CONTRACTS / "examples/assess/federalavd-handoff-local.example.json")
+    fpublic = load(CONTRACTS / "examples/assess/federalavd-handoff-public.example.json")
+    if flocal is not None and fpublic is not None:
+        for bad_label, base_doc, mutate in (
+            ("missing exportMode", flocal, lambda d: d.pop("exportMode", None)),
+            ("invalid exportMode", flocal, lambda d: d.__setitem__("exportMode", "raw")),
+            ("short federalAvdRef", flocal, lambda d: d.__setitem__("federalAvdRef", "83fd7b29")),
+            ("public-redacted raw GUID in subscriptionIds", fpublic, lambda d: d["outputs"].__setitem__("subscriptionIds", ["00000000-0000-0000-0000-000000000000"])),
+            ("public-redacted raw GUID in hostPoolResourceId", fpublic, lambda d: d["outputs"].__setitem__("hostPoolResourceId", "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.DesktopVirtualization/hostPools/hp")),
+            ("automated with EntraId", flocal, lambda d: (d.__setitem__("path", "automated"), d.__setitem__("identitySolution", "EntraId"))),
+            ("automated with usgov", flocal, lambda d: (d.__setitem__("path", "automated"), d.__setitem__("cloud", "usgov"))),
+            ("non-lab externalAttachEligible", flocal, lambda d: (d.__setitem__("isLab", False), d.__setitem__("externalAttachEligible", True))),
+            ("unknown top-level key", flocal, lambda d: d.__setitem__("unexpected", True)),
+        ):
+            bad_doc = copy.deepcopy(base_doc)
+            mutate(bad_doc)
+            if fv.is_valid(bad_doc):
+                err(SCHEMAS / "federalavd-handoff.schema.json", f"federalavd-handoff schema accepted invalid doc ({bad_label})")
 
 if errors:
     print("\n".join(errors))

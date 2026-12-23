@@ -1,0 +1,38 @@
+{
+  "schema": "federalavd-handoff/v1",
+  "exportMode": "local-attach",
+  "federalAvdRef": "83fd7b29e25311a0761f48c06b45209946de55cf",
+  "path": "standard",
+  "cloud": "commercial",
+  "identitySolution": "EntraKerberos-CloudOnly",
+  "isLab": true,
+  "deployedAtUtc": "2026-12-23T18:00:00Z",
+  "teardownDeadlineUtc": "2026-12-24T18:00:00Z",
+  "externalAttachEligible": true,
+  "automatedHostPool": false,
+  "outputs": {
+    "hostPoolResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-avd-lab-hp/providers/Microsoft.DesktopVirtualization/hostPools/hp-avd-lab",
+    "workspaceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-avd-lab-cp/providers/Microsoft.DesktopVirtualization/workspaces/ws-avd-lab",
+    "hostResourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-avd-lab-hosts",
+    "vnetResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-avd-lab-net/providers/Microsoft.Network/virtualNetworks/vnet-avd-lab",
+    "subnetResourceIds": [
+      "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-avd-lab-net/providers/Microsoft.Network/virtualNetworks/vnet-avd-lab/subnets/snet-hosts"
+    ],
+    "logAnalyticsWorkspaceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-avd-lab-mon/providers/Microsoft.OperationalInsights/workspaces/law-avd-lab",
+    "fslogixLocalProfileStorageAccountResourceIds": [],
+    "createdResourceGroups": [
+      "rg-avd-lab-net",
+      "rg-avd-lab-mon",
+      "rg-avd-lab-cp",
+      "rg-avd-lab-hp",
+      "rg-avd-lab-hosts"
+    ],
+    "subscriptionIds": [
+      "00000000-0000-0000-0000-000000000000"
+    ],
+    "roleAssignmentIds": [],
+    "policyAssignmentIds": [],
+    "policyDefinitionIds": [],
+    "labRunId": "lab-20261223-001"
+  }
+}
