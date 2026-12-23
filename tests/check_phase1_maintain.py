@@ -3,8 +3,7 @@
 audit_hygiene.py, propose_expand.py (cap, write-set allowlist, pin immutability, declaration-injection
 firewall, human-activity abort), check_pins.py --json checklist ID safety, and check_scoring.py --sensitivity.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import copy
 import json

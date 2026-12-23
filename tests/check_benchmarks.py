@@ -2,8 +2,7 @@
 """Tests scripts/build_benchmarks.py: corpus baseline, distinct runRecordRef and explicit batchId
 replication gate, strict 1-to-1 pairing, exact Fraction paired sign-flip permutation, and inversion CI.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import copy
 import json

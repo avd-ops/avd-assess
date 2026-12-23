@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Proves the evidence check (scripts/check_evidence.py) passes the good fixtures and refuses each bad one.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import sys

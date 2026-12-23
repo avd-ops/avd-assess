@@ -13,7 +13,7 @@
 
 - **Roles (owner, 2026-10-20):** avd-landing-zone is how the estate is built and changed from here; avd-current-state is what is there now; avd-assess is what it should be, and why.
 
-> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer, Liquidware, ServiceNow or Microsoft. Azure Virtual Desktop is a trademark of its owner.
+> Personal project. Research and learning only, not for production, provided as is. Not affiliated with, endorsed by or supported by the author's employer or Microsoft. Azure Virtual Desktop is a trademark of its owner.
 
 ## 0. Status (2026-10-21) and the map
 

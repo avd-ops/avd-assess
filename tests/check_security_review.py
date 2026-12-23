@@ -8,8 +8,7 @@ With --family-root DIR (a folder holding checkouts of the other repos, such as t
 it also checks that every other repo's evidence path exists at its pinned commit and that a #L<n>
 anchor is within the file. CI has no such checkouts, so it checks the shape only.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import re

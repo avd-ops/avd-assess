@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Validates benchmarks/deployment-landscape.yaml, .json, and .md invariants.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import sys

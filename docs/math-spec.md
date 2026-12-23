@@ -2,7 +2,7 @@
 
 Status: active Phase 2 reference (2026-12-22). Companion to `avd-ops/docs/formal-validation-math-spec.md` and `avd-ops` Decision 0059.
 
-Personal project, not for production, as is; not affiliated with the author's employer, Liquidware, ServiceNow, or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 
 ## Guarantee and Scope
 

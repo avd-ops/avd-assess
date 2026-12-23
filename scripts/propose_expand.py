@@ -7,8 +7,7 @@ TODO claim stubs to references/review-checklists-avd.yaml (never modifying pin, 
 readAt), enforces the strict data-only write-set, checks for human commits/reviews, and builds a
 PR body free of BREAKING:/NOT-BREAKING: release declarations.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import hashlib

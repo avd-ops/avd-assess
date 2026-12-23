@@ -3,7 +3,7 @@
   "schema": "avd-deployment-landscape/v1",
   "version": 1,
   "lastReviewed": "2026-12-21",
-  "disclaimer": "Community research project. Not affiliated with, endorsed by, or supported by the author's employer, Liquidware, ServiceNow, or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.",
+  "disclaimer": "Community research project. Not affiliated with, endorsed by, or supported by the author's employer or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.",
   "summary": {
     "total": 61,
     "byCategory": {

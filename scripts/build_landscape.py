@@ -5,8 +5,7 @@ benchmarks/deployment-landscape.yaml, validating against contracts/schemas/deplo
   python3 scripts/build_landscape.py           # write JSON and Markdown outputs
   python3 scripts/build_landscape.py --check   # fail if generated outputs are stale or missing
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import sys

@@ -4,8 +4,7 @@ schema version, closed vocabularies, unique IDs, arity 1..3 predicates, pinned r
 infeasible/ineligible rules, unreachable/duplicate rule linting, and deterministic evaluation of
 every rule's positiveFixture, negativeFixture, and empty-facts unresolved case.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import sys

@@ -6,8 +6,7 @@ interrogation-pack.sha256 (avd-ops ADR 0062).
   python3 scripts/build_interrogation_pack.py          # build/write pack and sha256
   python3 scripts/build_interrogation_pack.py --check  # verify committed files are up to date
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 from __future__ import annotations
 

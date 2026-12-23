@@ -9,8 +9,7 @@ Stdlib-only (Python 3.10+) runtime validators for foundation contract C36:
 
 Source SHA-256: e288689f559d48151ecb41f4ef294c587c29be3cf6c4f83c6636db55e2fa841d
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 from __future__ import annotations
 

@@ -4,7 +4,7 @@
 
 > **Last reviewed:** 2026-12-21 | **Schema:** `avd-deployment-landscape/v1` (v1) | **Total entries:** 61
 >
-> Community research project. Not affiliated with, endorsed by, or supported by the author's employer, Liquidware, ServiceNow, or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.
+> Community research project. Not affiliated with, endorsed by, or supported by the author's employer or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.
 
 This catalog tracks active, transitioning, retired, and adjacent Azure Virtual Desktop (AVD) deployment options alongside their development status and [`avd-benchmark`](https://github.com/avd-ops/avd-benchmark) coverage. The long-term goal is to benchmark as many eligible platforms as practical using reproducible, dual-ended contracts (`C25` / `avd-benchmark-run/v2`).
 

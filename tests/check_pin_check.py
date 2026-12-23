@@ -3,8 +3,7 @@
 Retry-After up to its cap, and reports a 404 or a second failure at once. Offline: urlopen and sleep are
 replaced.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import io
 import json

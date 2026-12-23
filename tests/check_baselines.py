@@ -4,8 +4,7 @@ catalog (benchmarks/profiles.yaml, gap:workload-benchmark): every value has a ru
 claims that exist and a known standing; a baseline cites a gap; every class has its density and sizes;
 every benchmark profile has a semantic version, tier, harness, metrics and valid citations.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import re
 import sys

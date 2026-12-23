@@ -6,8 +6,7 @@ a distinct runRecordRef) as the unit of analysis.
   python3 scripts/build_benchmarks.py           # write benchmarks/corpus.json
   python3 scripts/build_benchmarks.py --check   # fail if benchmarks/corpus.json is stale
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import statistics

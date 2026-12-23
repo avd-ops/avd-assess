@@ -10,8 +10,7 @@ Job 2 (--mode report, trusted base branch):
   Validates Job 1's JSON artifact against the strict schema before reading any field, and renders
   an ASCII Markdown summary table without executing PR-submitted code.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import hashlib

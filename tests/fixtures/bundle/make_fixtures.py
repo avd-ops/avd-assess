@@ -3,8 +3,7 @@
 both tests/check_bundle.py and tests/AvdAssessBundle.Tests.ps1 read, so the Python and PowerShell
 verifiers are held to the same expectations. --check fails when the committed fixtures are stale.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import hashlib
 import json

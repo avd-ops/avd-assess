@@ -5,8 +5,7 @@ Replaces unbounded `gh release list --limit 200` download loops with explicit ca
 count, per-archive bytes, aggregate bytes, and elapsed seconds, reporting incomplete auxiliary
 coverage explicitly (avd-ops/docs/sot-claim-verification-spec.md section 3.4).
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import json

@@ -10,8 +10,7 @@ assets, and release.json ({"tag", "publishedAt", "url", "body"} from gh release 
 marked withdrawn by a line 'WITHDRAWN: <reason>' in its own notes, or 'WITHDRAWS: v<version> <reason>'
 in a later release's notes.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import hashlib
@@ -29,7 +28,7 @@ import avd_assess_bundle  # noqa: E402
 REPO = "https://github.com/avd-ops/avd-assess"
 SCHEMA_BASE = "https://assess.avd-ops.dev/schemas/"
 NOTICE = ("Personal project, not for production, as is. Not affiliated with, endorsed by or supported by the "
-          "author's employer, Liquidware or Microsoft.")
+          "author's employer or Microsoft.")
 
 
 def semver(v):

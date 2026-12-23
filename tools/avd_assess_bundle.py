@@ -15,8 +15,7 @@ first FAIL. Exit 0: all passed; 2: passed, but something was not checked (schema
 Run it only after the bundle's attestation is checked (gh attestation verify), or use the copy you
 already vendor: a tampered bundle must not vouch for itself (docs/distribution-spec.md section 9).
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import hashlib

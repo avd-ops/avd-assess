@@ -7,8 +7,7 @@ runs the same check on their own file before submitting, and CI runs it on every
   python3 scripts/check_evidence.py                      # every file in evidence/
   python3 scripts/check_evidence.py my-submission.json   # one file, before you submit it
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import json
 import re

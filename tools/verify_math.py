@@ -11,8 +11,7 @@ Exit codes:
   2: pass with descriptive-only / pilot / SKU feasibility warnings
   1: arithmetic, invariant, pairing, predicate, maturity, or resource-bound failure
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import hashlib

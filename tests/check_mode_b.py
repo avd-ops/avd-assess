@@ -6,8 +6,7 @@ fail-closed attestations, bandwidth <=70% subdivision, multi-stamp/multi-pool sh
 RFC 8785 JCS determinism, C30 regression hold and scoped >15% drift recalibration,
 cross-engagement refusal, and end-to-end CLI compilation against normative JSON Schemas.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware, ServiceNow or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 from __future__ import annotations
 

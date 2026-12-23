@@ -10,8 +10,7 @@ written under a name the schema's id pattern allows; nothing merges without a pe
 Writes branch= and title= to $GITHUB_OUTPUT. On a refusal it writes the reason to evidence-error.txt
 and exits 1, so the workflow can tell the submitter what to fix.
 
-Personal project, not for production, as is; not affiliated with the author's employer,
-Liquidware or Microsoft.
+Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
 import argparse
 import json
