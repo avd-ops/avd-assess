@@ -1,7 +1,7 @@
 {
   "previousTag": "v4.7.0",
-  "nextTag": "v4.8.0",
-  "bump": "minor",
+  "nextTag": "v5.0.0",
+  "bump": "major",
   "breakingCount": 0,
-  "sourceCommit": "418c39348ddc78220f6c8d9a24071be52128692f"
+  "sourceCommit": "17374d6f3a31613c8c760a459d7b8e0b08278efa"
 }
