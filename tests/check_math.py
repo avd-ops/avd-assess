@@ -216,6 +216,17 @@ with tempfile.TemporaryDirectory() as tmp:
     expect(pc6["comparisons"]["inputDelayMs"]["p95"]["confirmatory"] is True, "N=6 must mark primaryEndpoint confirmatory")
     expect(pc6["comparisons"]["cpuPct"]["p95"]["confirmatory"] is False, "N=6 must keep non-primary endpoint non-confirmatory")
 
+# CRLF vs LF normalization in predicates_file_sha256 (Windows core.autocrlf=true parity)
+    pred_lf = Path(tmp) / "pred_lf.json"
+    pred_crlf = Path(tmp) / "pred_crlf.json"
+    lf_bytes = (ROOT / "predicates.json").read_bytes().replace(b"\r\n", b"\n")
+    pred_lf.write_bytes(lf_bytes)
+    pred_crlf.write_bytes(lf_bytes.replace(b"\n", b"\r\n"))
+    expect(
+        verify_math.predicates_file_sha256(pred_lf) == verify_math.predicates_file_sha256(pred_crlf),
+        "predicates_file_sha256 must match across LF and CRLF checkouts",
+    )
+
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))
     sys.exit(1)

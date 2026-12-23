@@ -200,8 +200,8 @@
           "statistic": "value"
         }
       ],
-      "recordCount": 1,
-      "distinctRunCount": 1,
+      "recordCount": 2,
+      "distinctRunCount": 2,
       "estateCount": 0,
       "maturity": "pilot"
     }
@@ -216,12 +216,13 @@
       "joinType": "entra-joined",
       "workloadClass": "unspecified",
       "recordIds": [
-        "bm-20261222-insights-observational-d2asv6"
+        "bm-20261222-insights-observational-d2asv6",
+        "bm-20261223-insights-observational-d2asv6"
       ],
-      "recordCount": 1,
-      "distinctRunCount": 1,
+      "recordCount": 2,
+      "distinctRunCount": 2,
       "sources": {
-        "sandbox": 1
+        "sandbox": 2
       },
       "maturity": "pilot",
       "predicateVerdicts": [
@@ -230,7 +231,7 @@
           "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
           "verdict": "insufficient",
           "passCount": 0,
-          "runCount": 1,
+          "runCount": 2,
           "clopperPearsonLb95": null
         },
         {
@@ -238,7 +239,7 @@
           "claimRef": "ref:avd-insights-use-cases#input-delay-host-100",
           "verdict": "insufficient",
           "passCount": 0,
-          "runCount": 1,
+          "runCount": 2,
           "clopperPearsonLb95": null
         },
         {
@@ -246,11 +247,20 @@
           "claimRef": "ref:avd-prerequisites#rtt-under-150",
           "verdict": "insufficient",
           "passCount": 0,
-          "runCount": 1,
+          "runCount": 2,
           "clopperPearsonLb95": null
         }
       ],
       "metrics": {
+        "availableMemoryMiB": {
+          "runs": 1,
+          "p50Median": 6095,
+          "p50Iqr": 0,
+          "p95Median": 6109,
+          "p95Iqr": 0,
+          "p95Min": 6109,
+          "p95Max": 6109
+        },
         "connectionFailureRatePct": {
           "runs": 1,
           "median": 0.0,
@@ -258,22 +268,31 @@
           "max": 0.0
         },
         "cpuPct": {
-          "runs": 1,
-          "p50Median": 18.77,
-          "p50Iqr": 0.0,
-          "p95Median": 63.76,
-          "p95Iqr": 0.0,
+          "runs": 2,
+          "p50Median": 32.11,
+          "p50Iqr": 13.34,
+          "p95Median": 71.97,
+          "p95Iqr": 8.21,
           "p95Min": 63.76,
-          "p95Max": 63.76
+          "p95Max": 80.18
         },
         "inputDelayMs": {
-          "runs": 1,
+          "runs": 2,
           "p50Median": 0.0,
           "p50Iqr": 0.0,
           "p95Median": 0.0,
           "p95Iqr": 0.0,
           "p95Min": 0.0,
           "p95Max": 0.0
+        },
+        "readLatencyMs": {
+          "runs": 1,
+          "p50Median": 19.5,
+          "p50Iqr": 0.0,
+          "p95Median": 38.7,
+          "p95Iqr": 0.0,
+          "p95Min": 38.7,
+          "p95Max": 38.7
         },
         "rttMs": {
           "runs": 1,
@@ -304,6 +323,15 @@
           "median": 0.0,
           "min": 0.0,
           "max": 0.0
+        },
+        "writeLatencyMs": {
+          "runs": 1,
+          "p50Median": 5.8,
+          "p50Iqr": 0.0,
+          "p95Median": 7.7,
+          "p95Iqr": 0.0,
+          "p95Min": 7.7,
+          "p95Max": 7.7
         }
       }
     }
@@ -418,6 +446,114 @@
           {
             "claim": "gap:baseline-profile",
             "verdict": "not-yet-tested"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bm-20261223-insights-observational-d2asv6",
+      "date": "2026-12-23",
+      "source": "sandbox",
+      "tier": "observational",
+      "runRecordRef": "avd-current-state@8102cb1ebf359127fdbc94644c780f85049fb5f9#observational-20261223",
+      "hasStatisticalDispersion": false,
+      "profile": {
+        "id": "insights-observational",
+        "version": "1.0.0",
+        "assessCommit": "8102cb1ebf359127fdbc94644c780f85049fb5f9",
+        "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+      },
+      "environment": {
+        "vmSku": "Standard_D2as_v6",
+        "vcpu": 2,
+        "memoryGiB": 8.0,
+        "osDiskType": "Premium_LRS",
+        "joinType": "entra-joined",
+        "sampleHostsBand": "1-2",
+        "sampleSessionsBand": "1-2",
+        "windowHours": 24,
+        "sampleHostsCount": 1,
+        "sampleSessionsCount": 1
+      },
+      "experiment": {
+        "maturity": "pilot",
+        "batchId": "b20261223-0521",
+        "runRecordRef": "avd-current-state@8102cb1ebf359127fdbc94644c780f85049fb5f9#observational-20261223",
+        "rawArtifactSha256": "331a2b18c8b2dc4eb85eb8a7686643709a52b0c52d5d04f3d698a2ddfa21bd36",
+        "lifecycleAttestation": {
+          "tornDownClean": true,
+          "residualMetersZero": true,
+          "goBatchApproved": true,
+          "tPlus3Reconciled": false
+        }
+      },
+      "metrics": {
+        "cpuPct": {
+          "n": 2,
+          "quantileMethod": "exact-hf7",
+          "p50": 45.45,
+          "p90": 76.32,
+          "p95": 80.18,
+          "p99": 83.27,
+          "min": 6.86,
+          "max": 84.04
+        },
+        "availableMemoryMiB": {
+          "n": 3,
+          "quantileMethod": "exact-hf7",
+          "p10": 5879.8,
+          "p50": 6095.0,
+          "p90": 6107.8,
+          "p95": 6109.4,
+          "p99": 6110.68,
+          "min": 5826.0,
+          "max": 6111.0
+        },
+        "inputDelayMs": {
+          "n": 216,
+          "quantileMethod": "exact-hf7",
+          "p50": 0.0,
+          "p90": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "readLatencyMs": {
+          "n": 4,
+          "quantileMethod": "exact-hf7",
+          "p50": 19.5,
+          "p90": 38.73,
+          "p95": 38.73,
+          "p99": 38.73,
+          "min": 0.26,
+          "max": 38.73
+        },
+        "writeLatencyMs": {
+          "n": 4,
+          "quantileMethod": "exact-hf7",
+          "p50": 5.77,
+          "p90": 7.68,
+          "p95": 7.68,
+          "p99": 7.68,
+          "min": 3.86,
+          "max": 7.68
+        }
+      },
+      "verdict": {
+        "experienceGate": "insufficient",
+        "claims": [
+          {
+            "claim": "ref:avd-insights-glossary#input-delay-bands",
+            "verdict": "insufficient"
+          },
+          {
+            "claim": "gap:insights-facts",
+            "verdict": "extends"
+          },
+          {
+            "claim": "gap:baseline-profile",
+            "verdict": "extends"
           }
         ]
       }

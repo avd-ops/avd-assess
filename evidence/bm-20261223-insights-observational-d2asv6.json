@@ -1,0 +1,108 @@
+{
+  "schema": "avd-benchmark-result/v2",
+  "id": "bm-20261223-insights-observational-d2asv6",
+  "date": "2026-12-23",
+  "source": "sandbox",
+  "consent": true,
+  "tier": "observational",
+  "experiment": {
+    "maturity": "pilot",
+    "batchId": "b20261223-0521",
+    "runRecordRef": "avd-current-state@8102cb1ebf359127fdbc94644c780f85049fb5f9#observational-20261223",
+    "rawArtifactSha256": "331a2b18c8b2dc4eb85eb8a7686643709a52b0c52d5d04f3d698a2ddfa21bd36",
+    "lifecycleAttestation": {
+      "tornDownClean": true,
+      "residualMetersZero": true,
+      "goBatchApproved": true,
+      "tPlus3Reconciled": false
+    }
+  },
+  "profile": {
+    "id": "insights-observational",
+    "version": "1.0.0",
+    "assessCommit": "8102cb1ebf359127fdbc94644c780f85049fb5f9",
+    "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+  },
+  "environment": {
+    "vmSku": "Standard_D2as_v6",
+    "vcpu": 2,
+    "memoryGiB": 8.0,
+    "osDiskType": "Premium_LRS",
+    "joinType": "entra-joined",
+    "sampleHostsBand": "1-2",
+    "sampleSessionsBand": "1-2",
+    "windowHours": 24,
+    "sampleHostsCount": 1,
+    "sampleSessionsCount": 1
+  },
+  "metrics": {
+    "cpuPct": {
+      "n": 2,
+      "quantileMethod": "exact-hf7",
+      "p50": 45.45,
+      "p90": 76.32,
+      "p95": 80.18,
+      "p99": 83.27,
+      "min": 6.86,
+      "max": 84.04
+    },
+    "availableMemoryMiB": {
+      "n": 3,
+      "quantileMethod": "exact-hf7",
+      "p10": 5879.8,
+      "p50": 6095.0,
+      "p90": 6107.8,
+      "p95": 6109.4,
+      "p99": 6110.68,
+      "min": 5826.0,
+      "max": 6111.0
+    },
+    "inputDelayMs": {
+      "n": 216,
+      "quantileMethod": "exact-hf7",
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "readLatencyMs": {
+      "n": 4,
+      "quantileMethod": "exact-hf7",
+      "p50": 19.5,
+      "p90": 38.73,
+      "p95": 38.73,
+      "p99": 38.73,
+      "min": 0.26,
+      "max": 38.73
+    },
+    "writeLatencyMs": {
+      "n": 4,
+      "quantileMethod": "exact-hf7",
+      "p50": 5.77,
+      "p90": 7.68,
+      "p95": 7.68,
+      "p99": 7.68,
+      "min": 3.86,
+      "max": 7.68
+    }
+  },
+  "verdict": {
+    "experienceGate": "insufficient",
+    "claims": [
+      {
+        "claim": "ref:avd-insights-glossary#input-delay-bands",
+        "verdict": "insufficient"
+      },
+      {
+        "claim": "gap:insights-facts",
+        "verdict": "extends"
+      },
+      {
+        "claim": "gap:baseline-profile",
+        "verdict": "extends"
+      }
+    ]
+  }
+}
