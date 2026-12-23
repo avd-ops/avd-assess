@@ -77,6 +77,7 @@ def build_map():
         "useCases": read("use-cases.yaml").get("entries", []),
         "goldStandards": read("gold-standards.yaml").get("entries", []),
         "benchmarks": read("benchmarks/profiles.yaml").get("profiles", []),
+        "designTracks": {k: v for k, v in read("tracks.yaml").items() if k != "schema"},
     }
     return json.dumps(doc, indent=2, ensure_ascii=True, default=str) + "\n"
 

@@ -1,0 +1,13 @@
+id: sentinel-billing
+title: Plan costs and understand Microsoft Sentinel pricing and billing
+url: https://learn.microsoft.com/azure/sentinel/billing
+pin: "Learn git_commit_id 83334d16e18efdeed66ec15e50c8163fe58ce29d, updated_at 2026-12-05"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [finops, monitoring]
+notes: Used in methods/design-tracks.md to separate Azure SIEM meters from Microsoft 365 user licenses.
+claims:
+  - id: sentinel-separate-azure-meters
+    says: Microsoft Sentinel and Log Analytics ingestion and retention bill through Azure subscription meters separately from Microsoft 365 user licenses; workspace free-data and license data-grant benefits apply only when Sentinel is enabled and for eligible tables.
+    kind: published

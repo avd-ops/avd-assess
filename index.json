@@ -178,6 +178,29 @@
       ]
     },
     {
+      "id": "agent-365-local-agents",
+      "title": "Local agents in Microsoft 365 admin center",
+      "url": "https://learn.microsoft.com/microsoft-agent-365/admin/agent-local",
+      "pin": "Learn git_commit_id 4fe743f3b64a5d229a5d63f13ccf718c983d03cd, updated_at 2026-12-19",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "endpoint-protection",
+        "governance"
+      ],
+      "notes": "Connects MDE Plan 2 onboarding (E5/E7) to local AI agent discovery on endpoints.",
+      "claims": [
+        {
+          "id": "local-agent-discovery-mde-p2",
+          "says": "Discovering and governing local AI agents on endpoints in the Microsoft 365 admin center requires devices onboarded to Microsoft Defender for Endpoint Plan 2 (included in Microsoft 365 E5 and E7).",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "amba-avd",
       "title": "Azure Monitor Baseline Alerts, Azure Virtual Desktop pattern",
       "url": "https://azure.github.io/azure-monitor-baseline-alerts/patterns/specialized/avd/",
@@ -2328,12 +2351,15 @@
       "title": "Licensing Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/licensing",
       "pin": "Learn git_commit_id 25ba534755b2d60d76ee19617f24acfec7f2158a, updated_at 2026-11-04",
-      "read": "2026-11-09",
+      "read": "2026-12-22",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
       ],
-      "notes": "Licensing isn't visible to a Reader-only run; the method takes it from the operator (gap:finops-scope).",
+      "pillars": [
+        "finops"
+      ],
+      "notes": "Licensing is not visible to a Reader-only run; the method takes it from the operator (gap:finops-scope, gap:design-tracks).",
       "claims": [
         {
           "id": "eligible-license-per-user",
@@ -2342,7 +2368,7 @@
         },
         {
           "id": "per-user-access-external-only",
-          "says": "Per-user access pricing is only for external commercial purposes, charged per user who connects in the month, and isn't available for Windows Server.",
+          "says": "Per-user access pricing is only for external commercial purposes, charged per user who connects in the month, and is not available for Windows Server.",
           "kind": "guidance"
         },
         {
@@ -2352,7 +2378,12 @@
         },
         {
           "id": "contractors-are-internal",
-          "says": "Contractors and vendors serving the organization are internal users; each needs an eligible license, assigned to their identity in the organization's own tenant, and per-user access pricing doesn't apply.",
+          "says": "Contractors and vendors serving the organization are internal users; each needs an eligible license, assigned to their identity in the organization's own tenant, and per-user access pricing does not apply.",
+          "kind": "published"
+        },
+        {
+          "id": "eligible-windows-client-skus",
+          "says": "Eligible internal Windows 10 and 11 Enterprise AVD licenses are Microsoft 365 E3, E5, A3, A5, F3, Business Premium, Student Use Benefit, Windows Enterprise E3 or E5, Windows Education A3 or A5, and Windows VDA per user; Microsoft 365 F1 is not listed as eligible on its own.",
           "kind": "published"
         }
       ]
@@ -6284,6 +6315,29 @@
       ]
     },
     {
+      "id": "intune-advanced-capabilities",
+      "title": "Microsoft Intune advanced capabilities",
+      "url": "https://learn.microsoft.com/intune/fundamentals/advanced-capabilities",
+      "pin": "Learn git_commit_id e016b1047d75681f1ca9b61f505e3834757e2584, updated_at 2026-11-12",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "intune",
+        "finops"
+      ],
+      "notes": "Clarifies that Intune Suite is a separate add-on rather than bundled inside M365 E5 or E7.",
+      "claims": [
+        {
+          "id": "intune-suite-separate-addon",
+          "says": "Microsoft Intune Suite provides advanced endpoint management capabilities as a separate add-on beyond standard Intune Plan 1 entitlements in Microsoft 365 E3, E5, and E7.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "intune-avd-multisession",
       "title": "Using Azure Virtual Desktop multi-session with Microsoft Intune",
       "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop-multi-session",
@@ -6758,6 +6812,57 @@
         {
           "id": "copilot-chat-included",
           "says": "Web-grounded Microsoft Copilot Chat with Enterprise Data Protection is included at no extra license fee on eligible Microsoft 365 plans.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "m365-e3-e5-e7-compare",
+      "title": "Compare Microsoft Copilot in Microsoft 365 E3, E5, and E7",
+      "url": "https://learn.microsoft.com/copilot/plan/compare-copilot-e3-e5-e7",
+      "pin": "Learn git_commit_id 705972b63305f2325ef3d965650b0324c72dde06, updated_at 2026-11-04",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "finops",
+        "security-posture",
+        "governance"
+      ],
+      "notes": "Anchor reference for E5 and additive E7 Frontier entitlements in methods/design-tracks.md and tracks.yaml (gap:design-tracks).",
+      "claims": [
+        {
+          "id": "e5-security-compliance-stack",
+          "says": "Microsoft 365 E5 includes Entra ID P2, full Microsoft Defender XDR, advanced Microsoft Purview (automatic labeling, broader DLP, Insider Risk Management, Adaptive Protection, 10-year audit), and Microsoft Security Copilot for eligible customers.",
+          "kind": "published"
+        },
+        {
+          "id": "e7-frontier-bundle",
+          "says": "Microsoft 365 E7 includes Microsoft 365 E5 capabilities and adds Microsoft Copilot (with SharePoint Advanced Management), the Microsoft Entra Suite, and Microsoft Agent 365 in one license.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "m365-frontline-plans",
+      "title": "Changing from a Microsoft 365 E plan to a Microsoft 365 F plan",
+      "url": "https://learn.microsoft.com/microsoft-365/frontline/switch-from-enterprise-to-frontline",
+      "pin": "Learn git_commit_id 86826991ed43d16b1a1bfa9336b1d4b2ac83114b, updated_at 2026-12-15",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "finops"
+      ],
+      "notes": "Used by methods/design-tracks.md to flag F1/F3 desktop-app mismatches in floor-tier AVD estates (gap:design-tracks).",
+      "claims": [
+        {
+          "id": "f3-no-desktop-apps",
+          "says": "Microsoft 365 F3 and F1 exclude Microsoft 365 desktop client apps; F3 provides web and mobile apps with a 2 GB mailbox, while F1 provides read-only web and mobile access.",
           "kind": "published"
         }
       ]
@@ -7390,6 +7495,29 @@
         {
           "id": "AZR-000195",
           "says": "Azure.Storage.UseReplication, a storage account on locally redundant storage lives in one zone; use zone or geo replication (Reliability, important).",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "purview-agent-365",
+      "title": "Use Microsoft Purview to manage data security and compliance for Microsoft Agent 365",
+      "url": "https://learn.microsoft.com/purview/ai-agent-365",
+      "pin": "Learn git_commit_id f30b03cc001c92ba1dc771c901a9fbe8a15e97d0, updated_at 2026-12-08",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "governance",
+        "security-posture"
+      ],
+      "notes": "Supports additive E7 Frontier Agent 365 governance controls in methods/design-tracks.md and tracks.yaml.",
+      "claims": [
+        {
+          "id": "agent-365-purview-governance",
+          "says": "Microsoft Purview extends data security, insider risk, and compliance governance to Microsoft Agent 365 agents.",
           "kind": "published"
         }
       ]
@@ -8643,6 +8771,53 @@
             "commercial",
             "usgov"
           ]
+        }
+      ]
+    },
+    {
+      "id": "security-copilot-inclusion",
+      "title": "Learn about Security Copilot for Microsoft 365 E5 and E7 included customers",
+      "url": "https://learn.microsoft.com/copilot/security/security-copilot-inclusion",
+      "pin": "Learn git_commit_id 3f67d08f7898997c7d1f53184829e678fa3d7b2f, updated_at 2026-06-19",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "security-posture",
+        "intune",
+        "monitoring"
+      ],
+      "notes": "Used to track Security Copilot activation under the E5 and E7 design tracks (gap:design-tracks).",
+      "claims": [
+        {
+          "id": "e5-e7-included",
+          "says": "Microsoft Security Copilot is included for eligible Microsoft 365 E5 and E7 customers across Defender, Entra, Intune, and Purview workflows.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-billing",
+      "title": "Plan costs and understand Microsoft Sentinel pricing and billing",
+      "url": "https://learn.microsoft.com/azure/sentinel/billing",
+      "pin": "Learn git_commit_id 83334d16e18efdeed66ec15e50c8163fe58ce29d, updated_at 2026-12-05",
+      "read": "2026-12-22",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "finops",
+        "monitoring"
+      ],
+      "notes": "Used in methods/design-tracks.md to separate Azure SIEM meters from Microsoft 365 user licenses.",
+      "claims": [
+        {
+          "id": "sentinel-separate-azure-meters",
+          "says": "Microsoft Sentinel and Log Analytics ingestion and retention bill through Azure subscription meters separately from Microsoft 365 user licenses; workspace free-data and license data-grant benefits apply only when Sentinel is enabled and for eligible tables.",
+          "kind": "published"
         }
       ]
     },
@@ -11040,6 +11215,10 @@
     {
       "id": "deployment-dimensions",
       "title": "a register of deployment dimensions and their baselines"
+    },
+    {
+      "id": "design-tracks",
+      "title": "design tracks (Near-Zero vs. E5 two-axis AVD methodology)"
     },
     {
       "id": "desktop-devops-scope",

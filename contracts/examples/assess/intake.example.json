@@ -40,5 +40,8 @@
   "m365PlaneScope": "in-scope",
   "powerPlatformPlaneScope": "in-scope",
   "avdScope": "in-scope",
-  "win365Scope": "in-scope"
+  "win365Scope": "in-scope",
+  "licenseTier": "e5",
+  "licenseSku": "m365-e5",
+  "infraPosture": "near-zero"
 }

@@ -1,0 +1,13 @@
+id: intune-advanced-capabilities
+title: Microsoft Intune advanced capabilities
+url: https://learn.microsoft.com/intune/fundamentals/advanced-capabilities
+pin: "Learn git_commit_id e016b1047d75681f1ca9b61f505e3834757e2584, updated_at 2026-11-12"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [intune, finops]
+notes: Clarifies that Intune Suite is a separate add-on rather than bundled inside M365 E5 or E7.
+claims:
+  - id: intune-suite-separate-addon
+    says: Microsoft Intune Suite provides advanced endpoint management capabilities as a separate add-on beyond standard Intune Plan 1 entitlements in Microsoft 365 E3, E5, and E7.
+    kind: published

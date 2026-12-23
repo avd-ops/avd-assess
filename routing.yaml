@@ -252,3 +252,27 @@ routes:
       - scripts/check_evidence.py
       - scripts/check_routing.py
       - tests/check_wording.py
+
+  - id: design-tracks-near-zero-vs-e5
+    intent: Classify an AVD estate across Near-Zero vs. E5 (and optional E7 Frontier) design tracks, licensing traps, and shelfware or overhead math
+    keywords: [near-zero, e5, e7, shelfware, design-tracks, tracks, f1, f3, quadrant, license, posture]
+    position_files:
+      - methods/design-tracks.md
+      - tracks.yaml
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:avd-licensing
+      - ref:m365-e3-e5-e7-compare
+      - ref:m365-frontline-plans
+      - ref:gsa-known-limitations
+      - gap:design-tracks
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_tracks.py
+      - scripts/check_routing.py

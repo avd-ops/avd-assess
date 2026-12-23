@@ -152,6 +152,85 @@
           "observations": {"type": "array", "items": {"$ref": "#/$defs/cite"}}
         }
       }
+    },
+    "designTracks": {
+      "type": "object",
+      "description": "Two-axis Near-Zero vs. E5 (plus optional E7 Frontier) design tracks generated from tracks.yaml (methods/design-tracks.md, gap:design-tracks). Optional and additive.",
+      "properties": {
+        "axes": {
+          "type": "object",
+          "properties": {
+            "licenseTier": {"type": "array", "items": {"enum": ["floor", "e5", "e7"]}},
+            "infraPosture": {"type": "array", "items": {"enum": ["near-zero", "enterprise"]}}
+          }
+        },
+        "quadrants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "licenseTier", "infraPosture", "standing", "deployerGuidance", "summary", "claims"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "title": {"type": "string"},
+              "licenseTier": {"enum": ["floor", "e5", "e7"]},
+              "infraPosture": {"enum": ["near-zero", "enterprise"]},
+              "standing": {"enum": ["valid", "anti-pattern"]},
+              "deployerGuidance": {"type": "string"},
+              "summary": {"type": "string"},
+              "claims": {"type": "array", "items": {"$ref": "#/$defs/cite"}}
+            }
+          }
+        },
+        "traps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "outcome", "plane", "rule", "claims"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "outcome": {"const": "gap"},
+              "plane": {"enum": ["azure", "entra", "intune", "m365", "power-platform"]},
+              "rule": {"type": "string"},
+              "claims": {"type": "array", "items": {"$ref": "#/$defs/cite"}}
+            }
+          }
+        },
+        "priors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "metric", "value", "unit", "standing", "calibration", "claims"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "metric": {"type": "string"},
+              "value": {"type": "number"},
+              "unit": {"type": "string"},
+              "standing": {"enum": ["prior", "candidate", "gold"]},
+              "calibration": {"type": "string"},
+              "claims": {"type": "array", "items": {"$ref": "#/$defs/cite"}}
+            }
+          }
+        },
+        "e5Controls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "tier", "plane", "title", "claims"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "tier": {"enum": ["e5", "e7"]},
+              "plane": {"enum": ["azure", "entra", "intune", "m365", "power-platform"]},
+              "title": {"type": "string"},
+              "substituteCategory": {"type": ["string", "null"]},
+              "claims": {"type": "array", "items": {"$ref": "#/$defs/cite"}}
+            }
+          }
+        }
+      }
     }
   }
 }
