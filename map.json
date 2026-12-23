@@ -6383,6 +6383,58 @@
       },
       "measure": "fact",
       "landingZone": []
+    },
+    {
+      "id": "finops.design-track-license-tier",
+      "area": "finops",
+      "pillar": "finops",
+      "title": "Design track license tier and SKU eligibility",
+      "decides": "Which per-user license axis (floor, e5, or additive e7 Frontier), SKU eligibility trap checks, and third-party substitute exclusions apply during assessment.",
+      "home": {
+        "decision": "proposed:cost.licensing",
+        "intake": [
+          "intake.licenseTier",
+          "intake.licenseSku",
+          "intake.thirdPartySubstitutes"
+        ]
+      },
+      "baseline": {
+        "standing": "guidance",
+        "claims": [
+          "ref:avd-licensing#eligible-windows-client-skus",
+          "ref:m365-frontline-plans#f3-no-desktop-apps",
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "ref:m365-e3-e5-e7-compare#e7-frontier-bundle",
+          "gap:design-tracks"
+        ],
+        "says": "Declare licenseTier and licenseSku so F1 ineligibility, F3 desktop-app exclusion, E5 shelfware (EAR_E5), and E7 GSA multi-session traps evaluate deterministically."
+      },
+      "measure": "intake",
+      "landingZone": []
+    },
+    {
+      "id": "finops.design-track-infra-posture",
+      "area": "finops",
+      "pillar": "finops",
+      "title": "Design track standing Azure infrastructure posture",
+      "decides": "Whether the estate targets consumption-first near-zero standing Azure overhead or a full enterprise standing Azure platform.",
+      "home": {
+        "decision": "proposed:operations.monitoring",
+        "intake": [
+          "intake.infraPosture"
+        ]
+      },
+      "baseline": {
+        "standing": "gap",
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "ref:waf-cost-optimization-checklist#CO:08",
+          "gap:design-tracks"
+        ],
+        "says": "Declare infraPosture so deliberate near-zero omissions avoid false penalties while standing-meter leaks, uncapped workspaces, and Q3 cost-risk inversions score as gaps."
+      },
+      "measure": "intake",
+      "landingZone": []
     }
   ],
   "baselines": {
@@ -8231,5 +8283,305 @@
         "obs:hub-route-without-avd-bypass"
       ]
     }
-  ]
+  ],
+  "designTracks": {
+    "axes": {
+      "licenseTier": [
+        "floor",
+        "e5",
+        "e7"
+      ],
+      "infraPosture": [
+        "near-zero",
+        "enterprise"
+      ]
+    },
+    "quadrants": [
+      {
+        "id": "q1-pure-near-zero",
+        "title": "Pure Near-Zero",
+        "licenseTier": "floor",
+        "infraPosture": "near-zero",
+        "standing": "valid",
+        "deployerGuidance": "Lean native, Azure Verified Modules, or stripped-down Azure/FederalAVD with avd-landing-zone/planes near-zero overlays.",
+        "summary": "Minimum eligible license paired with near-zero idle Azure standing overhead; compensates with LASR minimalism, Entra P1 CA, Edge/RDP controls, cold Blob lake, and deterministic L1 automation.",
+        "claims": [
+          "ref:avd-licensing#eligible-windows-client-skus",
+          "ref:waf-cost-optimization-checklist#CO:08",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "q2-e5-near-zero",
+        "title": "License-Rich, Infra-Lean (E5 + Near-Zero Infra)",
+        "licenseTier": "e5",
+        "infraPosture": "near-zero",
+        "standing": "valid",
+        "deployerGuidance": "Lean native, Azure Verified Modules, or stripped-down Azure/FederalAVD for compute and networking; full E5 (or additive E7) activation across Entra, Intune, Defender, and Purview.",
+        "summary": "Activates 100% of applicable E5 (or optional E7) entitlements atop consumption-first Azure compute, networking, paging, and JIT cyber recovery.",
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "q3-cost-risk-inversion",
+        "title": "Cost-Risk Inversion (Half-Built Enterprise)",
+        "licenseTier": "floor",
+        "infraPosture": "enterprise",
+        "standing": "anti-pattern",
+        "deployerGuidance": "Valid only with an explicit regulatory or network-isolation override; otherwise rebalance toward Q2 (upgrade identity/endpoint/data) or Q1 (drop unjustified standing Azure meters).",
+        "summary": "Paying standing Azure Firewall, Private Link, and paid Defender for Cloud meters while identity, endpoint, and data controls stay at floor licensing.",
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "ref:waf-cost-optimization-checklist#CO:08",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "q4-full-enterprise-e5",
+        "title": "Full Enterprise E5 (with optional E7 Frontier rung)",
+        "licenseTier": "e5",
+        "infraPosture": "enterprise",
+        "standing": "valid",
+        "deployerGuidance": "Azure/FederalAVD enterprise or sovereign reference deployer via sanitized federalavd-handoff/v1 contracts, paired with full E5 (or additive E7) activation.",
+        "summary": "Maximum depth across both planes: 100% applicable E5 (or E7) activation paired with hub/firewall, Private Link, Sentinel, paid Defender for Cloud, ANF/multi-region DR, and sovereign compliance.",
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "ref:m365-e3-e5-e7-compare#e7-frontier-bundle",
+          "gap:design-tracks"
+        ]
+      }
+    ],
+    "traps": [
+      {
+        "id": "f1-ineligible",
+        "outcome": "gap",
+        "plane": "m365",
+        "rule": "Microsoft 365 F1 declared on Windows 10 or 11 Enterprise multi-session without Windows Enterprise E3, VDA, or RDS CAL with Software Assurance.",
+        "claims": [
+          "ref:avd-licensing#eligible-windows-client-skus",
+          "ref:m365-frontline-plans#f3-no-desktop-apps",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "f3-desktop-apps",
+        "outcome": "gap",
+        "plane": "m365",
+        "rule": "Microsoft 365 F3 declared while golden image or Intune deploys Microsoft 365 desktop client apps.",
+        "claims": [
+          "ref:m365-frontline-plans#f3-no-desktop-apps",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "e5-sentinel-grant-misuse",
+        "outcome": "gap",
+        "plane": "azure",
+        "rule": "Eligible M365 security or Entra tables routed to Log Analytics without Sentinel enabled, or accidental Sentinel Data Lake attachment.",
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "e7-gsa-multisession",
+        "outcome": "gap",
+        "plane": "entra",
+        "rule": "Windows Global Secure Access client assigned to pooled multi-session AVD session hosts.",
+        "claims": [
+          "ref:gsa-known-limitations#no-multi-session",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "q3-cost-risk-inversion",
+        "outcome": "gap",
+        "plane": "azure",
+        "rule": "Enterprise standing Azure infrastructure paired with floor licensing under complianceProfile standard with no documented regulatory override.",
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "ref:waf-cost-optimization-checklist#CO:08",
+          "gap:design-tracks"
+        ]
+      }
+    ],
+    "priors": [
+      {
+        "id": "for-active-max-pct",
+        "metric": "fixedOverheadRatio",
+        "value": 15,
+        "unit": "percent",
+        "standing": "prior",
+        "calibration": "6-band offline Azure Retail Prices API sweep (5 to 2,500 users at 10%, 15%, 25% cutoffs) plus T+3d settled C17 standing-cost ledgers.",
+        "claims": [
+          "gap:design-tracks",
+          "gap:finops-scope"
+        ]
+      },
+      {
+        "id": "ear-e5-min-pct",
+        "metric": "earE5",
+        "value": 80,
+        "unit": "percent",
+        "standing": "prior",
+        "calibration": "Unweighted vs. severity-weighted sensitivity sweep (60%, 70%, 80%, 90%) and convergent check against Maester, LASR, and Defender Secure Score.",
+        "claims": [
+          "gap:design-tracks",
+          "gap:scoring"
+        ]
+      },
+      {
+        "id": "for-idle-siem-usd",
+        "metric": "idleSiemMonthlyUsd",
+        "value": 1,
+        "unit": "usd-per-month",
+        "standing": "prior",
+        "calibration": "Settled C17 standing-cost-ledger.json monthly idle meter audit under near-zero SIEM caps.",
+        "claims": [
+          "gap:design-tracks",
+          "ref:sentinel-billing#sentinel-separate-azure-meters"
+        ]
+      },
+      {
+        "id": "for-idle-paging-usd",
+        "metric": "idlePagingMonthlyUsd",
+        "value": 2,
+        "unit": "usd-per-month",
+        "standing": "prior",
+        "calibration": "Settled C17 standing-cost-ledger.json monthly idle meter audit for serverless alert paging.",
+        "claims": [
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "for-idle-recovery-usd",
+        "metric": "idleRecoveryMonthlyUsd",
+        "value": 10,
+        "unit": "usd-per-month",
+        "standing": "prior",
+        "calibration": "Settled C17 standing-cost-ledger.json cold-foundation audit for JIT-ephemeral cyber recovery.",
+        "claims": [
+          "gap:design-tracks"
+        ]
+      }
+    ],
+    "e5Controls": [
+      {
+        "id": "entra-p2-risk-ca",
+        "tier": "e5",
+        "plane": "entra",
+        "title": "Entra ID P2 risk-based Conditional Access",
+        "substituteCategory": null,
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "entra-p2-pim",
+        "tier": "e5",
+        "plane": "entra",
+        "title": "Privileged Identity Management for AVD and Azure admin roles",
+        "substituteCategory": "identity-governance",
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "mde-p2-vdi",
+        "tier": "e5",
+        "plane": "intune",
+        "title": "Defender for Endpoint Plan 2 onboarding, VDI exclusions, and local AI agent discovery",
+        "substituteCategory": "edr",
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "ref:agent-365-local-agents#local-agent-discovery-mde-p2",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "mdca-mde-integration",
+        "tier": "e5",
+        "plane": "m365",
+        "title": "Defender for Cloud Apps native MDE integration for shadow IT and AI discovery",
+        "substituteCategory": null,
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "purview-dlp-dspm-ai",
+        "tier": "e5",
+        "plane": "m365",
+        "title": "Purview Endpoint DLP, inline Edge DLP, DSPM for AI, and Adaptive Protection",
+        "substituteCategory": "dlp",
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e5-security-compliance-stack",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "security-copilot-governance",
+        "tier": "e5",
+        "plane": "m365",
+        "title": "Included Security Copilot governance across Defender, Entra, Intune, and Purview",
+        "substituteCategory": null,
+        "claims": [
+          "ref:security-copilot-inclusion#e5-e7-included",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "sentinel-e5-data-grant",
+        "tier": "e5",
+        "plane": "azure",
+        "title": "Sentinel Microsoft 365 E5 data grant usage when Sentinel is enabled",
+        "substituteCategory": "siem",
+        "claims": [
+          "ref:sentinel-billing#sentinel-separate-azure-meters",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "m365-copilot-sam",
+        "tier": "e7",
+        "plane": "m365",
+        "title": "Microsoft 365 Copilot with SharePoint Advanced Management oversharing controls",
+        "substituteCategory": null,
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e7-frontier-bundle",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "entra-suite-id-governance",
+        "tier": "e7",
+        "plane": "entra",
+        "title": "Entra Suite lifecycle governance and client/single-session-only Global Secure Access",
+        "substituteCategory": "identity-governance",
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e7-frontier-bundle",
+          "ref:gsa-known-limitations#no-multi-session",
+          "gap:design-tracks"
+        ]
+      },
+      {
+        "id": "agent-365-governance",
+        "tier": "e7",
+        "plane": "m365",
+        "title": "Microsoft Agent 365 registry, security, and Purview governance for AI agents",
+        "substituteCategory": null,
+        "claims": [
+          "ref:m365-e3-e5-e7-compare#e7-frontier-bundle",
+          "ref:purview-agent-365#agent-365-purview-governance",
+          "gap:design-tracks"
+        ]
+      }
+    ]
+  }
 }

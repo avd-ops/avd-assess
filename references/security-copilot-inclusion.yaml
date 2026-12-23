@@ -1,0 +1,13 @@
+id: security-copilot-inclusion
+title: Learn about Security Copilot for Microsoft 365 E5 and E7 included customers
+url: https://learn.microsoft.com/copilot/security/security-copilot-inclusion
+pin: "Learn git_commit_id 3f67d08f7898997c7d1f53184829e678fa3d7b2f, updated_at 2026-06-19"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [security-posture, intune, monitoring]
+notes: Used to track Security Copilot activation under the E5 and E7 design tracks (gap:design-tracks).
+claims:
+  - id: e5-e7-included
+    says: Microsoft Security Copilot is included for eligible Microsoft 365 E5 and E7 customers across Defender, Entra, Intune, and Purview workflows.
+    kind: published

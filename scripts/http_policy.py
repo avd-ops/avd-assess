@@ -61,8 +61,8 @@ ALLOWLISTED_GH_REPOS = frozenset({
 
 LEARN_SECTIONS = (
     "azure|cloud-computing|compliance|copilot|defender-endpoint|dynamics365|entra|fslogix|graph|"
-    "intune|mem|microsoft-365|microsoftteams|power-platform|previous-versions|purview|rest|"
-    "security|sharepoint|surface|troubleshoot|universal-print|windows|windows-365|"
+    "intune|mem|microsoft-365|microsoft-agent-365|microsoftteams|power-platform|previous-versions|"
+    "purview|rest|security|sharepoint|surface|troubleshoot|universal-print|windows|windows-365|"
     "windows-app|windows-server"
 )
 LEARN_PATH_RE = re.compile(rf"^/(?:[a-z]{{2}}-[a-z]{{2}}/)?(?:{LEARN_SECTIONS})(?:/|$)")

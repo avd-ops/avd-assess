@@ -2677,4 +2677,28 @@ dimensions:
       says: Use work-account Microsoft 365 Copilot Chat with Enterprise Data Protection as the baseline staff AI service, enforce Entra Conditional Access and client-side Windows Tenant Restrictions v2 to block consumer MSA Copilot, lock Edge for Business and directional clipboard/redirection with screen capture protection, and add Purview Copilot and Edge inline DLP where licensed.
     measure: fact
     landingZone: []
+  - id: finops.design-track-license-tier
+    area: finops
+    pillar: finops
+    title: Design track license tier and SKU eligibility
+    decides: Which per-user license axis (floor, e5, or additive e7 Frontier), SKU eligibility trap checks, and third-party substitute exclusions apply during assessment.
+    home: {decision: proposed:cost.licensing, intake: [intake.licenseTier, intake.licenseSku, intake.thirdPartySubstitutes]}
+    baseline:
+      standing: guidance
+      claims: [ref:avd-licensing#eligible-windows-client-skus, ref:m365-frontline-plans#f3-no-desktop-apps, ref:m365-e3-e5-e7-compare#e5-security-compliance-stack, ref:m365-e3-e5-e7-compare#e7-frontier-bundle, gap:design-tracks]
+      says: Declare licenseTier and licenseSku so F1 ineligibility, F3 desktop-app exclusion, E5 shelfware (EAR_E5), and E7 GSA multi-session traps evaluate deterministically.
+    measure: intake
+    landingZone: []
+  - id: finops.design-track-infra-posture
+    area: finops
+    pillar: finops
+    title: Design track standing Azure infrastructure posture
+    decides: Whether the estate targets consumption-first near-zero standing Azure overhead or a full enterprise standing Azure platform.
+    home: {decision: proposed:operations.monitoring, intake: [intake.infraPosture]}
+    baseline:
+      standing: gap
+      claims: [ref:sentinel-billing#sentinel-separate-azure-meters, ref:waf-cost-optimization-checklist#CO:08, gap:design-tracks]
+      says: Declare infraPosture so deliberate near-zero omissions avoid false penalties while standing-meter leaks, uncapped workspaces, and Q3 cost-risk inversions score as gaps.
+    measure: intake
+    landingZone: []
 

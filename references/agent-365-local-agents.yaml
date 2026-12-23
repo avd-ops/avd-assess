@@ -1,0 +1,13 @@
+id: agent-365-local-agents
+title: Local agents in Microsoft 365 admin center
+url: https://learn.microsoft.com/microsoft-agent-365/admin/agent-local
+pin: "Learn git_commit_id 4fe743f3b64a5d229a5d63f13ccf718c983d03cd, updated_at 2026-12-19"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [endpoint-protection, governance]
+notes: Connects MDE Plan 2 onboarding (E5/E7) to local AI agent discovery on endpoints.
+claims:
+  - id: local-agent-discovery-mde-p2
+    says: Discovering and governing local AI agents on endpoints in the Microsoft 365 admin center requires devices onboarded to Microsoft Defender for Endpoint Plan 2 (included in Microsoft 365 E5 and E7).
+    kind: published

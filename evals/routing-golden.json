@@ -68,6 +68,14 @@
         "evidence/README.md",
         "recipes/contribute-sot-or-observation.md"
       ]
+    },
+    {
+      "query": "choose between near-zero and e5 design tracks and check f1 f3 licensing shelfware",
+      "expected_route_id": "design-tracks-near-zero-vs-e5",
+      "must_include_files": [
+        "methods/design-tracks.md",
+        "tracks.yaml"
+      ]
     }
   ]
 }

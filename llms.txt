@@ -40,6 +40,7 @@
 - [Baseline profile](methods/baseline-profile.md): Host pool baseline profiles by workload class
 - [Tune and rightsize](methods/tune-rightsize.md): Iterative rightsizing loop
 - [Use cases](methods/use-cases.md): Persona, app, and compliance mapping
+- [Design tracks](methods/design-tracks.md): Two-axis Near-Zero vs. E5 (plus optional E7) design methodology and traps ([tracks.yaml](tracks.yaml))
 - [FinOps](methods/finops.md): Cost optimization and FinOps methodology
 - [Security](methods/security.md): Zero Trust and security review methodology
 - [Entra ID and identity](methods/entra.md): Join, SSO, Conditional Access, and Azure Files Kerberos

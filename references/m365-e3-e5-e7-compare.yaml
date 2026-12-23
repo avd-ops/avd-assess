@@ -1,0 +1,16 @@
+id: m365-e3-e5-e7-compare
+title: Compare Microsoft Copilot in Microsoft 365 E3, E5, and E7
+url: https://learn.microsoft.com/copilot/plan/compare-copilot-e3-e5-e7
+pin: "Learn git_commit_id 705972b63305f2325ef3d965650b0324c72dde06, updated_at 2026-11-04"
+read: 2026-12-22
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [finops, security-posture, governance]
+notes: Anchor reference for E5 and additive E7 Frontier entitlements in methods/design-tracks.md and tracks.yaml (gap:design-tracks).
+claims:
+  - id: e5-security-compliance-stack
+    says: Microsoft 365 E5 includes Entra ID P2, full Microsoft Defender XDR, advanced Microsoft Purview (automatic labeling, broader DLP, Insider Risk Management, Adaptive Protection, 10-year audit), and Microsoft Security Copilot for eligible customers.
+    kind: published
+  - id: e7-frontier-bundle
+    says: Microsoft 365 E7 includes Microsoft 365 E5 capabilities and adds Microsoft Copilot (with SharePoint Advanced Management), the Microsoft Entra Suite, and Microsoft Agent 365 in one license.
+    kind: published
