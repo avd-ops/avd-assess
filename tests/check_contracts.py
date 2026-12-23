@@ -280,11 +280,46 @@ def schema_has(schema, pointer):
     return True
 
 
-# Contract C26: cloud-environments.json passes its schema.
+# Contract C26: cloud-environments.json passes its schema, carries additive 3-state fields, and
+# matches c26-bindings.json 1-to-1 against resolvable index.json claims.
 ce_path = CONTRACTS / "cloud-environments.json"
 ce_doc = load(ce_path)
 if ce_doc is not None and "cloud-environments.schema.json" in schemas:
     report(ce_path, Draft202012Validator(schemas["cloud-environments.schema.json"]), ce_doc)
+    env_by_id = {e["id"]: e for e in ce_doc.get("environments", []) if isinstance(e, dict) and "id" in e}
+    for cloud_id in ("commercial", "usgov"):
+        cloud_caps = (ce_doc.get("clouds", {}).get(cloud_id) or {}).get("capabilities", {})
+        env_caps = (env_by_id.get(cloud_id) or {}).get("capabilities", {})
+        if cloud_caps != env_caps:
+            err(ce_path, f"{cloud_id}: environments[].capabilities differs from clouds.{cloud_id}.capabilities")
+        for req_cap in ("win365Supported", "win365RequiresAnc"):
+            if req_cap not in cloud_caps:
+                err(ce_path, f"{cloud_id}: missing additive capability {req_cap!r}")
+        for cap_name, cap_val in cloud_caps.items():
+            if not isinstance(cap_val, bool) and cap_val != "unknown":
+                err(ce_path, f"{cloud_id}.capabilities.{cap_name}: must be bool or 'unknown', got {cap_val!r}")
+
+cb_path = CONTRACTS / "c26-bindings.json"
+cb_doc = load(cb_path)
+if cb_doc is not None and "c26-bindings.schema.json" in schemas:
+    report(cb_path, Draft202012Validator(schemas["c26-bindings.schema.json"]), cb_doc)
+    idx_doc = load(ROOT / "index.json") or {}
+    known_ref_claims = {
+        f"ref:{r['id']}#{c['id']}"
+        for r in idx_doc.get("references", [])
+        if isinstance(r, dict) and r.get("id")
+        for c in r.get("claims", [])
+        if isinstance(c, dict) and c.get("id")
+    }
+    for cloud_id in ("commercial", "usgov"):
+        bound_map = (cb_doc.get("bindings", {}).get(cloud_id) or {})
+        ce_caps = set(((ce_doc or {}).get("clouds", {}).get(cloud_id) or {}).get("capabilities", {}).keys())
+        if set(bound_map.keys()) != ce_caps:
+            err(cb_path, f"{cloud_id}: binding keys mismatch C26 capabilities (missing={sorted(ce_caps - set(bound_map))}, extra={sorted(set(bound_map) - ce_caps)})")
+        for cap_name, ref_ids in bound_map.items():
+            for rid in ref_ids:
+                if rid not in known_ref_claims:
+                    err(cb_path, f"{cloud_id}.{cap_name}: bound claim {rid!r} does not resolve in index.json")
 
 
 # Contract C36: estate-views.json passes its schema.
