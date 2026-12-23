@@ -1,0 +1,9 @@
+id: aca-easy-auth-return401-options-preflight
+claim: ref:aca-mcp-authentication#easy-auth-bearer-return401
+verdict: extends
+evidenceKind: operational
+replication: single
+observed: "Live ACA validation of avd-swarm-mcp Mode B confirmed authConfigs@2024-03-01 (Return401, tokenStore.enabled: false, zero client secrets) validates Entra v2 Bearer tokens, blocks forged X-MS-CLIENT-PRINCIPAL without Authorization (401), and passes exact 16-hex M365 widget-origin authenticated POST /mcp (200 with Access-Control-Allow-Origin and Vary: Origin). However, ACA Easy Auth intercepts unauthenticated CORS preflight OPTIONS /mcp with 401 (no ACAO header) before reaching the container; browser-based widget clients performing unauthenticated preflight require ACA ingress.corsPolicy or explicit preflight handling."
+evidence:
+  - https://github.com/avd-ops/avd-swarm/blob/e9994067410c0f1efe7287a2f1dfac4f768a2475/templates/mcp-server/main.bicep
+date: '2026-12-23'

@@ -2,6 +2,36 @@
   "schema": "avd-assess-index/v1",
   "references": [
     {
+      "id": "aca-mcp-authentication",
+      "title": "Azure Container Apps built-in authentication (Easy Auth) for hosted MCP servers",
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/mcp-authentication",
+      "pin": "Learn git_commit_id 1acac1c9b036dd746d12434c153d93413cd8ad82, updated_at 2026-11-17",
+      "read": "2026-12-23",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "monitoring",
+        "diagnostics",
+        "security-posture"
+      ],
+      "notes": "Built-in Azure Container Apps authentication (authConfigs@2024-03-01) validating Microsoft Entra ID v2 Bearer tokens in front of a hosted Streamable HTTP MCP server, plus separation of delegated scopes between interactive harnesses and human Workbench callers.",
+      "claims": [
+        {
+          "id": "easy-auth-bearer-return401",
+          "says": "Built-in ACA authentication (`authConfigs@2024-03-01`) with `unauthenticatedClientAction: Return401`, Entra ID `openIdIssuer` v2.0, `allowedAudiences`, and `tokenStore.enabled: false` validates Entra v2 Bearer JWTs without client secrets or federated credentials and injects verified claims into `X-MS-CLIENT-PRINCIPAL`.",
+          "kind": "published"
+        },
+        {
+          "id": "entra-v2-delegated-scopes",
+          "says": "Interactive MCP harness clients should receive least-privilege delegated scopes (`Mcp.Tools.Harness.Read`, `Mcp.Tools.Harness.Propose`) strictly separated from human read/write scopes (`Mcp.Tools.ReadWrite`).",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
       "id": "accelerated-networking",
       "title": "Accelerated Networking overview",
       "url": "https://learn.microsoft.com/azure/virtual-network/accelerated-networking-overview",
@@ -10871,6 +10901,18 @@
   ],
   "observations": [
     {
+      "id": "aca-easy-auth-return401-options-preflight",
+      "claim": "ref:aca-mcp-authentication#easy-auth-bearer-return401",
+      "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "observed": "Live ACA validation of avd-swarm-mcp Mode B confirmed authConfigs@2024-03-01 (Return401, tokenStore.enabled: false, zero client secrets) validates Entra v2 Bearer tokens, blocks forged X-MS-CLIENT-PRINCIPAL without Authorization (401), and passes exact 16-hex M365 widget-origin authenticated POST /mcp (200 with Access-Control-Allow-Origin and Vary: Origin). However, ACA Easy Auth intercepts unauthenticated CORS preflight OPTIONS /mcp with 401 (no ACAO header) before reaching the container; browser-based widget clients performing unauthenticated preflight require ACA ingress.corsPolicy or explicit preflight handling.",
+      "evidence": [
+        "https://github.com/avd-ops/avd-swarm/blob/e9994067410c0f1efe7287a2f1dfac4f768a2475/templates/mcp-server/main.bicep"
+      ],
+      "date": "2026-12-23"
+    },
+    {
       "id": "agent-update-window-while-hosts-off",
       "claim": "ref:avd-scheduled-agent-updates#hosts-on-during-window",
       "verdict": "extends",
@@ -10981,6 +11023,18 @@
         "https://github.com/avd-ops/avd-current-state/blob/aedec88aeb535579dcf11a84aa19e870b8cab0b2/avd_deployment_validator.ps1"
       ],
       "date": "2026-10-21"
+    },
+    {
+      "id": "entra-preauth-scope-union-harness-escalation",
+      "claim": "ref:aca-mcp-authentication#entra-v2-delegated-scopes",
+      "verdict": "extends",
+      "evidenceKind": "operational",
+      "replication": "single",
+      "observed": "Live Entra ID v2 token acquisition against a single-tenant app registration confirmed that listing both harness scopes (Mcp.Tools.Harness.Read, Mcp.Tools.Harness.Propose) and Mcp.Tools.ReadWrite under api.preAuthorizedApplications for the same client causes Entra to emit a combined scp claim containing Mcp.Tools.ReadWrite even when the client requests only api://<appId>/Mcp.Tools.Harness.Read. In avd-swarm-mcp, this triggers a hard 403 harness-scope-escalation. Production harness clients must never be pre-authorized or consented for Mcp.Tools.ReadWrite; mid-run preAuthorizedApplications edits also require ~30-60s propagation unless paired with an oauth2PermissionGrants record.",
+      "evidence": [
+        "https://github.com/avd-ops/avd-swarm/blob/e9994067410c0f1efe7287a2f1dfac4f768a2475/mcp_server/avd_swarm_mcp/http_server.py"
+      ],
+      "date": "2026-12-23"
     },
     {
       "id": "estimate-before-deploy",

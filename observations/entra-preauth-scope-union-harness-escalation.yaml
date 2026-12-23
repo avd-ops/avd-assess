@@ -1,0 +1,9 @@
+id: entra-preauth-scope-union-harness-escalation
+claim: ref:aca-mcp-authentication#entra-v2-delegated-scopes
+verdict: extends
+evidenceKind: operational
+replication: single
+observed: "Live Entra ID v2 token acquisition against a single-tenant app registration confirmed that listing both harness scopes (Mcp.Tools.Harness.Read, Mcp.Tools.Harness.Propose) and Mcp.Tools.ReadWrite under api.preAuthorizedApplications for the same client causes Entra to emit a combined scp claim containing Mcp.Tools.ReadWrite even when the client requests only api://<appId>/Mcp.Tools.Harness.Read. In avd-swarm-mcp, this triggers a hard 403 harness-scope-escalation. Production harness clients must never be pre-authorized or consented for Mcp.Tools.ReadWrite; mid-run preAuthorizedApplications edits also require ~30-60s propagation unless paired with an oauth2PermissionGrants record."
+evidence:
+  - https://github.com/avd-ops/avd-swarm/blob/e9994067410c0f1efe7287a2f1dfac4f768a2475/mcp_server/avd_swarm_mcp/http_server.py
+date: '2026-12-23'
