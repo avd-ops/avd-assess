@@ -47,6 +47,7 @@ UA = {"User-Agent": "avd-assess pin check (https://github.com/avd-ops/avd-assess
 TIMEOUT = 20
 WORKERS = 2
 RETRY_CAP = 30  # seconds; the longest Retry-After we honor before the one retry
+DEFAULT_ARCHIVE_MAX_CONSECUTIVE_FAILURES = 5
 HOST_DELAYS = {
     "learn.microsoft.com": 0.4,
     "archive.org": 1.2,
@@ -467,6 +468,59 @@ def archive_one(ref, save=False):
         return ("fail", f"archive {ref['id']}: {e}")
 
 
+def bounded_archive_sweep(
+    unarchived_refs,
+    check_fn,
+    *,
+    max_items=None,
+    budget_seconds=None,
+    max_consecutive_failures=DEFAULT_ARCHIVE_MAX_CONSECUTIVE_FAILURES,
+    monotonic=time.monotonic,
+):
+    """Run Wayback archive lookups sequentially with item, wall-clock, and circuit-breaker caps."""
+    rows, failed = [], []
+    total = len(unarchived_refs)
+    checked = 0
+    consecutive_failures = 0
+    stop_reason = "complete"
+    start = monotonic()
+    for ref in unarchived_refs:
+        if max_items is not None and max_items > 0 and checked >= max_items:
+            stop_reason = "max_items"
+            break
+        if budget_seconds is not None and budget_seconds > 0 and (monotonic() - start) >= budget_seconds:
+            stop_reason = "budget_seconds"
+            break
+        if (
+            max_consecutive_failures is not None
+            and max_consecutive_failures > 0
+            and consecutive_failures >= max_consecutive_failures
+        ):
+            stop_reason = "consecutive_failures"
+            break
+        checked += 1
+        result = check_fn(ref)
+        if result is None:
+            consecutive_failures = 0
+            continue
+        kind, text = result
+        if kind in ("found", "drift"):
+            rows.append(text)
+            consecutive_failures = 0
+        elif kind == "fail":
+            failed.append(text)
+            consecutive_failures += 1
+        else:
+            consecutive_failures = 0
+    stats = {
+        "totalUnarchived": total,
+        "checked": checked,
+        "skipped": total - checked,
+        "stopReason": stop_reason,
+    }
+    return rows, failed, stats
+
+
 def run(fn, refs):
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -601,11 +655,31 @@ def main():
     out.append("")
 
     unarchived = missing_archives(refs)
+    archive_stats = {"totalUnarchived": len(unarchived), "checked": 0, "skipped": len(unarchived), "stopReason": "disabled"}
     out += [f"## Non-GitHub pins without an archive snapshot ({len(unarchived)})", ""]
     if "--archive" in sys.argv or "--archive-save" in sys.argv:
         save_mode = "--archive-save" in sys.argv
-        arch_rows, arch_failed = run(lambda r: archive_one(r, save=save_mode), unarchived)
+        raw_limit = _arg_value(argv, "--archive-limit")
+        raw_budget = _arg_value(argv, "--archive-budget-seconds")
+        raw_max_fail = _arg_value(argv, "--archive-max-failures")
+        arch_limit = int(raw_limit) if raw_limit is not None else None
+        arch_budget = float(raw_budget) if raw_budget is not None else None
+        arch_max_fail = int(raw_max_fail) if raw_max_fail is not None else DEFAULT_ARCHIVE_MAX_CONSECUTIVE_FAILURES
+        arch_rows, arch_failed, archive_stats = bounded_archive_sweep(
+            unarchived,
+            lambda r: archive_one(r, save=save_mode),
+            max_items=arch_limit,
+            budget_seconds=arch_budget,
+            max_consecutive_failures=arch_max_fail,
+        )
         aux_failures += arch_failed
+        if archive_stats["skipped"] > 0:
+            out.append(
+                f"Checked {archive_stats['checked']} of {archive_stats['totalUnarchived']} "
+                f"unarchived reference(s) (stopped: {archive_stats['stopReason']}; "
+                f"{archive_stats['skipped']} deferred to future runs)."
+            )
+            out.append("")
         out += (["| Reference | Suggested archive | URL |", "|---|---|---|"] + arch_rows) if arch_rows else ["None."]
     elif unarchived:
         out.append(f"{len(unarchived)} non-GitHub reference(s) lack `archive:` (run with `--archive` to query Wayback Machine or `--archive-save` to capture).")
@@ -650,6 +724,7 @@ def main():
             "refFailures": ref_failures,
             "auxFailures": aux_failures,
             "sweepStats": sweep_stats,
+            "archiveSweep": archive_stats,
             "failures": failures,
         }
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(
