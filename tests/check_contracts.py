@@ -325,11 +325,30 @@ if cb_doc is not None and "c26-bindings.schema.json" in schemas:
                     err(cb_path, f"{cloud_id}.{cap_name}: bound claim {rid!r} does not resolve in index.json")
 
 
-# Contract C36: estate-views.json passes its schema.
+# Contract C36: estate-views.json passes its schema and includes enriched C21/v_findings_summary fields.
 ev_path = CONTRACTS / "estate-views.json"
 ev_doc = load(ev_path)
 if ev_doc is not None and "estate-views.schema.json" in schemas:
     report(ev_path, Draft202012Validator(schemas["estate-views.schema.json"]), ev_doc)
+    v_fs = next((v for v in ev_doc.get("views", []) if v.get("id") == "v_findings_summary"), None)
+    v_fs_cols = {c["name"]: c for c in (v_fs or {}).get("columns", [])}
+    if "input_provenance" not in v_fs_cols:
+        err(ev_path, "v_findings_summary missing input_provenance column")
+    elif v_fs_cols["input_provenance"].get("enum") != ["observed", "declared-confirmed", "declared-prior", "mixed"]:
+        err(ev_path, "v_findings_summary.input_provenance enum mismatch")
+    c21_allow = next((c for c in ev_doc.get("c15FieldAllowlist", []) if c.get("contract") == "C21"), None)
+    c21_paths = {f["path"] for f in (c21_allow or {}).get("fields", [])}
+    for req_p in (
+        "/results/*/reason",
+        "/results/*/inputProvenance",
+        "/assessmentScopeDigest",
+        "/interrogation/ruleSetSha256",
+        "/interrogation/designFingerprint",
+        "/interrogation/status",
+        "/interrogation/costGuardOutcome",
+    ):
+        if req_p not in c21_paths:
+            err(ev_path, f"C15_FIELD_ALLOWLIST['C21'] missing {req_p!r}")
 
 
 # Contract C15: the fact register (the brain's Test-FactRegister rules, ported).
@@ -586,6 +605,9 @@ if "intake-v2.schema.json" in schemas:
             ("small sampleBand 3-9", lambda d: d["scopeDeclarations"][0].__setitem__("sampleBand", "3-9")),
             ("unknown useCase", lambda d: d.__setitem__("useCases", ["not-a-persona"])),
             ("additional property", lambda d: d.__setitem__("freeTextNote", "nope")),
+            ("legacy suppressedSmallCohortCount", lambda d: d.__setitem__("suppressedSmallCohortCount", 1)),
+            ("legacy interrogation.trackFingerprint", lambda d: d["interrogation"].__setitem__("trackFingerprint", "sha256:" + ("c" * 64))),
+            ("unsigned waiver expired bool", lambda d: d["waivers"][0].__setitem__("expired", False)),
             ("bad controlSubstitute", lambda d: d["controlSubstitutes"][0].__setitem__("extra", True)),
             ("bad interrogation status", lambda d: d["interrogation"].__setitem__("status", "guess")),
         ):
@@ -594,6 +616,38 @@ if "intake-v2.schema.json" in schemas:
             if c19v2.is_valid(bad_doc):
                 err(SCHEMAS / "intake-v2.schema.json", f"C19 v2 schema accepted invalid doc ({bad_label})")
 
+if "interrogation-bundle-v2.schema.json" in schemas:
+    ibv2 = Draft202012Validator(schemas["interrogation-bundle-v2.schema.json"])
+    base_ib2 = {
+        "schema": "avd-interrogation-bundle/v2",
+        "status": "aligned",
+        "ruleSetSha256": "sha256:" + ("a" * 64),
+        "designFingerprint": "sha256:" + ("b" * 64),
+        "hasSuppressedSmallCohorts": False,
+        "cohorts": [{"cohortId": "hp-ab12", "stampId": "sub-1a2b3c4d", "sampleBand": "100+", "outcome": "allowed"}],
+        "decisions": [
+            {"cohortId": "hp-ab12", "field": "hp.poolType", "value": "pooled", "source": "observed-c11", "confirmed": True, "citedRules": []},
+            {"cohortId": "hp-ab12", "field": "est.licenseTier", "value": "e5", "source": "prior", "confirmed": False, "citedRules": []},
+            {"cohortId": "hp-ab12", "field": "est.identityLane", "value": "entra-only", "source": "llm-proposed", "confirmed": True, "citedRules": []},
+        ],
+        "conflicts": [],
+        "blockers": [],
+        "costGuardOutcome": "non-positive",
+    }
+    report(SCHEMAS / "interrogation-bundle-v2.schema.json", ibv2, base_ib2, "ibv2 ")
+    for bad_label, mutate in (
+        ("observed-c11 unconfirmed", lambda d: d["decisions"][0].__setitem__("confirmed", False)),
+        ("gac-deduced unconfirmed", lambda d: (d["decisions"][0].__setitem__("source", "gac-deduced"), d["decisions"][0].__setitem__("confirmed", False))),
+        ("llm-proposed unconfirmed", lambda d: d["decisions"][2].__setitem__("confirmed", False)),
+        ("unknown source in decisions", lambda d: d["decisions"][0].__setitem__("source", "unknown")),
+        ("legacy trackFingerprint", lambda d: d.__setitem__("trackFingerprint", "sha256:" + ("b" * 64))),
+        ("legacy suppressedSmallCohortCount", lambda d: d.__setitem__("suppressedSmallCohortCount", 0)),
+    ):
+        bad_doc = copy.deepcopy(base_ib2)
+        mutate(bad_doc)
+        if ibv2.is_valid(bad_doc):
+            err(SCHEMAS / "interrogation-bundle-v2.schema.json", f"bundle v2 schema accepted invalid doc ({bad_label})")
+
 if "assessment.schema.json" in schemas:
     c21v = Draft202012Validator(schemas["assessment.schema.json"])
     c21_ex = load(CONTRACTS / "examples/assess/assessment.example.json")
@@ -601,6 +655,14 @@ if "assessment.schema.json" in schemas:
         scoped_c21 = copy.deepcopy(c21_ex)
         scoped_c21["schema"] = "avd-assessment/v2"
         scoped_c21["results"][0]["reason"] = "satisfied-by-alternate"
+        scoped_c21["results"][0]["inputProvenance"] = "declared-confirmed"
+        scoped_c21["assessmentScopeDigest"] = "sha256:" + ("d" * 64)
+        scoped_c21["interrogation"] = {
+            "ruleSetSha256": "sha256:" + ("a" * 64),
+            "designFingerprint": "sha256:" + ("c" * 64),
+            "status": "aligned",
+            "costGuardOutcome": "non-positive",
+        }
         scoped_c21["trackFingerprint"] = "sha256:" + ("c" * 64)
         scoped_c21["provisional"] = False
         scoped_c21["designScopes"] = [{
@@ -619,6 +681,23 @@ if "assessment.schema.json" in schemas:
             "resolutions": ["attest-waiver"],
         }]
         report(SCHEMAS / "assessment.schema.json", c21v, scoped_c21, "adr0061 ")
+        bad_prov = copy.deepcopy(scoped_c21)
+        bad_prov["results"][0]["inputProvenance"] = "inferred-llm"
+        if c21v.is_valid(bad_prov):
+            err(SCHEMAS / "assessment.schema.json", "C21 schema accepted invalid inputProvenance")
+
+if "wave-plan.schema.json" in schemas:
+    c29v = Draft202012Validator(schemas["wave-plan.schema.json"])
+    c29_ex = load(CONTRACTS / "examples/assess/wave-plan.example.json")
+    if c29_ex is not None:
+        for path_val in ("path-4-cross-cloud-smb-sync", "path-5-cloudpc-intune-reset"):
+            ok_wp = copy.deepcopy(c29_ex)
+            ok_wp["waves"][0]["profilePath"] = path_val
+            report(SCHEMAS / "wave-plan.schema.json", c29v, ok_wp, f"c29-{path_val} ")
+        bad_wp = copy.deepcopy(c29_ex)
+        bad_wp["waivers"][0]["reasonCode"] = "not-a-reason"
+        if c29v.is_valid(bad_wp):
+            err(SCHEMAS / "wave-plan.schema.json", "C29 schema accepted invalid waiver reasonCode")
 
 if "federalavd-handoff.schema.json" in schemas:
     fv = Draft202012Validator(schemas["federalavd-handoff.schema.json"])

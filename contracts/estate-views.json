@@ -63,6 +63,7 @@
         { "name": "severityRank", "type": "integer", "nullable": false, "allowedOps": ["eq", "ne", "gt", "gte", "lt", "lte"] },
         { "name": "outcome", "type": "string", "nullable": false, "allowedOps": ["eq", "ne", "in"], "enum": ["pass", "warn", "gap", "unknown", "not-applicable"] },
         { "name": "subjectCount", "type": "integer", "nullable": false, "allowedOps": ["eq", "ne", "gt", "gte", "lt", "lte"] },
+        { "name": "input_provenance", "type": "string", "nullable": false, "allowedOps": ["eq", "ne", "in"], "enum": ["observed", "declared-confirmed", "declared-prior", "mixed"] },
         { "name": "provenance", "type": "string", "nullable": false, "allowedOps": ["eq", "ne", "in"], "enum": ["observed", "approved", "proposed"] }
       ]
     },
@@ -156,9 +157,16 @@
         { "path": "/results/*/check", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^asm-[a-z0-9-]{3,60}$" },
         { "path": "/results/*/plane", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(azure|entra|intune|m365|power-platform)$" },
         { "path": "/results/*/outcome", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(pass|warn|gap|unknown|not-applicable)$" },
+        { "path": "/results/*/reason", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(unsupported-in-cloud|not-in-scope|no-subjects|azure-local-host|not-applicable-track|substituted-third-party|not-applicable-structural|not-applicable-declared|satisfied-by-alternate|waived)$" },
+        { "path": "/results/*/inputProvenance", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(observed|declared-confirmed|declared-prior|mixed)$" },
         { "path": "/results/*/subjects/*/id", "privacyClass": "pseudonymized-c11", "redactedAction": "hmac-pseudonym", "pattern": "^[a-z]{2,4}-[a-f0-9]{16}$" },
         { "path": "/results/*/subjects/*/outcome", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(pass|warn|gap|unknown|not-applicable)$" },
-        { "path": "/pillars/*", "privacyClass": "public", "redactedAction": "allow" }
+        { "path": "/pillars/*", "privacyClass": "public", "redactedAction": "allow" },
+        { "path": "/assessmentScopeDigest", "privacyClass": "public", "redactedAction": "allow", "pattern": "^sha256:[0-9a-f]{64}$" },
+        { "path": "/interrogation/ruleSetSha256", "privacyClass": "public", "redactedAction": "allow", "pattern": "^sha256:[0-9a-f]{64}$" },
+        { "path": "/interrogation/designFingerprint", "privacyClass": "public", "redactedAction": "allow", "pattern": "^sha256:[0-9a-f]{64}$" },
+        { "path": "/interrogation/status", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(unsupported-environment|blocked|incomplete|aligned-with-blockers|aligned)$" },
+        { "path": "/interrogation/costGuardOutcome", "privacyClass": "public", "redactedAction": "regex-enum", "pattern": "^(positive|non-positive|unknown)$" }
       ]
     },
     {

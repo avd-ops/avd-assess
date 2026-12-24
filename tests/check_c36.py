@@ -60,6 +60,21 @@ expect(v.validate_estate_card(ex_card) == [], f"stdlib rejected valid card: {v.v
 expect(s_views.is_valid(ex_views), "jsonschema rejected valid estate-views.json")
 expect(v.validate_estate_views(ex_views) == [], f"stdlib rejected valid views: {v.validate_estate_views(ex_views)}")
 
+# 1b. Enriched C21 allowlist & v_findings_summary.input_provenance in generated c36_validators.py
+c21_paths = {f["path"] for f in v.C15_FIELD_ALLOWLIST["C21"]["fields"]}
+for req_p in (
+    "/results/*/reason",
+    "/results/*/inputProvenance",
+    "/assessmentScopeDigest",
+    "/interrogation/ruleSetSha256",
+    "/interrogation/designFingerprint",
+    "/interrogation/status",
+    "/interrogation/costGuardOutcome",
+):
+    expect(req_p in c21_paths, f"c36_validators C15_FIELD_ALLOWLIST['C21'] missing {req_p}")
+fs_cols = {c["name"]: c for c in v.VIEW_SPECS["v_findings_summary"]["columns"]}
+expect("input_provenance" in fs_cols, "c36_validators v_findings_summary missing input_provenance")
+
 # 2. Schema + stdlib parity negative cases for estate-index.
 tier1_missing = copy.deepcopy(ex_index)
 tier1_missing["engineTier"] = "tier-1-onnx-vec"

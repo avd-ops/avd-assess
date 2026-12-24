@@ -32,7 +32,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,7 @@ SAT = "SAT"
 UNSAT = "UNSAT"
 SAT_UNKNOWN = "UNKNOWN"
 
-# Epistemic provenance tags
+# Epistemic provenance tags (v1 compatibility + internal tags)
 PROV_OBSERVED = "observed-c11"
 PROV_CONFIRMED = "confirmed"
 PROV_PRIOR = "prior"
@@ -59,6 +59,52 @@ PROV_LLM = "llm-proposed"
 PROV_UNKNOWN = "unknown"
 PROV_UNDECIDED = "undecided"
 META_PROVENANCES = {PROV_UNKNOWN, PROV_UNDECIDED}
+
+# Closed decision source taxonomy for avd-interrogation-bundle/v2
+SOURCE_OBSERVED = "observed-c11"
+SOURCE_HUMAN = "human"
+SOURCE_PRIOR = "prior"
+SOURCE_GAC = "gac-deduced"
+SOURCE_LLM = "llm-proposed"
+VALID_DECISION_SOURCES = {SOURCE_OBSERVED, SOURCE_HUMAN, SOURCE_PRIOR, SOURCE_GAC, SOURCE_LLM}
+
+VALID_WAIVER_ROLES = {"security-architect", "cloud-platform-lead", "compliance-officer", "risk-owner"}
+VALID_WAIVER_EXPIRY_DAYS = {30, 90, 180, 365}
+ISO_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+SHA256_PREFIXED_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+STRICT_V1_ESTATE_RE = re.compile(r"^est-[0-9a-f]{8}$")
+STRICT_V1_SCOPE_RE = re.compile(r"^(est|sub|hp)-[0-9a-f]{8}$")
+
+# Variable-level scope prefix registry for decisions[] and blockers[]
+VAR_SCOPE_PREFIX: dict[str, str] = {
+    "cloud": "est",
+    "identityLane": "est",
+    "licenseTier": "est",
+    "licenseSku": "est",
+    "infraPosture": "est",
+    "availabilityClass": "est",
+    "isolationClass": "est",
+    "legacyAuthRequired": "est",
+    "desktopOfficeDeployed": "est",
+    "hasWindowsClientAddOn": "est",
+    "isolationEdges": "est",
+    "sentinelEnabled": "sub",
+    "sentinelDataLakeAttached": "sub",
+    "sentinelGrantMisuseDetected": "sub",
+    "mediaTier": "sub",
+    "cloudOnlyServiceEnabled": "sub",
+    "sharesBoundaryWithStandard": "sub",
+    "endpointPosture": "sub",
+    "poolType": "hp",
+    "hostPlacement": "hp",
+    "maxSessionLimit": "hp",
+    "gpuVendor": "hp",
+    "estimatedHosts": "hp",
+    "hostCount": "hp",
+    "hostAgent": "hp",
+    "appMultiSessionCompat": "hp",
+    "connectivity": "hp",
+}
 
 # Pseudonym and redaction patterns (disclosure-risk reduction, not a zero-PII proof)
 PSEUDONYM_RE = re.compile(r"^(est|sub|hp|st)-[0-9a-z]{4,12}$")
@@ -184,11 +230,49 @@ def compute_evidence_hash(salt_hex: str, local_note: str) -> str:
     return f"sha256:{hashlib.sha256(payload).hexdigest()}"
 
 
-def compute_track_fingerprint(resolved_scope_vectors: Sequence[Any], active_waivers: Sequence[Any]) -> str:
+def compute_design_fingerprint(resolved_scope_vectors: Sequence[Any], active_waivers: Sequence[Any]) -> str:
     """Deterministic SHA-256 over JCS-canonicalized scope vectors and active waivers."""
     vec_sorted = sorted(resolved_scope_vectors, key=jcs_dumps)
     waiv_sorted = sorted(active_waivers, key=jcs_dumps)
     return sha256_jcs({"activeWaivers": waiv_sorted, "resolvedScopeVectors": vec_sorted})
+
+
+def compute_track_fingerprint(resolved_scope_vectors: Sequence[Any], active_waivers: Sequence[Any]) -> str:
+    """Legacy alias for compute_design_fingerprint."""
+    return compute_design_fingerprint(resolved_scope_vectors, active_waivers)
+
+
+def is_waiver_active(waiver: Mapping[str, Any], evaluation_date: str) -> bool:
+    """Fail-closed C19 waiver activation check.
+
+    A waiver is active if and only if approvedOn, approverRole, expiryDays, and evidenceHash
+    are all present and valid, and approvedOn + expiryDays >= evaluation_date.
+    """
+    approved_on = waiver.get("approvedOn")
+    approver_role = waiver.get("approverRole")
+    expiry_days = waiver.get("expiryDays")
+    evidence_hash = waiver.get("evidenceHash")
+    if not isinstance(approved_on, str) or not ISO_DATE_RE.match(approved_on):
+        return False
+    if not isinstance(approver_role, str) or approver_role not in VALID_WAIVER_ROLES:
+        return False
+    if isinstance(expiry_days, bool) or not isinstance(expiry_days, int) or expiry_days not in VALID_WAIVER_EXPIRY_DAYS:
+        return False
+    if not isinstance(evidence_hash, str) or not SHA256_PREFIXED_RE.match(evidence_hash):
+        return False
+    if not isinstance(evaluation_date, str) or not ISO_DATE_RE.match(evaluation_date):
+        return False
+    try:
+        app_date = date.fromisoformat(approved_on)
+        eval_date = date.fromisoformat(evaluation_date)
+    except ValueError:
+        return False
+    return (app_date + timedelta(days=expiry_days)) >= eval_date
+
+
+def filter_active_waivers(waivers: Sequence[Mapping[str, Any]], evaluation_date: str) -> list[dict[str, Any]]:
+    """Return only fail-closed active waivers for evaluation_date."""
+    return [dict(w) for w in waivers if isinstance(w, Mapping) and is_waiver_active(w, evaluation_date)]
 
 
 # ---------------------------------------------------------------------------
@@ -1052,12 +1136,35 @@ def _make_observed_slot(value: Any) -> dict[str, Any]:
     return {"observed": {"value": value, "source": "c11", "immutable": True}, "declared": None}
 
 
-def _make_declared_slot(value: Any, provenance: str, cited_rules: Sequence[str] = ()) -> dict[str, Any]:
+def _make_declared_slot(
+    value: Any,
+    provenance: str,
+    cited_rules: Sequence[str] = (),
+    source: str | None = None,
+    confirmed: bool | None = None,
+) -> dict[str, Any]:
+    if provenance in META_PROVENANCES:
+        eff_source = source
+        eff_confirmed = False
+    elif provenance == PROV_PRIOR:
+        eff_source = source or SOURCE_PRIOR
+        eff_confirmed = bool(confirmed) if confirmed is not None else False
+    elif provenance == PROV_GAC:
+        eff_source = SOURCE_GAC
+        eff_confirmed = True
+    elif provenance == PROV_LLM:
+        eff_source = source or SOURCE_LLM
+        eff_confirmed = bool(confirmed) if confirmed is not None else False
+    else:
+        eff_source = source or SOURCE_HUMAN
+        eff_confirmed = True if confirmed is None else bool(confirmed)
     return {
         "observed": None,
         "declared": {
             "value": value,
             "provenance": provenance,
+            "source": eff_source,
+            "confirmed": eff_confirmed,
             "citedRules": list(cited_rules),
         },
     }
@@ -1225,48 +1332,108 @@ def apply_persona_priors(
             assignments[vn] = _make_declared_slot(val, PROV_PRIOR)
 
 
+def _resolve_slot_provenance(
+    assignments: Mapping[str, Mapping[str, Any]],
+    field_name: str,
+) -> tuple[Any | None, str, str | None, bool]:
+    """Return (value, provenance_tag, source, confirmed) honoring observed-c11 precedence."""
+    slot = assignments.get(field_name)
+    if not slot:
+        return None, "absent", None, False
+    obs = slot.get("observed")
+    if isinstance(obs, Mapping) and obs.get("value") is not None:
+        return obs["value"], PROV_OBSERVED, SOURCE_OBSERVED, True
+    decl = slot.get("declared")
+    if isinstance(decl, Mapping):
+        prov = str(decl.get("provenance") or "absent")
+        if prov in META_PROVENANCES:
+            return None, prov, None, False
+        src = decl.get("source")
+        conf = decl.get("confirmed")
+        if prov == PROV_PRIOR:
+            eff_src = str(src or SOURCE_PRIOR)
+            eff_conf = bool(conf) if conf is not None else False
+        elif prov == PROV_GAC:
+            eff_src = str(src or SOURCE_GAC)
+            eff_conf = True
+        elif prov == PROV_LLM:
+            eff_src = str(src or SOURCE_LLM)
+            eff_conf = bool(conf) if conf is not None else False
+        else:
+            eff_src = str(src or SOURCE_HUMAN)
+            eff_conf = True if conf is None else bool(conf)
+        if decl.get("value") is not None:
+            return decl["value"], prov, eff_src, eff_conf
+    return None, "absent", None, False
+
+
+def _scope_prefix_for_var(var_name: str, var_scope: Mapping[str, str] | None = None) -> str:
+    if var_name in VAR_SCOPE_PREFIX:
+        return VAR_SCOPE_PREFIX[var_name]
+    if var_scope and var_scope.get(var_name) in ("est", "sub", "hp"):
+        return var_scope[var_name]
+    return "hp"
+
+
 def _set_declared(
     assignments: dict[str, dict[str, Any]],
     var_name: str,
     value: Any,
     epistemic_meta: str,
     cited_rules: Sequence[str] = (),
+    source: str | None = None,
+    confirmed: bool | None = None,
 ) -> None:
     existing = assignments.get(var_name)
     obs = existing.get("observed") if existing else None
     if obs is not None:
         return  # observed-c11 is immutable
-    assignments[var_name] = {
-        "observed": None,
-        "declared": {
-            "value": value,
-            "provenance": epistemic_meta,
-            "citedRules": list(cited_rules),
-        },
-    }
+    assignments[var_name] = _make_declared_slot(
+        value,
+        epistemic_meta,
+        cited_rules,
+        source=source,
+        confirmed=confirmed,
+    )
 
 
 def _assignments_to_scope_vectors(
     cohort_id: str,
     assignments: Mapping[str, Mapping[str, Any]],
-    scope_prefix: str = "hp",
+    var_scope: Mapping[str, str] | None = None,
+    bundle_version: str = "v2",
 ) -> list[dict[str, Any]]:
     decisions: list[dict[str, Any]] = []
     for vn in sorted(assignments):
-        val, tag = _resolve_slot(assignments, vn)
+        val, tag, src, conf = _resolve_slot_provenance(assignments, vn)
         if tag == "absent":
             continue
+        if bundle_version == "v2" and tag in META_PROVENANCES:
+            continue
+        if src == SOURCE_LLM and not conf:
+            raise ValueError(f"unconfirmed llm-proposed value for {vn!r} cannot be exported")
         cited = []
         decl = assignments[vn].get("declared")
         if isinstance(decl, Mapping):
             cited = list(decl.get("citedRules") or [])
-        decisions.append({
-            "cohortId": cohort_id,
-            "field": f"{scope_prefix}.{vn}",
-            "value": val,
-            "provenance": tag,
-            "citedRules": cited,
-        })
+        prefix = _scope_prefix_for_var(vn, var_scope)
+        if bundle_version == "v1":
+            decisions.append({
+                "cohortId": cohort_id,
+                "field": f"{prefix}.{vn}",
+                "value": val,
+                "provenance": tag,
+                "citedRules": cited,
+            })
+        else:
+            decisions.append({
+                "cohortId": cohort_id,
+                "field": f"{prefix}.{vn}",
+                "value": val,
+                "source": src,
+                "confirmed": conf,
+                "citedRules": cited,
+            })
     return decisions
 
 
@@ -1385,6 +1552,8 @@ def run_interrogation_session(
     max_sat_per_call_ms: float = 2000.0,
     total_sat_budget_ms: float = 15000.0,
     accept_soft_tensions: bool = True,
+    bundle_version: str = "v2",
+    waivers: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Run one Mode A deterministic interrogation session and return bundle + local session state."""
     if not PSEUDONYM_RE.match(estate_id) or not estate_id.startswith("est-"):
@@ -1393,6 +1562,8 @@ def run_interrogation_session(
         raise ValueError(f"invalid cohort pseudonym {cohort_id!r}")
     if not PSEUDONYM_RE.match(stamp_id) or not stamp_id.startswith("sub-"):
         raise ValueError(f"invalid stamp pseudonym {stamp_id!r}")
+    if bundle_version not in ("v1", "v2"):
+        raise ValueError(f"unsupported bundle_version {bundle_version!r}")
 
     salt_hex = secrets.token_hex(16)
     base_domains = build_domains_from_pack(pack)
@@ -1402,6 +1573,8 @@ def run_interrogation_session(
     local_rules = list(pack.get("localRules") or [])
     agg_rules = list(pack.get("aggregateRules") or [])
     snap = pack.get("retailRateSnapshot") or {}
+    active_waivers = filter_active_waivers(waivers, now_iso)
+    var_scope = {str(v): str(q.get("scope") or "hp") for q in questions for v in (q.get("binds") or [])}
 
     session_state: dict[str, Any] = {
         "schema": "avd-interrogation-session/v1",
@@ -1432,7 +1605,8 @@ def run_interrogation_session(
             conflicts=[],
             blockers=[],
             cost_guard_outcome="unknown",
-            active_waivers=[],
+            active_waivers=active_waivers,
+            bundle_version=bundle_version,
         )
         return {"bundle": bundle, "session": session_state}
 
@@ -1442,15 +1616,24 @@ def run_interrogation_session(
 
     # Strictly accept ONLY explicitly human-confirmed proposals (never unconfirmed llm-proposed)
     for prop in confirmed_proposals:
-        if prop.get("selected") is not True or prop.get("provenance") != PROV_CONFIRMED:
-            raise ValueError("unconfirmed proposal rejected: proposals require selected=true and provenance='confirmed'")
+        if not isinstance(prop, Mapping):
+            raise TypeError("invalid proposal entry")
+        if "quoteSpan" in prop:
+            raise ValueError("proposal quoteSpan must be stripped before entering interrogation session")
+        is_v2_ok = prop.get("confirmed") is True and prop.get("source") in (SOURCE_LLM, SOURCE_HUMAN)
+        is_v1_ok = prop.get("selected") is True and prop.get("provenance") == PROV_CONFIRMED
+        if not (is_v2_ok or is_v1_ok):
+            raise ValueError(
+                "unconfirmed proposal rejected: proposals require confirmed=true (or selected=true and provenance='confirmed')"
+            )
         vn = str(prop.get("var") or "")
         val = prop.get("value")
         if vn not in base_domains or vn in pinned_bg:
             continue
         if not any(_value_key(val) == _value_key(d) for d in base_domains[vn]):
             raise ValueError(f"proposal value {val!r} out of standard domain for {vn!r}")
-        _set_declared(init_assignments, vn, val, PROV_CONFIRMED)
+        src = str(prop.get("source") or SOURCE_LLM)
+        _set_declared(init_assignments, vn, val, PROV_CONFIRMED, source=src, confirmed=True)
 
     # Pre-check immutable C11 facts
     budget = SatBudget(per_call_ms=max_sat_per_call_ms, total_budget_ms=total_sat_budget_ms)
@@ -1462,11 +1645,12 @@ def run_interrogation_session(
             status=exit_status,
             rule_set_sha256=pack_sha256,
             cohorts=[{"cohortId": cohort_id, "stampId": stamp_id, "exactUserCount": cohort_users, "outcome": "blocked" if exit_status == "blocked" else "unresolved"}],
-            decisions=_assignments_to_scope_vectors(cohort_id, init_assignments),
+            decisions=_assignments_to_scope_vectors(cohort_id, init_assignments, var_scope=var_scope, bundle_version=bundle_version),
             conflicts=[],
             blockers=[],
             cost_guard_outcome="unknown",
-            active_waivers=[],
+            active_waivers=active_waivers,
+            bundle_version=bundle_version,
         )
         return {"bundle": bundle, "session": session_state}
 
@@ -1483,7 +1667,6 @@ def run_interrogation_session(
             "splitFrom": None,
         }
     ]
-    var_scope = {str(v): str(q.get("scope") or "hp") for q in questions for v in (q.get("binds") or [])}
     resolved_conflicts: list[dict[str, Any]] = []
     soft_acks: list[dict[str, Any]] = []
     cost_guard_outcome = "non-positive"
@@ -1591,7 +1774,7 @@ def run_interrogation_session(
                 if pair not in session_state["retiredAssignments"]:
                     session_state["retiredAssignments"].append({"cohortId": cohort["cohortId"], "var": k, "value": old_val})
             for k, new_val in chosen.items():
-                _set_declared(cohort["assignments"], k, new_val, PROV_CONFIRMED, matched_rules)
+                _set_declared(cohort["assignments"], k, new_val, PROV_CONFIRMED, matched_rules, source=SOURCE_HUMAN, confirmed=True)
             conflict_preview["chosenReplacement"] = chosen
             resolved_conflicts.append(conflict_preview)
             repair_count += 1
@@ -1634,7 +1817,7 @@ def run_interrogation_session(
                 if meta in META_PROVENANCES:
                     _set_declared(cohort["assignments"], str(vn), None, meta)
                 else:
-                    _set_declared(cohort["assignments"], str(vn), val, meta)
+                    _set_declared(cohort["assignments"], str(vn), val, meta, source=SOURCE_HUMAN, confirmed=True)
 
             bp = next_q.get("breakProbe")
             if (
@@ -1653,7 +1836,7 @@ def run_interrogation_session(
                 exc_idx = len(cohorts) + 1
                 exc_id = f"hp-{exc_idx:08x}"
                 cohort["exactUserCount"] = base_users
-                _set_declared(cohort["assignments"], "appMultiSessionCompat", "compatible", PROV_CONFIRMED)
+                _set_declared(cohort["assignments"], "appMultiSessionCompat", "compatible", PROV_CONFIRMED, source=SOURCE_HUMAN, confirmed=True)
                 ret_dicts = [
                     {"cohortId": cohort["cohortId"], "var": rk, "value": rv, "scope": var_scope.get(rk, "hp")}
                     for rk, rv in cohort["retired"]
@@ -1661,8 +1844,8 @@ def run_interrogation_session(
                 base_ret_d, exc_ret_d = inherit_retired_on_split(ret_dicts, cohort["cohortId"], exc_id)
                 cohort["retired"] = [(d["var"], d["value"]) for d in base_ret_d]
                 exc_assign = {k: json.loads(json.dumps(v)) for k, v in cohort["assignments"].items()}
-                _set_declared(exc_assign, "poolType", "personal", PROV_CONFIRMED)
-                _set_declared(exc_assign, "appMultiSessionCompat", "incompatible", PROV_CONFIRMED)
+                _set_declared(exc_assign, "poolType", "personal", PROV_CONFIRMED, source=SOURCE_HUMAN, confirmed=True)
+                _set_declared(exc_assign, "appMultiSessionCompat", "incompatible", PROV_CONFIRMED, source=SOURCE_HUMAN, confirmed=True)
                 cohorts.append({
                     "cohortId": exc_id,
                     "stampId": cohort["stampId"],
@@ -1721,14 +1904,21 @@ def run_interrogation_session(
     all_decisions: list[dict[str, Any]] = []
     all_blockers: list[dict[str, Any]] = []
     for ch in cohorts:
-        all_decisions.extend(_assignments_to_scope_vectors(ch["cohortId"], ch["assignments"]))
+        all_decisions.extend(
+            _assignments_to_scope_vectors(
+                ch["cohortId"],
+                ch["assignments"],
+                var_scope=var_scope,
+                bundle_version=bundle_version,
+            )
+        )
         for vn in sorted(ch["assignments"]):
             _, tag = _resolve_slot(ch["assignments"], vn)
             if tag in META_PROVENANCES and vn in lb_vars:
                 citing = sorted(str(c.rule_id) for c in hard_constraints if vn in c.vars_used)
                 all_blockers.append({
                     "cohortId": ch["cohortId"],
-                    "field": f"hp.{vn}",
+                    "field": f"{_scope_prefix_for_var(vn, var_scope)}.{vn}",
                     "epistemicState": tag,
                     "citedRules": citing,
                 })
@@ -1775,9 +1965,66 @@ def run_interrogation_session(
         conflicts=resolved_conflicts,
         blockers=all_blockers,
         cost_guard_outcome=cost_guard_outcome,
-        active_waivers=[],
+        active_waivers=active_waivers,
+        bundle_version=bundle_version,
     )
     return {"bundle": bundle, "session": session_state}
+
+
+def _normalize_decision_for_bundle(dec: Mapping[str, Any], bundle_version: str) -> dict[str, Any]:
+    out = dict(dec)
+    if bundle_version == "v2":
+        if "source" in out and "confirmed" in out:
+            out.pop("provenance", None)
+        else:
+            prov = str(out.pop("provenance", PROV_CONFIRMED))
+            if prov in META_PROVENANCES:
+                raise ValueError(f"decision {out.get('field')!r} with epistemic state {prov!r} belongs in blockers[], not decisions[]")
+            if prov == PROV_OBSERVED:
+                out["source"], out["confirmed"] = SOURCE_OBSERVED, True
+            elif prov == PROV_GAC:
+                out["source"], out["confirmed"] = SOURCE_GAC, True
+            elif prov == PROV_PRIOR:
+                out["source"], out["confirmed"] = SOURCE_PRIOR, False
+            elif prov == PROV_LLM:
+                raise ValueError("unconfirmed llm-proposed decision cannot be exported")
+            else:
+                out["source"], out["confirmed"] = SOURCE_HUMAN, True
+        if out["source"] not in VALID_DECISION_SOURCES:
+            raise ValueError(f"invalid decision source {out['source']!r}")
+        if out["source"] in (SOURCE_OBSERVED, SOURCE_GAC, SOURCE_LLM) and out["confirmed"] is not True:
+            raise ValueError(f"decision source {out['source']!r} requires confirmed=true")
+        return {
+            "cohortId": out["cohortId"],
+            "field": out["field"],
+            "value": out["value"],
+            "source": out["source"],
+            "confirmed": bool(out["confirmed"]),
+            "citedRules": list(out.get("citedRules") or []),
+        }
+    # v1 shape
+    if "provenance" not in out and "source" in out:
+        src = str(out.pop("source"))
+        conf = bool(out.pop("confirmed", False))
+        if src == SOURCE_OBSERVED:
+            prov = PROV_OBSERVED
+        elif src == SOURCE_GAC:
+            prov = PROV_GAC
+        elif src == SOURCE_PRIOR:
+            prov = PROV_CONFIRMED if conf else PROV_PRIOR
+        else:
+            prov = PROV_CONFIRMED
+        out["provenance"] = prov
+    else:
+        out.pop("source", None)
+        out.pop("confirmed", None)
+    return {
+        "cohortId": out["cohortId"],
+        "field": out["field"],
+        "value": out["value"],
+        "provenance": out["provenance"],
+        "citedRules": list(out.get("citedRules") or []),
+    }
 
 
 def build_interrogation_bundle(
@@ -1790,8 +2037,12 @@ def build_interrogation_bundle(
     blockers: Sequence[Mapping[str, Any]],
     cost_guard_outcome: str = "unknown",
     active_waivers: Sequence[Mapping[str, Any]] = (),
+    bundle_version: str = "v2",
 ) -> dict[str, Any]:
-    """Build a redacted, small-cohort-suppressed avd-interrogation-bundle/v1 dict."""
+    """Build a redacted, small-cohort-suppressed avd-interrogation-bundle/v2 (default) or v1 dict."""
+    if bundle_version not in ("v1", "v2"):
+        raise ValueError(f"unsupported bundle_version {bundle_version!r}")
+
     suppressed = 0
     exported_cohorts: list[dict[str, Any]] = []
     visible_ids: set[str] = set()
@@ -1809,22 +2060,52 @@ def build_interrogation_bundle(
             "outcome": str(ch.get("outcome") or "allowed"),
         })
 
-    filtered_decisions = [dict(d) for d in decisions if str(d.get("cohortId")) in visible_ids] if cohorts else list(decisions)
-    filtered_conflicts = [dict(c) for c in conflicts if str(c.get("cohortId")) in visible_ids] if cohorts else list(conflicts)
-    filtered_blockers = [dict(b) for b in blockers if str(b.get("cohortId")) in visible_ids] if cohorts else list(blockers)
+    has_suppressed = suppressed > 0
+    if bundle_version == "v1" and has_suppressed:
+        raise ValueError("Refusing lossy avd-interrogation-bundle/v1 emission when hasSuppressedSmallCohorts is true")
+
+    # Complementary single-remaining-cell suppression: if any <10 cohort was suppressed
+    # and only 1 visible (>=10) cohort remains, suppress that remaining cell as well.
+    if has_suppressed and len(exported_cohorts) == 1:
+        exported_cohorts = []
+        visible_ids = set()
+
+    filtered_decisions = [dict(d) for d in decisions if str(d.get("cohortId")) in visible_ids] if cohorts else [dict(d) for d in decisions]
+    filtered_conflicts = [dict(c) for c in conflicts if str(c.get("cohortId")) in visible_ids] if cohorts else [dict(c) for c in conflicts]
+    filtered_blockers = [dict(b) for b in blockers if str(b.get("cohortId")) in visible_ids] if cohorts else [dict(b) for b in blockers]
+
+    normalized_decisions = [_normalize_decision_for_bundle(d, bundle_version) for d in filtered_decisions]
     prefixed_sha = rule_set_sha256 if rule_set_sha256.startswith("sha256:") else f"sha256:{rule_set_sha256}"
-    bundle: dict[str, Any] = {
-        "schema": "avd-interrogation-bundle/v1",
-        "status": status,
-        "ruleSetSha256": prefixed_sha,
-        "trackFingerprint": compute_track_fingerprint(filtered_decisions, active_waivers),
-        "suppressedSmallCohortCount": suppressed,
-        "cohorts": exported_cohorts,
-        "decisions": filtered_decisions,
-        "conflicts": filtered_conflicts,
-        "blockers": filtered_blockers,
-        "costGuardOutcome": cost_guard_outcome,
-    }
+
+    if bundle_version == "v1":
+        for ch in exported_cohorts:
+            if not STRICT_V1_SCOPE_RE.match(ch["cohortId"]):
+                raise ValueError(f"Refusing lossy v1 bundle: cohortId {ch['cohortId']!r} is incompatible with 8-hex scopeId")
+        bundle: dict[str, Any] = {
+            "schema": "avd-interrogation-bundle/v1",
+            "status": status,
+            "ruleSetSha256": prefixed_sha,
+            "trackFingerprint": compute_track_fingerprint(normalized_decisions, active_waivers),
+            "suppressedSmallCohortCount": 0,
+            "cohorts": exported_cohorts,
+            "decisions": normalized_decisions,
+            "conflicts": filtered_conflicts,
+            "blockers": filtered_blockers,
+            "costGuardOutcome": cost_guard_outcome,
+        }
+    else:
+        bundle = {
+            "schema": "avd-interrogation-bundle/v2",
+            "status": status,
+            "ruleSetSha256": prefixed_sha,
+            "designFingerprint": compute_design_fingerprint(normalized_decisions, active_waivers),
+            "hasSuppressedSmallCohorts": has_suppressed,
+            "cohorts": exported_cohorts,
+            "decisions": normalized_decisions,
+            "conflicts": filtered_conflicts,
+            "blockers": filtered_blockers,
+            "costGuardOutcome": cost_guard_outcome,
+        }
     issues = lint_export_redaction(bundle)
     if issues:
         raise ValueError("export redaction failed: " + "; ".join(issues))
@@ -1837,6 +2118,7 @@ def build_intake_from_bundle(
     estate: str,
     answered_on: str,
     version: str = "v2",
+    allow_lossy_v1: bool = False,
     residency_required: bool = False,
     residency_regions: Sequence[str] = (),
     preferred_regions: Sequence[str] = (),
@@ -1848,18 +2130,48 @@ def build_intake_from_bundle(
     waivers: Sequence[Mapping[str, Any]] = (),
     control_substitutes: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Convert a redacted interrogation bundle into C19 avd-intake/v2 (default) or avd-intake/v1."""
+    """Convert a redacted interrogation bundle (v1 or v2) into C19 avd-intake/v2 (default) or avd-intake/v1."""
     issues = lint_export_redaction(bundle)
     if issues:
         raise ValueError("bundle rejected by redaction check: " + "; ".join(issues))
     if version not in ("v1", "v2"):
         raise ValueError(f"unsupported intake version {version!r}")
 
+    bundle_schema = str(bundle.get("schema") or "")
+    if bundle_schema not in ("avd-interrogation-bundle/v1", "avd-interrogation-bundle/v2"):
+        raise ValueError(f"unsupported bundle schema {bundle_schema!r}")
+
+    has_suppressed = (
+        bool(bundle.get("hasSuppressedSmallCohorts"))
+        if bundle_schema == "avd-interrogation-bundle/v2"
+        else int(bundle.get("suppressedSmallCohortCount") or 0) > 0
+    )
+
+    if bundle_schema == "avd-interrogation-bundle/v2":
+        for d in bundle.get("decisions") or []:
+            if d.get("source") == SOURCE_LLM and d.get("confirmed") is not True:
+                raise ValueError("bundle contains unconfirmed llm-proposed decision")
+
+    if version == "v1":
+        if has_suppressed:
+            raise ValueError("Refusing lossy avd-intake/v1 conversion when hasSuppressedSmallCohorts is true")
+        if not STRICT_V1_ESTATE_RE.match(estate):
+            raise ValueError(f"Refusing lossy v1 conversion: estate {estate!r} is incompatible with avd-intake/v1 8-hex estateId")
+        for col_name in ("cohorts", "decisions", "conflicts", "blockers"):
+            for item in bundle.get(col_name) or []:
+                cid = str(item.get("cohortId") or "")
+                if cid and not STRICT_V1_SCOPE_RE.match(cid):
+                    raise ValueError(
+                        f"Refusing lossy v1 conversion: cohortId {cid!r} is incompatible with avd-intake/v1 8-hex scopeId"
+                    )
+        if not allow_lossy_v1 and (bundle_schema == "avd-interrogation-bundle/v2" or use_cases or control_substitutes):
+            raise ValueError("Refusing lossy v2 -> v1 conversion without allow_lossy_v1=True (--allow-lossy-v1)")
+
     scope_decls: dict[str, dict[str, Any]] = {}
     top: dict[str, Any] = {}
     host_agents: list[str] = []
     valid_scope_set = set(VALID_SCOPE_FIELDS)
-    scope_re = re.compile(r"^(est|sub|hp)-[0-9a-f]{8}$") if version == "v1" else re.compile(r"^(est|sub|hp)-[0-9a-z]{4,12}$")
+    scope_re = STRICT_V1_SCOPE_RE if version == "v1" else re.compile(r"^(est|sub|hp)-[0-9a-z]{4,12}$")
 
     for d in bundle.get("decisions") or []:
         val = d.get("value")
@@ -1916,12 +2228,13 @@ def build_intake_from_bundle(
         cohorts = list(bundle.get("cohorts") or [])
         if cohorts:
             intake["sampleBand"] = str(cohorts[0]["sampleBand"])
-        intake["suppressedSmallCohortCount"] = int(bundle.get("suppressedSmallCohortCount") or 0)
+        intake["hasSuppressedSmallCohorts"] = has_suppressed
         if control_substitutes:
             intake["controlSubstitutes"] = [dict(cs) for cs in control_substitutes]
+        design_fp = str(bundle.get("designFingerprint") or bundle.get("trackFingerprint") or "")
         intake["interrogation"] = {
             "ruleSetSha256": str(bundle["ruleSetSha256"]),
-            "trackFingerprint": str(bundle["trackFingerprint"]),
+            "designFingerprint": design_fp,
             "status": str(bundle["status"]),
             "costGuardOutcome": str(bundle["costGuardOutcome"]),
         }
@@ -1936,15 +2249,19 @@ def render_decision_register_markdown(
     pack: Mapping[str, Any] | None = None,
 ) -> str:
     """Render deterministic Markdown Decision Register, Conflict Log, and Blocker Register."""
+    is_v2 = bundle.get("schema") == "avd-interrogation-bundle/v2"
+    fp_label = "Design fingerprint" if is_v2 else "Track fingerprint"
+    fp_val = bundle.get("designFingerprint") if is_v2 else bundle.get("trackFingerprint")
+    sup_val = bundle.get("hasSuppressedSmallCohorts") if is_v2 else bundle.get("suppressedSmallCohortCount")
     lines = [
         "# Deterministic Design Interrogation Decision Register",
         "",
         f"- Schema: {bundle['schema']}",
         f"- Status: {bundle['status']}",
         f"- Rule set: {bundle['ruleSetSha256']}",
-        f"- Track fingerprint: {bundle['trackFingerprint']}",
+        f"- {fp_label}: {fp_val}",
         f"- Cost guard outcome: {bundle['costGuardOutcome']}",
-        f"- Suppressed small cohorts (<10 users): {bundle['suppressedSmallCohortCount']}",
+        f"- Suppressed small cohorts (<10 users): {sup_val}",
         "",
         "## Cohorts",
         "",
@@ -1964,7 +2281,11 @@ def render_decision_register_markdown(
         for d in decisions:
             cited = ", ".join(d.get("citedRules") or [])
             suffix = f" [rules: {cited}]" if cited else ""
-            lines.append(f"- {d['cohortId']} / {d['field']}: {d['value']} ({d['provenance']}){suffix}")
+            if "source" in d:
+                prov_str = f"{d['source']}, confirmed={str(bool(d.get('confirmed'))).lower()}"
+            else:
+                prov_str = str(d.get("provenance"))
+            lines.append(f"- {d['cohortId']} / {d['field']}: {d['value']} ({prov_str}){suffix}")
 
     lines.extend(["", "## Discovery Blockers", ""])
     blockers = list(bundle.get("blockers") or [])
@@ -2014,7 +2335,9 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p.add_argument("--ordering", choices=["active-info-gain", "active-mrv"], default="active-info-gain")
     p.add_argument("--answers", type=Path, default=None)
     p.add_argument("--confirmed-proposals", type=Path, default=None)
+    p.add_argument("--bundle-version", choices=["v2", "v1"], default="v2")
     p.add_argument("--intake-version", choices=["v2", "v1"], default="v2")
+    p.add_argument("--allow-lossy-v1", action="store_true")
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--session-out", type=Path, default=None)
     p.add_argument("--now", default=date.today().isoformat())
@@ -2058,6 +2381,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ordering_mode=args.ordering,
         now_iso=args.now,
         interactive=(not args.non_interactive and args.answers is None),
+        bundle_version=args.bundle_version,
     )
     bundle = result["bundle"]
     intake = build_intake_from_bundle(
@@ -2065,6 +2389,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         estate=args.estate,
         answered_on=args.now,
         version=args.intake_version,
+        allow_lossy_v1=args.allow_lossy_v1,
         use_cases=args.persona,
         cloud=args.cloud if args.cloud in ("commercial", "usgov") else "",
     )

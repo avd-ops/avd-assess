@@ -60,6 +60,8 @@ agg_doc = yaml.safe_load((ROOT / "interrogation-aggregates.yaml").read_text(enco
 q_val = _load_schema("interrogation-questions.schema.json")
 p_val = _load_schema("interrogation-pack.schema.json")
 b_val = _load_schema("interrogation-bundle.schema.json")
+b2_val = _load_schema("interrogation-bundle-v2.schema.json")
+i2_val = _load_schema("intake-v2.schema.json")
 
 check(q_val.is_valid(q_doc), f"Gate 1: questions schema errors: {[e.message for e in q_val.iter_errors(q_doc)]}")
 check(p_val.is_valid(pack), f"Gate 1: pack schema errors: {[e.message for e in p_val.iter_errors(pack)]}")
@@ -327,6 +329,202 @@ accepted_props = ig.validate_llm_proposals(
 )
 check(len(accepted_props) == 1 and accepted_props[0]["selected"] is False and accepted_props[0]["provenance"] == ig.PROV_LLM,
       f"Gate 12: LLM proposal validation failed: {accepted_props}")
+
+# ---------------------------------------------------------------------------
+# Gate 13: Shared JCS golden vectors, waiver fail-closed, & 5 conformance transcripts
+# ---------------------------------------------------------------------------
+jcs_vectors = json.loads((ROOT / "tests" / "fixtures" / "interrogation" / "interrogation-jcs-vectors.json").read_text(encoding="utf-8"))
+for ev in jcs_vectors["edgeVectors"]:
+    got = ig.jcs_dumps(ev["input"])
+    check(got == ev["expectedJcs"], f"Gate 13 JCS edge {ev['name']}: got {got!r}, want {ev['expectedJcs']!r}")
+
+for bad_int in (int(jcs_vectors["rejectedEdgeValues"]["unsafeInt"]), int(jcs_vectors["rejectedEdgeValues"]["unsafeNegativeInt"])):
+    raised = False
+    try:
+        ig.jcs_dumps(bad_int)
+    except ValueError:
+        raised = True
+    check(raised, f"Gate 13 JCS must reject unsafe int {bad_int}")
+
+for nf_tok in jcs_vectors["rejectedEdgeValues"]["nonFinite"]:
+    raised = False
+    try:
+        ig.jcs_dumps(float(nf_tok))
+    except ValueError:
+        raised = True
+    check(raised, f"Gate 13 JCS must reject non-finite {nf_tok}")
+
+df_vec = jcs_vectors["designFingerprintVector"]
+df_payload = {
+    "activeWaivers": sorted(df_vec["activeWaivers"], key=ig.jcs_dumps),
+    "resolvedScopeVectors": sorted(df_vec["resolvedScopeVectors"], key=ig.jcs_dumps),
+}
+check(ig.jcs_dumps(df_payload) == df_vec["expectedJcs"], "Gate 13 designFingerprint JCS mismatch")
+check(
+    ig.compute_design_fingerprint(df_vec["resolvedScopeVectors"], df_vec["activeWaivers"]) == df_vec["expectedSha256"],
+    "Gate 13 designFingerprint SHA-256 mismatch",
+)
+
+sd_vec = jcs_vectors["assessmentScopeDigestVector"]
+sd_payload = {
+    "scopes": sorted(sd_vec["scopes"], key=ig.jcs_dumps),
+    "waivers": sorted(sd_vec["waivers"], key=ig.jcs_dumps),
+}
+check(ig.jcs_dumps(sd_payload) == sd_vec["expectedJcs"], "Gate 13 assessmentScopeDigest JCS mismatch")
+check(ig.sha256_jcs(sd_payload) == sd_vec["expectedSha256"], "Gate 13 assessmentScopeDigest SHA-256 mismatch")
+
+# Strict fail-closed waiver activation
+base_w = {
+    "checkId": "asm-files-private-endpoint",
+    "scopeId": "sub-1a2b3c4d",
+    "reasonCode": "third-party-equivalent",
+    "expiryDays": 90,
+    "approvedOn": "2026-12-01",
+    "approverRole": "security-architect",
+    "evidenceHash": "sha256:" + ("b" * 64),
+}
+check(ig.is_waiver_active(base_w, "2026-12-24") is True, "Gate 13: valid non-expired waiver must be active")
+check(ig.is_waiver_active(base_w, "2027-06-01") is False, "Gate 13: expired waiver must be inactive")
+check(ig.is_waiver_active({k: v for k, v in base_w.items() if k != "approvedOn"}, "2026-12-24") is False, "Gate 13: missing approvedOn must fail closed")
+check(ig.is_waiver_active({k: v for k, v in base_w.items() if k != "approverRole"}, "2026-12-24") is False, "Gate 13: missing approverRole must fail closed")
+check(ig.filter_active_waivers([base_w, {k: v for k, v in base_w.items() if k != "approverRole"}], "2026-12-24") == [base_w], "Gate 13: filter_active_waivers mismatch")
+
+# 5 Golden Conformance Transcripts
+transcripts = json.loads((ROOT / "tests" / "fixtures" / "interrogation" / "interrogation-conformance-transcripts.json").read_text(encoding="utf-8"))
+check(transcripts["packSha256"] == f"sha256:{pack_sha}", "Gate 13 transcripts packSha256 mismatch")
+by_id = {t["id"]: t for t in transcripts["transcripts"]}
+
+def _pf(pf_dict: dict) -> dict:
+    return ig.evaluate_preflight(
+        cloud=pf_dict["cloud"],
+        isolation_class=pf_dict["isolation"],
+        offline=pf_dict["offline"],
+    )
+
+
+t1 = by_id["t1-clean-sat-c11-preload"]
+t1_in = t1["input"]
+t1_out = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=_pf(t1_in["preflight"]),
+    estate_id=t1_in["estateId"],
+    cohort_id=t1_in["cohortId"],
+    stamp_id=t1_in["stampId"],
+    cohort_users=t1_in["cohortUsers"],
+    persona_ids=t1_in["personaIds"],
+    c11_snapshot=t1_in["c11Snapshot"],
+    answers=t1_in["answers"],
+    now_iso=t1_in["nowIso"],
+)
+check(ig.jcs_dumps(t1_out["bundle"]) == ig.jcs_dumps(t1["expectedBundle"]), "Gate 13 T1 bundle mismatch")
+check(b2_val.is_valid(t1_out["bundle"]), f"Gate 13 T1 bundle schema error: {[e.message for e in b2_val.iter_errors(t1_out['bundle'])]}")
+t1_int = ig.build_intake_from_bundle(
+    t1_out["bundle"],
+    estate=t1_in["estateId"],
+    answered_on=t1_in["nowIso"],
+    version="v2",
+    use_cases=t1_in["personaIds"],
+    cloud=t1_in["preflight"]["cloud"],
+)
+check(ig.jcs_dumps(t1_int) == ig.jcs_dumps(t1["expectedIntake"]), "Gate 13 T1 intake mismatch")
+check(i2_val.is_valid(t1_int), f"Gate 13 T1 intake schema error: {[e.message for e in i2_val.iter_errors(t1_int)]}")
+
+t2 = by_id["t2-unsat-conflict-f3-office"]
+t2_doms = ig.build_domains_from_pack(pack)
+t2_rules = ig.build_local_constraints_from_pack(pack, include_soft=False)
+t2_c = [tuple(x) for x in t2["solverInput"]["cOrdered"]]
+t2_st, _ = ig.exists_completion(t2_doms, t2_rules, {}, dict(t2_c))
+_, t2_mus = ig.quick_xplain(t2_doms, t2_rules, {}, t2_c)
+_, t2_mcs = ig.fast_diag(t2_doms, t2_rules, {}, t2_c)
+t2_rem = {k: v for k, v in t2_c if k not in {x[0] for x in t2_mcs}}
+t2_rst, t2_reps = ig.propose_replacement_repairs(t2_doms, t2_rules, {}, t2_rem, [x[0] for x in t2_mcs])
+check(t2_st == t2["expectedSolver"]["satStatus"], "Gate 13 T2 satStatus mismatch")
+check([list(x) for x in t2_mus] == t2["expectedSolver"]["mus"], "Gate 13 T2 MUS mismatch")
+check([list(x) for x in t2_mcs] == t2["expectedSolver"]["mcs"], "Gate 13 T2 MCS mismatch")
+check(t2_rst == t2["expectedSolver"]["repairStatus"] and t2_reps == t2["expectedSolver"]["repairs"], "Gate 13 T2 repairs mismatch")
+
+t2_sin = t2["sessionInput"]
+t2_sout = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=_pf(t2_sin["preflight"]),
+    estate_id=t2_sin["estateId"],
+    cohort_id=t2_sin["cohortId"],
+    stamp_id=t2_sin["stampId"],
+    cohort_users=t2_sin["cohortUsers"],
+    confirmed_proposals=t2_sin["confirmedProposals"],
+    answers=t2_sin["answers"],
+    now_iso=t2_sin["nowIso"],
+)
+check(ig.jcs_dumps(t2_sout["bundle"]) == ig.jcs_dumps(t2["expectedBundle"]), "Gate 13 T2 session bundle mismatch")
+check(b2_val.is_valid(t2_sout["bundle"]), "Gate 13 T2 bundle schema error")
+
+t3 = by_id["t3-k3-epistemic-blockers"]
+t3_in = t3["input"]
+t3_out = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=_pf(t3_in["preflight"]),
+    estate_id=t3_in["estateId"],
+    cohort_id=t3_in["cohortId"],
+    stamp_id=t3_in["stampId"],
+    cohort_users=t3_in["cohortUsers"],
+    answers=t3_in["answers"],
+    now_iso=t3_in["nowIso"],
+)
+check(ig.jcs_dumps(t3_out["bundle"]) == ig.jcs_dumps(t3["expectedBundle"]), "Gate 13 T3 bundle mismatch")
+check(b2_val.is_valid(t3_out["bundle"]), "Gate 13 T3 bundle schema error")
+
+t4 = by_id["t4-small-cohort-suppression-and-v1-refusal"]
+t4_in = t4["input"]
+t4_out = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=_pf(t4_in["preflight"]),
+    estate_id=t4_in["estateId"],
+    cohort_id=t4_in["cohortId"],
+    stamp_id=t4_in["stampId"],
+    cohort_users=t4_in["cohortUsers"],
+    answers=t4_in["answers"],
+    subset_splits=t4_in["subsetSplits"],
+    now_iso=t4_in["nowIso"],
+)
+check(ig.jcs_dumps(t4_out["bundle"]) == ig.jcs_dumps(t4["expectedBundle"]), "Gate 13 T4 bundle mismatch")
+check(b2_val.is_valid(t4_out["bundle"]), "Gate 13 T4 bundle schema error")
+t4_int = ig.build_intake_from_bundle(
+    t4_out["bundle"],
+    estate=t4_in["estateId"],
+    answered_on=t4_in["nowIso"],
+    version="v2",
+    cloud=t4_in["preflight"]["cloud"],
+)
+check(ig.jcs_dumps(t4_int) == ig.jcs_dumps(t4["expectedIntake"]), "Gate 13 T4 intake mismatch")
+check(i2_val.is_valid(t4_int), "Gate 13 T4 intake schema error")
+t4_v1_refused = False
+try:
+    ig.build_intake_from_bundle(t4_out["bundle"], estate=t4_in["estateId"], answered_on=t4_in["nowIso"], version="v1", allow_lossy_v1=True)
+except ValueError:
+    t4_v1_refused = True
+check(t4_v1_refused == t4["expectV1Refused"], "Gate 13 T4 v1 refusal check failed")
+
+t4_mc = t4["multiCohortInput"]
+t4_mc_out = ig.build_interrogation_bundle(
+    status=t4_mc["status"],
+    rule_set_sha256=pack_sha,
+    cohorts=t4_mc["cohorts"],
+    decisions=t4_mc["decisions"],
+    conflicts=[],
+    blockers=[],
+    cost_guard_outcome=t4_mc["costGuardOutcome"],
+)
+check(ig.jcs_dumps(t4_mc_out) == ig.jcs_dumps(t4["expectedMultiCohortBundle"]), "Gate 13 T4 multi-cohort bundle mismatch")
+check(b2_val.is_valid(t4_mc_out), "Gate 13 T4 multi-cohort schema error")
+
+t5 = by_id["t5-cost-guard-three-valued"]
+for case in t5["cases"]:
+    got = list(ig.evaluate_cost_guard(snap, *case["args"]))
+    check(got == case["expected"], f"Gate 13 T5 {case['name']}: got {got}, want {case['expected']}")
 
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))

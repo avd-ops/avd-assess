@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Offline Mode B Migration Factory compiler for avd-assess (avd-ops ADR 0062 Phase 4A).
+"""Non-authoritative reference oracle and fixture generator for Mode B C28 -> C29 <- C30 (avd-ops ADR 0062 / ADR 0065).
 
-Pure Python 3 standard library only. Makes zero network, Azure, or LLM calls.
-Compiles pseudonymous C28 source inventories (avd-source-inventory/v1) into deterministic
-C29 wave plans (avd-wave-plan/v1), evaluates C30 post-wave verification telemetry
-(avd-verify-report/v1), and applies scoped per-engagement C30 recalibration feedback
-without mutating upstream KB files or other engagements.
+Authoritative ownership of avd-wave-plan/v1 lives in avd-ops/migration-factory (avdmf/core/waves.py).
+This module is retained strictly as a non-authoritative reference oracle and fixture generator for
+wave00_size and Gate 1-3 baselines (shared Path 1-3 / no-waiver subset). Pure Python 3 standard
+library only; makes zero network, Azure, or LLM calls.
 
 Reuses tools/interrogate.py for RFC 8785 (JCS) canonical JSON serialization, the exact
 wave-00 pilot formula min(N, min(250, max(5, ceil(0.03 * N)))), and export redaction checks.
@@ -552,7 +551,9 @@ def _cmd_recalibrate(args: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Offline Mode B C28 -> C29 <- C30 compiler (ADR 0062 Phase 4A).")
+    parser = argparse.ArgumentParser(
+        description="Non-authoritative reference oracle & fixture generator for avd-wave-plan/v1 (authoritative producer: migration-factory avdmf/core/waves.py)."
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_comp = sub.add_parser("compile", help="Compile C28 source-inventory JSON into C29 wave-plan JSON.")

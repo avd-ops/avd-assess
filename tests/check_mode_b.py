@@ -41,6 +41,10 @@ c28_val = _load_validator("source-inventory.schema.json")
 c29_val = _load_validator("wave-plan.schema.json")
 c30_val = _load_validator("verify-report.schema.json")
 
+# 0. Oracle demotion check (migration-factory avdmf/core/waves.py is authoritative)
+check("non-authoritative reference oracle" in (mod.__doc__ or "").lower(), "compile_wave_plan.py docstring must state non-authoritative reference oracle role")
+check("avdmf/core/waves.py" in (mod.__doc__ or ""), "compile_wave_plan.py docstring must name migration-factory avdmf/core/waves.py")
+
 # 1. Canonical C28 example compiles into schema-valid C29 deterministically
 c28_ex = json.loads((ROOT / "contracts" / "examples" / "assess" / "source-inventory.example.json").read_text(encoding="utf-8"))
 check(c28_val.is_valid(c28_ex), "example C28 must be valid")

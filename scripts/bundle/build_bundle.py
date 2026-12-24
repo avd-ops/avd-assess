@@ -44,7 +44,10 @@ INCLUDE = [
     "methods/*.md", "gaps/*.md", "recipes/*.md", "docs/math-spec.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
     "tools/ingest_pin_status.py", "tools/c36_validators.py", "tools/verify_sot_claims.py", "tools/verify_math.py",
+    "interrogation-pack.json", "interrogation-pack.sha256",
     "tests/fixtures/math/golden-vectors.json",
+    "tests/fixtures/interrogation/interrogation-jcs-vectors.json",
+    "tests/fixtures/interrogation/interrogation-conformance-transcripts.json",
     "tests/public-ids.txt", "tests/public-ipv4.txt",
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and
