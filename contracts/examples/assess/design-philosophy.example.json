@@ -1,0 +1,33 @@
+{
+  "schema": "avd-design-philosophy/v1",
+  "profileId": "example-consumption-first",
+  "preset": "near-zero-cloud-native",
+  "stances": {
+    "infraPosture": "consumption-first",
+    "hostLifecycle": "ephemeral-cattle",
+    "trustBoundary": "identity-and-endpoint",
+    "identityModel": "cloud-native-entra",
+    "toolingStrategy": "floor-minimal",
+    "resiliencyStance": "rebuild-on-demand"
+  },
+  "declaredSubstitutes": [
+    {
+      "controlId": "asm-defender-servers",
+      "substituteTool": "third-party-edr",
+      "scopeId": "sub-1a2b3c4d",
+      "corroboratedBy": "mdm-policy",
+      "evidenceNote": "Declared third-party endpoint protection replacing native host sensor."
+    }
+  ],
+  "complianceOverrides": [
+    {
+      "overrideId": "co-network-egress",
+      "reasonCode": "network-isolation",
+      "scopeId": "sub-1a2b3c4d",
+      "justification": "Example regulated egress inspection boundary documented for the estate."
+    }
+  ],
+  "extensions": {
+    "customTrack": "baseline-example"
+  }
+}

@@ -28,6 +28,7 @@ EXAMPLES = {
     "examples/assess/endpoints.example.json": "assess-endpoints.schema.json",
     "examples/assess/intake.example.json": "intake.schema.json",
     "examples/assess/intake-v2.example.json": "intake-v2.schema.json",
+    "examples/assess/design-philosophy.example.json": "design-philosophy.schema.json",
     "examples/assess/assessment.example.json": "assessment.schema.json",
     "examples/assess/review.example.json": "assessment-review.schema.json",
     "examples/assess/plan.example.json": "remediation-plan.schema.json",
@@ -707,6 +708,25 @@ if "wave-plan.schema.json" in schemas:
         bad_wp["waivers"][0]["reasonCode"] = "not-a-reason"
         if c29v.is_valid(bad_wp):
             err(SCHEMAS / "wave-plan.schema.json", "C29 schema accepted invalid waiver reasonCode")
+
+if "design-philosophy.schema.json" in schemas:
+    dpv = Draft202012Validator(schemas["design-philosophy.schema.json"])
+    dp_path = CONTRACTS / "examples/assess/design-philosophy.example.json"
+    dp_doc = load(dp_path)
+    if dp_doc is not None:
+        ext_doc = copy.deepcopy(dp_doc)
+        ext_doc["extensions"]["futureDimension"] = {"enabled": True, "claim": "gap:example"}
+        report(dp_path, dpv, ext_doc, "extensions ")
+        for bad_label, mutate in (
+            ("unknown infraPosture stance", lambda d: d["stances"].__setitem__("infraPosture", "unmanaged")),
+            ("missing resiliencyStance", lambda d: d["stances"].pop("resiliencyStance", None)),
+            ("disallowed top-level property", lambda d: d.__setitem__("unexpected", True)),
+            ("declaredSubstitutes missing substituteTool", lambda d: d["declaredSubstitutes"][0].pop("substituteTool", None)),
+        ):
+            bad_doc = copy.deepcopy(dp_doc)
+            mutate(bad_doc)
+            if dpv.is_valid(bad_doc):
+                err(SCHEMAS / "design-philosophy.schema.json", f"design-philosophy schema accepted invalid doc ({bad_label})")
 
 if "federalavd-handoff.schema.json" in schemas:
     fv = Draft202012Validator(schemas["federalavd-handoff.schema.json"])
