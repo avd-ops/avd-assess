@@ -27,6 +27,7 @@ EXAMPLES = {
     "examples/assess/predicates.example.json": "assess-predicates.schema.json",
     "examples/assess/endpoints.example.json": "assess-endpoints.schema.json",
     "examples/assess/intake.example.json": "intake.schema.json",
+    "examples/assess/intake-v2.example.json": "intake-v2.schema.json",
     "examples/assess/assessment.example.json": "assessment.schema.json",
     "examples/assess/review.example.json": "assessment-review.schema.json",
     "examples/assess/plan.example.json": "remediation-plan.schema.json",
@@ -568,6 +569,30 @@ if "intake.schema.json" in schemas:
             mutate(bad_doc)
             if c19v.is_valid(bad_doc):
                 err(SCHEMAS / "intake.schema.json", f"C19 schema accepted invalid waiver ({bad_label})")
+
+if "intake-v2.schema.json" in schemas:
+    c19v2_schema = schemas["intake-v2.schema.json"]
+    c19v2 = Draft202012Validator(c19v2_schema)
+    uc_doc = yaml.safe_load((ROOT / "use-cases.yaml").read_text(encoding="utf-8")) or {}
+    uc_ids = sorted({e["id"] for e in (uc_doc.get("entries") or []) if e.get("id")})
+    schema_uc_ids = sorted(c19v2_schema["$defs"]["useCaseId"]["enum"])
+    if uc_ids != schema_uc_ids:
+        err(SCHEMAS / "intake-v2.schema.json", f"$defs/useCaseId mismatch vs use-cases.yaml ({schema_uc_ids} vs {uc_ids})")
+    c19v2_ex = load(CONTRACTS / "examples/assess/intake-v2.example.json")
+    if c19v2_ex is not None:
+        report(SCHEMAS / "intake-v2.schema.json", c19v2, c19v2_ex, "v2 ")
+        for bad_label, mutate in (
+            ("small sampleBand 1-2", lambda d: d.__setitem__("sampleBand", "1-2")),
+            ("small sampleBand 3-9", lambda d: d["scopeDeclarations"][0].__setitem__("sampleBand", "3-9")),
+            ("unknown useCase", lambda d: d.__setitem__("useCases", ["not-a-persona"])),
+            ("additional property", lambda d: d.__setitem__("freeTextNote", "nope")),
+            ("bad controlSubstitute", lambda d: d["controlSubstitutes"][0].__setitem__("extra", True)),
+            ("bad interrogation status", lambda d: d["interrogation"].__setitem__("status", "guess")),
+        ):
+            bad_doc = copy.deepcopy(c19v2_ex)
+            mutate(bad_doc)
+            if c19v2.is_valid(bad_doc):
+                err(SCHEMAS / "intake-v2.schema.json", f"C19 v2 schema accepted invalid doc ({bad_label})")
 
 if "assessment.schema.json" in schemas:
     c21v = Draft202012Validator(schemas["assessment.schema.json"])

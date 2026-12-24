@@ -20,15 +20,20 @@ Personal project, not for production, as is; not affiliated with the author's em
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import itertools
+import json
 import math
 import re
+import secrets
+import sys
 import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 # Safe IEEE-754 integer range shared identically with JavaScript Number
@@ -884,3 +889,1197 @@ def select_next_question(
         return (-active_deg, dom_key, q["id"])
 
     return min(eligible, key=_score)
+
+
+# ---------------------------------------------------------------------------
+# 7. Mode A Pack Loader, Preflight, C11 Preload, Session Runner & CLI
+# ---------------------------------------------------------------------------
+
+UNSUPPORTED_ISOLATIONS = {"sovereign-enclave", "air-gapped", "secret", "top-secret"}
+UNSUPPORTED_CLOUDS = {"air-gapped", "secret", "top-secret"}
+LLM_BLOCKED_ISOLATIONS = {"sovereign-usgov", "cleanroom", "sovereign-enclave", "air-gapped", "secret", "top-secret"}
+
+VALID_SCOPE_FIELDS = (
+    "isolationClass",
+    "availabilityClass",
+    "legacyAuthRequired",
+    "infraPosture",
+    "licenseTier",
+    "licenseSku",
+)
+VALID_IDENTITY_LANES = {"entra-only", "hybrid-ad", "entra-ds", "undecided"}
+VALID_USE_CASE_PRIORS: dict[str, dict[str, Any]] = {
+    "task-worker": {"poolType": "pooled", "gpuVendor": "none"},
+    "knowledge-worker": {"poolType": "pooled", "gpuVendor": "none"},
+    "developer": {"poolType": "personal", "gpuVendor": "none"},
+    "graphics-power": {"gpuVendor": "nvidia"},
+    "contact-center": {"poolType": "pooled", "gpuVendor": "none"},
+    "external-contractor": {"poolType": "pooled", "gpuVendor": "none"},
+    "external-customer": {"poolType": "pooled", "gpuVendor": "none"},
+    "legacy-app": {"poolType": "personal", "appMultiSessionCompat": "incompatible"},
+    "regulated-data": {"isolationClass": "regulated-itar-cui"},
+}
+
+
+def verify_and_load_pack(
+    pack_path: Path,
+    sha_path: Path | None = None,
+    expected_sha256: str | None = None,
+) -> tuple[dict[str, Any], str]:
+    """Verify raw interrogation-pack.json bytes against external SHA-256 BEFORE JSON parsing."""
+    raw = pack_path.read_bytes()
+    actual_sha = hashlib.sha256(raw).hexdigest()
+    want_sha = ""
+    if expected_sha256:
+        want_sha = expected_sha256.strip().lower().removeprefix("sha256:")
+    else:
+        target_sha = sha_path if sha_path is not None else pack_path.with_suffix(".sha256")
+        if not target_sha.exists():
+            raise ValueError(f"pack SHA-256 file not found: {target_sha}")
+        want_sha = target_sha.read_text(encoding="utf-8").strip().split()[0].lower().removeprefix("sha256:")
+    if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
+        raise ValueError("invalid expected SHA-256 digest format")
+    if actual_sha != want_sha:
+        raise ValueError(f"pack SHA-256 mismatch: expected {want_sha}, got {actual_sha}")
+    pack = json.loads(raw.decode("utf-8"))
+    if pack.get("schema") != "avd-interrogation-pack/v1":
+        raise ValueError(f"unexpected pack schema: {pack.get('schema')!r}")
+    return pack, actual_sha
+
+
+def evaluate_preflight(
+    cloud: str = "",
+    isolation_class: str = "",
+    offline: bool = True,
+) -> dict[str, Any]:
+    """Fail-closed external bootstrap preflight gate (parity with AvdInterrogation.psm1 / JS)."""
+    c = (cloud or "").strip().lower()
+    iso = (isolation_class or "").strip().lower()
+    if not c or c == "unknown" or not iso or iso == "unknown":
+        return {
+            "allowed": False,
+            "exitStatus": "incomplete",
+            "llmAllowed": False,
+            "reason": "Preflight cloud and isolationClass must be explicitly declared (not blank or unknown).",
+        }
+    if c in UNSUPPORTED_CLOUDS or iso in UNSUPPORTED_ISOLATIONS:
+        return {
+            "allowed": False,
+            "exitStatus": "unsupported-environment",
+            "llmAllowed": False,
+            "reason": f"Environment ({c}/{iso}) is unsupported in the standard interrogation path.",
+        }
+    if c not in ("commercial", "usgov"):
+        return {
+            "allowed": False,
+            "exitStatus": "unsupported-environment",
+            "llmAllowed": False,
+            "reason": f"Unsupported cloud value {c!r}.",
+        }
+    if iso not in ("standard", "regulated-itar-cui", "sovereign-usgov", "cleanroom"):
+        return {
+            "allowed": False,
+            "exitStatus": "unsupported-environment",
+            "llmAllowed": False,
+            "reason": f"Unsupported isolationClass value {iso!r}.",
+        }
+    llm_allowed = (not offline) and (c == "commercial") and (iso not in LLM_BLOCKED_ISOLATIONS)
+    return {
+        "allowed": True,
+        "exitStatus": None,
+        "llmAllowed": llm_allowed,
+        "cloud": c,
+        "isolationClass": iso,
+        "offline": bool(offline),
+        "reason": "ok" if llm_allowed else "LLM pre-filler blocked by sovereign, cleanroom, or offline preflight.",
+    }
+
+
+def build_domains_from_pack(pack: Mapping[str, Any]) -> dict[str, list[Any]]:
+    """Build closed finite standard domains D_std from pack questions and local rules."""
+    domains: dict[str, list[Any]] = {}
+
+    def _add(var_name: str, val: Any) -> None:
+        if val is None:
+            return
+        bucket = domains.setdefault(var_name, [])
+        vk = _value_key(val)
+        if not any(_value_key(existing) == vk for existing in bucket):
+            bucket.append(val)
+
+    for q in pack.get("questions") or []:
+        for opt in q.get("options") or []:
+            for vn, val in (opt.get("sets") or {}).items():
+                _add(str(vn), val)
+
+    for r in pack.get("localRules") or []:
+        for clause in r.get("when") or []:
+            vn = str(clause["field"])
+            val = clause["value"]
+            if clause["op"] == "in" and isinstance(val, list):
+                for item in val:
+                    _add(vn, item)
+            else:
+                _add(vn, val)
+        for fix_key in ("positiveFixture", "negativeFixture"):
+            for vn, val in (r.get(fix_key) or {}).items():
+                _add(str(vn), val)
+    return domains
+
+
+def build_local_constraints_from_pack(
+    pack: Mapping[str, Any],
+    include_soft: bool = False,
+) -> list[LocalConstraint]:
+    """Compile pack localRules into LocalConstraint objects (hard only by default)."""
+    allowed_classes = {"infeasible", "ineligible", "tension"} if include_soft else {"infeasible", "ineligible"}
+    out: list[LocalConstraint] = []
+    for r in pack.get("localRules") or []:
+        if r.get("class") not in allowed_classes:
+            continue
+        vars_used = tuple(dict.fromkeys(str(c["field"]) for c in (r.get("when") or [])))
+        rule_copy = r
+
+        def _pred(assign: Mapping[str, Any], _rule: Mapping[str, Any] = rule_copy) -> bool:
+            wrapped = {k: _make_confirmed_slot(v) for k, v in assign.items()}
+            return eval_local_rule_k3(_rule, wrapped) == K_FALSE
+
+        out.append(LocalConstraint(rule_id=str(r["id"]), vars_used=vars_used, check=_pred))
+    return out
+
+
+def _make_observed_slot(value: Any) -> dict[str, Any]:
+    return {"observed": {"value": value, "source": "c11", "immutable": True}, "declared": None}
+
+
+def _make_declared_slot(value: Any, provenance: str, cited_rules: Sequence[str] = ()) -> dict[str, Any]:
+    return {
+        "observed": None,
+        "declared": {
+            "value": value,
+            "provenance": provenance,
+            "citedRules": list(cited_rules),
+        },
+    }
+
+
+def _make_confirmed_slot(value: Any) -> dict[str, Any]:
+    return _make_declared_slot(value, PROV_CONFIRMED)
+
+
+def _derive_license_tier(entra: Mapping[str, Any] | None) -> str | None:
+    skus = (entra or {}).get("subscribedSkus")
+    if not isinstance(skus, Mapping):
+        return None
+    tier: str | None = None
+    for k, v in skus.items():
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0:
+            continue
+        upper = str(k).upper()
+        if "E7" in upper or "FRONTIER" in upper:
+            return "e7"
+        if "E5" in upper:
+            tier = "e5"
+        elif tier is None and any(tok in upper for tok in ("E3", "F3", "SPB", "BUSINESS_PREMIUM")):
+            tier = "floor"
+    return tier
+
+
+def preload_c11_facts(snapshot: Mapping[str, Any]) -> dict[str, Any]:
+    """Extract immutable observed-c11 slots from a C11 snapshot (parity with JS/PowerShell)."""
+    estate_id = str(snapshot.get("estate") or "")
+    estate_slots: dict[str, dict[str, Any]] = {}
+    if snapshot.get("cloud"):
+        estate_slots["est.cloud"] = _make_observed_slot(str(snapshot["cloud"]))
+    lic_tier = _derive_license_tier(snapshot.get("entra") if isinstance(snapshot.get("entra"), Mapping) else None)
+    if lic_tier:
+        estate_slots["est.licenseTier"] = _make_observed_slot(lic_tier)
+    m365 = snapshot.get("m365")
+    if isinstance(m365, Mapping) and isinstance(m365.get("m365AppsSharedComputerActivation"), bool):
+        estate_slots["est.desktopOfficeDeployed"] = _make_observed_slot(m365["m365AppsSharedComputerActivation"])
+    edges = snapshot.get("isolationEdges")
+    if isinstance(edges, list) and edges:
+        estate_slots["est.isolationEdges"] = _make_observed_slot(edges)
+
+    subscriptions: dict[str, dict[str, dict[str, Any]]] = {}
+    host_pools: dict[str, dict[str, dict[str, Any]]] = {}
+    for sub in snapshot.get("subscriptions") or []:
+        if not isinstance(sub, Mapping) or not sub.get("id"):
+            continue
+        sub_id = str(sub["id"])
+        s_slots: dict[str, dict[str, Any]] = {}
+        la = sub.get("logAnalytics")
+        if isinstance(la, Mapping):
+            if isinstance(la.get("sentinelEnabled"), bool):
+                s_slots["sub.sentinelEnabled"] = _make_observed_slot(la["sentinelEnabled"])
+            if isinstance(la.get("sentinelDataLakeAttached"), bool):
+                s_slots["sub.sentinelDataLakeAttached"] = _make_observed_slot(la["sentinelDataLakeAttached"])
+            uncapped = la.get("uncappedWorkspaces")
+            misuse = (la.get("sentinelDataLakeAttached") is True) or (
+                la.get("sentinelEnabled") is False
+                and lic_tier in ("e5", "e7")
+                and isinstance(uncapped, (int, float))
+                and not isinstance(uncapped, bool)
+                and uncapped > 0
+            )
+            if isinstance(la.get("sentinelEnabled"), bool) or isinstance(la.get("sentinelDataLakeAttached"), bool):
+                s_slots["sub.sentinelGrantMisuseDetected"] = _make_observed_slot(misuse)
+        for sa in sub.get("storageAccounts") or []:
+            if isinstance(sa, Mapping) and sa.get("sku"):
+                sku = str(sa["sku"]).lower()
+                if "hdd" in sku or "standard" in sku:
+                    s_slots["sub.mediaTier"] = _make_observed_slot("hdd")
+                elif "premium" in sku or "ssd" in sku:
+                    s_slots["sub.mediaTier"] = _make_observed_slot("ssd")
+                break
+        subscriptions[sub_id] = s_slots
+
+        for hp in sub.get("hostPools") or []:
+            if not isinstance(hp, Mapping) or not hp.get("id"):
+                continue
+            hp_id = str(hp["id"])
+            h_slots: dict[str, dict[str, Any]] = {}
+            hp_type = str(hp.get("type") or "").lower()
+            if hp_type in ("pooled", "personal"):
+                h_slots["hp.poolType"] = _make_observed_slot(hp_type)
+            placement = str(hp.get("hostPlacement") or "").lower()
+            if placement in ("azure", "azure-local"):
+                h_slots["hp.hostPlacement"] = _make_observed_slot(placement)
+            max_sess = hp.get("maxSessionLimit")
+            if isinstance(max_sess, (int, float)) and not isinstance(max_sess, bool):
+                h_slots["hp.maxSessionLimit"] = _make_observed_slot(int(max_sess))
+            sh = hp.get("sessionHosts")
+            if isinstance(sh, Mapping):
+                gpu_cnt = sh.get("gpuHosts")
+                if isinstance(gpu_cnt, (int, float)) and not isinstance(gpu_cnt, bool) and gpu_cnt == 0:
+                    h_slots["hp.gpuVendor"] = _make_observed_slot("none")
+                total_h = sh.get("total")
+                if isinstance(total_h, (int, float)) and not isinstance(total_h, bool):
+                    h_slots["hp.hostCount"] = _make_observed_slot(int(total_h))
+            host_pools[hp_id] = h_slots
+
+    return {
+        "schema": "avd-interrogation-preload/v1",
+        "estate": estate_id,
+        "estateSlots": estate_slots,
+        "subscriptions": subscriptions,
+        "hostPools": host_pools,
+    }
+
+
+def _flatten_preload_to_assignments(
+    preload: Mapping[str, Any] | None,
+    domains: Mapping[str, Sequence[Any]],
+    cohort_id: str,
+    stamp_id: str,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    """Map preload scoped slots onto solver variable names for one cohort."""
+    assignments: dict[str, dict[str, Any]] = {}
+    pinned_bg: dict[str, Any] = {}
+    if not preload:
+        return assignments, pinned_bg
+
+    def _apply(slot_map: Mapping[str, Any] | None) -> None:
+        if not isinstance(slot_map, Mapping):
+            return
+        for full_key, slot in slot_map.items():
+            obs = (slot or {}).get("observed") if isinstance(slot, Mapping) else None
+            if not isinstance(obs, Mapping) or "value" not in obs:
+                continue
+            leaf = str(full_key).split(".")[-1]
+            if leaf not in domains:
+                continue
+            val = obs["value"]
+            if not any(_value_key(val) == _value_key(d) for d in domains[leaf]):
+                continue
+            assignments[leaf] = _make_observed_slot(val)
+            pinned_bg[leaf] = val
+
+    _apply(preload.get("estateSlots"))
+    subs = preload.get("subscriptions") or {}
+    if stamp_id in subs:
+        _apply(subs[stamp_id])
+    elif len(subs) == 1:
+        _apply(next(iter(subs.values())))
+    hps = preload.get("hostPools") or {}
+    if cohort_id in hps:
+        _apply(hps[cohort_id])
+    elif len(hps) == 1:
+        _apply(next(iter(hps.values())))
+    return assignments, pinned_bg
+
+
+def apply_persona_priors(
+    persona_ids: Sequence[str],
+    assignments: dict[str, dict[str, Any]],
+    domains: Mapping[str, Sequence[Any]],
+) -> None:
+    """Seed defeasible prior slots from selected use-case personas without overriding observed/confirmed."""
+    for pid in persona_ids:
+        for vn, val in VALID_USE_CASE_PRIORS.get(pid, {}).items():
+            if vn not in domains:
+                continue
+            existing = assignments.get(vn)
+            if existing and (existing.get("observed") is not None or (existing.get("declared") or {}).get("provenance") == PROV_CONFIRMED):
+                continue
+            assignments[vn] = _make_declared_slot(val, PROV_PRIOR)
+
+
+def _set_declared(
+    assignments: dict[str, dict[str, Any]],
+    var_name: str,
+    value: Any,
+    epistemic_meta: str,
+    cited_rules: Sequence[str] = (),
+) -> None:
+    existing = assignments.get(var_name)
+    obs = existing.get("observed") if existing else None
+    if obs is not None:
+        return  # observed-c11 is immutable
+    assignments[var_name] = {
+        "observed": None,
+        "declared": {
+            "value": value,
+            "provenance": epistemic_meta,
+            "citedRules": list(cited_rules),
+        },
+    }
+
+
+def _assignments_to_scope_vectors(
+    cohort_id: str,
+    assignments: Mapping[str, Mapping[str, Any]],
+    scope_prefix: str = "hp",
+) -> list[dict[str, Any]]:
+    decisions: list[dict[str, Any]] = []
+    for vn in sorted(assignments):
+        val, tag = _resolve_slot(assignments, vn)
+        if tag == "absent":
+            continue
+        cited = []
+        decl = assignments[vn].get("declared")
+        if isinstance(decl, Mapping):
+            cited = list(decl.get("citedRules") or [])
+        decisions.append({
+            "cohortId": cohort_id,
+            "field": f"{scope_prefix}.{vn}",
+            "value": val,
+            "provenance": tag,
+            "citedRules": cited,
+        })
+    return decisions
+
+
+def _default_prompter(question: Mapping[str, Any]) -> tuple[dict[str, Any], int | None]:
+    """Interactive terminal prompt for one behavioral question."""
+    print(f"\n[{question['id']}] ({question['scope']} / {question['tier']})")
+    print(question["prompt"])
+    if question.get("disambiguationNote"):
+        print(f"  Note: {question['disambiguationNote']}")
+    options = list(question.get("options") or [])
+    for idx, opt in enumerate(options, 1):
+        print(f"  {idx}. {opt['id']} - {opt['label']}")
+    while True:
+        raw = input(f"Select option [1-{len(options)} or option id, 'q' to quit]: ").strip()
+        if raw.lower() in ("q", "quit", "exit"):
+            raise KeyboardInterrupt("operator canceled session")
+        chosen = None
+        if raw.isdigit():
+            i = int(raw)
+            if 1 <= i <= len(options):
+                chosen = options[i - 1]
+        else:
+            chosen = next((o for o in options if o["id"] == raw), None)
+        if chosen is not None:
+            subset_users: int | None = None
+            bp = question.get("breakProbe")
+            if chosen.get("triggersBreakProbe") and isinstance(bp, Mapping) and bp.get("supportsSubsetSplit"):
+                sub_raw = input(f"  {bp.get('subsetPrompt', 'How many users need this exception?')} [integer]: ").strip()
+                if sub_raw.isdigit():
+                    subset_users = int(sub_raw)
+            return chosen, subset_users
+        print("  Invalid selection; enter a number or option id.")
+
+
+def _default_repair_prompter(
+    mus: Sequence[tuple[str, Any]],
+    mcs: Sequence[tuple[str, Any]],
+    replacements: Sequence[Mapping[str, Any]],
+    explanation: str,
+) -> dict[str, Any] | None:
+    print("\nCONFLICT DETECTED:")
+    print(explanation)
+    print(f"  MUS: {[f'{k}={v}' for k, v in mus]}")
+    print(f"  MCS (preferred retraction): {[f'{k}={v}' for k, v in mcs]}")
+    if not replacements:
+        return None
+    for idx, rep in enumerate(replacements, 1):
+        print(f"  {idx}. Replace with {rep}")
+    while True:
+        raw = input(f"Select repair [1-{len(replacements)}, or 'q' to abort as incomplete]: ").strip()
+        if raw.lower() in ("q", "quit", "exit"):
+            return None
+        if raw.isdigit() and 1 <= int(raw) <= len(replacements):
+            return dict(replacements[int(raw) - 1])
+        print("  Invalid selection.")
+
+
+def render_conflict_explanation(conflict: Mapping[str, Any], pack: Mapping[str, Any] | None = None) -> str:
+    """Pure deterministic template explanation for a conflict (zero LLM)."""
+    rule_map = {str(r["id"]): r for r in ((pack or {}).get("localRules") or [])}
+    lines: list[str] = []
+    for rid in conflict.get("ruleIds") or []:
+        rule = rule_map.get(str(rid))
+        if rule:
+            claims = ", ".join(rule.get("claims") or [])
+            resolutions = ", ".join(rule.get("resolutions") or [])
+            lines.append(f"Rule {rid} ({rule.get('class')}): {rule.get('summary', '')} [resolutions: {resolutions}; claims: {claims}]")
+        else:
+            lines.append(f"Rule {rid}")
+    if conflict.get("chosenReplacement"):
+        lines.append(f"Chosen repair replacement: {conflict['chosenReplacement']}")
+    return "\n".join(lines)
+
+
+def _cohort_load_bearing_vars(pack: Mapping[str, Any]) -> set[str]:
+    lb: set[str] = set()
+    for q in pack.get("questions") or []:
+        if q.get("loadBearing"):
+            lb.update(str(v) for v in (q.get("binds") or []))
+    for r in pack.get("localRules") or []:
+        if r.get("class") in ("infeasible", "ineligible"):
+            lb.update(str(c["field"]) for c in (r.get("when") or []))
+    return lb
+
+
+def _resolve_option(question: Mapping[str, Any], answer: Any) -> dict[str, Any]:
+    options = list(question.get("options") or [])
+    if isinstance(answer, str):
+        for opt in options:
+            if opt["id"] == answer:
+                return opt
+    raise ValueError(f"answer {answer!r} is not a valid option id for {question['id']}")
+
+
+def run_interrogation_session(
+    *,
+    pack: Mapping[str, Any],
+    pack_sha256: str,
+    preflight: Mapping[str, Any],
+    estate_id: str = "est-00000001",
+    cohort_id: str = "hp-00000001",
+    stamp_id: str = "sub-00000001",
+    cohort_users: int = 100,
+    persona_ids: Sequence[str] = (),
+    c11_snapshot: Mapping[str, Any] | None = None,
+    confirmed_proposals: Sequence[Mapping[str, Any]] = (),
+    answers: Mapping[str, Any] | None = None,
+    subset_splits: Mapping[str, int] | None = None,
+    ordering_mode: str = "active-info-gain",
+    now_iso: str = "2026-12-24",
+    interactive: bool = False,
+    prompter: Callable[[Mapping[str, Any]], tuple[dict[str, Any], int | None]] | None = None,
+    repair_prompter: Callable[[Sequence[tuple[str, Any]], Sequence[tuple[str, Any]], Sequence[Mapping[str, Any]], str], dict[str, Any] | None] | None = None,
+    max_leaf_cohorts: int = 16,
+    max_repair_iterations: int = 25,
+    max_sat_per_call_ms: float = 2000.0,
+    total_sat_budget_ms: float = 15000.0,
+    accept_soft_tensions: bool = True,
+) -> dict[str, Any]:
+    """Run one Mode A deterministic interrogation session and return bundle + local session state."""
+    if not PSEUDONYM_RE.match(estate_id) or not estate_id.startswith("est-"):
+        raise ValueError(f"invalid estate pseudonym {estate_id!r}")
+    if not PSEUDONYM_RE.match(cohort_id) or not cohort_id.startswith("hp-"):
+        raise ValueError(f"invalid cohort pseudonym {cohort_id!r}")
+    if not PSEUDONYM_RE.match(stamp_id) or not stamp_id.startswith("sub-"):
+        raise ValueError(f"invalid stamp pseudonym {stamp_id!r}")
+
+    salt_hex = secrets.token_hex(16)
+    base_domains = build_domains_from_pack(pack)
+    hard_constraints = build_local_constraints_from_pack(pack, include_soft=False)
+    lb_vars = _cohort_load_bearing_vars(pack)
+    questions = list(pack.get("questions") or [])
+    local_rules = list(pack.get("localRules") or [])
+    agg_rules = list(pack.get("aggregateRules") or [])
+    snap = pack.get("retailRateSnapshot") or {}
+
+    session_state: dict[str, Any] = {
+        "schema": "avd-interrogation-session/v1",
+        "recordedBootstrapPreflight": dict(preflight),
+        "evidenceSaltHex": salt_hex,
+        "estate": estate_id,
+        "useCases": list(persona_ids),
+        "cohortTree": [],
+        "retiredAssignments": [],
+        "resolvedConflicts": [],
+        "softAcknowledgments": [],
+        "loopCounters": {
+            "repairCount": 0,
+            "leafCohortCount": 0,
+            "satElapsedMs": 0.0,
+            "status": "incomplete",
+        },
+    }
+
+    if not preflight.get("allowed"):
+        exit_status = str(preflight.get("exitStatus") or "incomplete")
+        session_state["loopCounters"]["status"] = exit_status
+        bundle = build_interrogation_bundle(
+            status=exit_status,
+            rule_set_sha256=pack_sha256,
+            cohorts=[],
+            decisions=[],
+            conflicts=[],
+            blockers=[],
+            cost_guard_outcome="unknown",
+            active_waivers=[],
+        )
+        return {"bundle": bundle, "session": session_state}
+
+    preload = preload_c11_facts(c11_snapshot) if c11_snapshot else None
+    init_assignments, pinned_bg = _flatten_preload_to_assignments(preload, base_domains, cohort_id, stamp_id)
+    apply_persona_priors(persona_ids, init_assignments, base_domains)
+
+    # Strictly accept ONLY explicitly human-confirmed proposals (never unconfirmed llm-proposed)
+    for prop in confirmed_proposals:
+        if prop.get("selected") is not True or prop.get("provenance") != PROV_CONFIRMED:
+            raise ValueError("unconfirmed proposal rejected: proposals require selected=true and provenance='confirmed'")
+        vn = str(prop.get("var") or "")
+        val = prop.get("value")
+        if vn not in base_domains or vn in pinned_bg:
+            continue
+        if not any(_value_key(val) == _value_key(d) for d in base_domains[vn]):
+            raise ValueError(f"proposal value {val!r} out of standard domain for {vn!r}")
+        _set_declared(init_assignments, vn, val, PROV_CONFIRMED)
+
+    # Pre-check immutable C11 facts
+    budget = SatBudget(per_call_ms=max_sat_per_call_ms, total_budget_ms=total_sat_budget_ms)
+    c11_status, _ = exists_completion(base_domains, hard_constraints, pinned_bg, {}, budget=budget)
+    if c11_status != SAT:
+        exit_status = "incomplete" if c11_status == SAT_UNKNOWN else "blocked"
+        session_state["loopCounters"]["status"] = exit_status
+        bundle = build_interrogation_bundle(
+            status=exit_status,
+            rule_set_sha256=pack_sha256,
+            cohorts=[{"cohortId": cohort_id, "stampId": stamp_id, "exactUserCount": cohort_users, "outcome": "blocked" if exit_status == "blocked" else "unresolved"}],
+            decisions=_assignments_to_scope_vectors(cohort_id, init_assignments),
+            conflicts=[],
+            blockers=[],
+            cost_guard_outcome="unknown",
+            active_waivers=[],
+        )
+        return {"bundle": bundle, "session": session_state}
+
+    cohorts: list[dict[str, Any]] = [
+        {
+            "cohortId": cohort_id,
+            "stampId": stamp_id,
+            "exactUserCount": int(cohort_users),
+            "assignments": init_assignments,
+            "retired": [],
+            "consumedBreaks": set(),
+            "askedQuestions": set(),
+            "outcome": "allowed",
+            "splitFrom": None,
+        }
+    ]
+    var_scope = {str(v): str(q.get("scope") or "hp") for q in questions for v in (q.get("binds") or [])}
+    resolved_conflicts: list[dict[str, Any]] = []
+    soft_acks: list[dict[str, Any]] = []
+    cost_guard_outcome = "non-positive"
+    cost_guard_used = False
+    repair_count = 0
+    overall_status: str | None = None
+
+    def _run_gac(cohort: dict[str, Any]) -> dict[str, list[Any]]:
+        cur_domains = {k: list(v) for k, v in base_domains.items()}
+        for vn in cohort["assignments"]:
+            val, tag = _resolve_slot(cohort["assignments"], vn)
+            if tag in (PROV_OBSERVED, PROV_CONFIRMED, PROV_PRIOR, PROV_GAC) and val is not None and vn in cur_domains:
+                cur_domains[vn] = [val]
+        pruned, cited_by_var = prune_domains_gac(cur_domains, hard_constraints)
+        if pruned is None:
+            return cur_domains
+        for vn, vals in pruned.items():
+            if len(vals) == 1 and vn not in cohort["assignments"]:
+                citing = list(cited_by_var.get(vn) or [])
+                if not citing:
+                    citing = sorted(c.rule_id for c in hard_constraints if vn in c.vars_used)
+                _set_declared(cohort["assignments"], vn, vals[0], PROV_GAC, citing)
+        return pruned
+
+    def _ordered_user_assertions(cohort: dict[str, Any]) -> list[tuple[str, Any]]:
+        priors: list[tuple[str, Any]] = []
+        confirmed: list[tuple[str, Any]] = []
+        for vn in sorted(cohort["assignments"]):
+            val, tag = _resolve_slot(cohort["assignments"], vn)
+            if val is None:
+                continue
+            if tag == PROV_PRIOR:
+                priors.append((vn, val))
+            elif tag == PROV_CONFIRMED:
+                confirmed.append((vn, val))
+        return priors + confirmed
+
+    def _resolve_conflicts(cohort: dict[str, Any]) -> str | None:
+        nonlocal repair_count
+        while True:
+            c_ordered = _ordered_user_assertions(cohort)
+            st, _ = exists_completion(base_domains, hard_constraints, pinned_bg, dict(c_ordered), retired=cohort["retired"], budget=budget)
+            if st == SAT:
+                return None
+            if st == SAT_UNKNOWN:
+                return "incomplete"
+            if repair_count >= max_repair_iterations:
+                return "incomplete"
+            mus_st, mus = quick_xplain(base_domains, hard_constraints, pinned_bg, c_ordered, retired=cohort["retired"], budget=budget)
+            if mus_st == SAT_UNKNOWN:
+                return "incomplete"
+            mcs_st, mcs = fast_diag(base_domains, hard_constraints, pinned_bg, c_ordered, retired=cohort["retired"], budget=budget)
+            if mcs_st == SAT_UNKNOWN:
+                return "incomplete"
+            if not mcs:
+                return "blocked"
+            mcs_keys = {k for k, _ in mcs}
+            remaining_assertions = {k: v for k, v in c_ordered if k not in mcs_keys}
+            retracted_vars = list(dict.fromkeys(k for k, _ in mcs))
+            prospective_retired = list(cohort["retired"])
+            for pair in mcs:
+                if pair not in prospective_retired:
+                    prospective_retired.append(pair)
+            repl_st, replacements = propose_replacement_repairs(
+                base_domains,
+                hard_constraints,
+                pinned_bg,
+                remaining_assertions,
+                retracted_vars,
+                retired=prospective_retired,
+                budget=budget,
+            )
+            if repl_st == SAT_UNKNOWN:
+                return "incomplete"
+            if not replacements:
+                cohort["outcome"] = "blocked"
+                return "blocked"
+            mus_vars = {k for k, _ in mus}
+            matched_rules = sorted(
+                str(r["id"])
+                for r in local_rules
+                if r.get("class") in ("infeasible", "ineligible")
+                and (mus_vars & {str(c["field"]) for c in (r.get("when") or [])})
+            )
+            if not matched_rules:
+                matched_rules = sorted(str(c.rule_id) for c in hard_constraints if mus_vars & set(c.vars_used))
+            conflict_preview = {
+                "cohortId": cohort["cohortId"],
+                "ruleIds": matched_rules or ["unspecified-rule"],
+                "mus": [f"{k}={v}" for k, v in mus],
+                "mcs": [f"{k}={v}" for k, v in mcs],
+                "chosenReplacement": {},
+            }
+            if interactive:
+                rp = repair_prompter or _default_repair_prompter
+                chosen = rp(mus, mcs, replacements, render_conflict_explanation(conflict_preview, pack))
+                if chosen is None:
+                    return "incomplete"
+            else:
+                chosen = dict(replacements[0])
+            for k, old_val in mcs:
+                pair = (k, old_val)
+                if pair not in cohort["retired"]:
+                    cohort["retired"].append(pair)
+                if pair not in session_state["retiredAssignments"]:
+                    session_state["retiredAssignments"].append({"cohortId": cohort["cohortId"], "var": k, "value": old_val})
+            for k, new_val in chosen.items():
+                _set_declared(cohort["assignments"], k, new_val, PROV_CONFIRMED, matched_rules)
+            conflict_preview["chosenReplacement"] = chosen
+            resolved_conflicts.append(conflict_preview)
+            repair_count += 1
+
+    ask_fn = prompter or _default_prompter
+    idx = 0
+    while idx < len(cohorts) and overall_status is None:
+        cohort = cohorts[idx]
+        while True:
+            err_st = _resolve_conflicts(cohort)
+            if err_st is not None:
+                overall_status = err_st
+                break
+            cur_domains = _run_gac(cohort)
+            remaining_questions = [q for q in questions if q["id"] not in cohort["askedQuestions"]]
+            next_q = select_next_question(remaining_questions, cohort["assignments"], cur_domains, hard_constraints, ordering_mode=ordering_mode)
+            if next_q is None:
+                break
+            cohort["askedQuestions"].add(next_q["id"])
+            subset_users: int | None = None
+            if interactive:
+                try:
+                    opt, subset_users = ask_fn(next_q)
+                except KeyboardInterrupt:
+                    overall_status = "incomplete"
+                    break
+            else:
+                if answers is not None and next_q["id"] in answers:
+                    opt = _resolve_option(next_q, answers[next_q["id"]])
+                    if subset_splits and next_q["id"] in subset_splits:
+                        subset_users = int(subset_splits[next_q["id"]])
+                else:
+                    # Non-interactive missing answer stays explicitly unknown/undecided (never silently defaulted)
+                    meta_opt = next((o for o in next_q.get("options") or [] if o.get("epistemicMeta") in META_PROVENANCES), None)
+                    if meta_opt is None:
+                        break
+                    opt = meta_opt
+            meta = str(opt.get("epistemicMeta") or PROV_CONFIRMED)
+            for vn, val in (opt.get("sets") or {}).items():
+                if meta in META_PROVENANCES:
+                    _set_declared(cohort["assignments"], str(vn), None, meta)
+                else:
+                    _set_declared(cohort["assignments"], str(vn), val, meta)
+
+            bp = next_q.get("breakProbe")
+            if (
+                opt.get("triggersBreakProbe")
+                and isinstance(bp, Mapping)
+                and bp.get("supportsSubsetSplit")
+                and bp.get("predicateId") not in cohort["consumedBreaks"]
+                and subset_users is not None
+                and 0 < subset_users < cohort["exactUserCount"]
+            ):
+                if len(cohorts) >= max_leaf_cohorts:
+                    overall_status = "incomplete"
+                    break
+                cohort["consumedBreaks"].add(bp["predicateId"])
+                base_users = cohort["exactUserCount"] - subset_users
+                exc_idx = len(cohorts) + 1
+                exc_id = f"hp-{exc_idx:08x}"
+                cohort["exactUserCount"] = base_users
+                _set_declared(cohort["assignments"], "appMultiSessionCompat", "compatible", PROV_CONFIRMED)
+                ret_dicts = [
+                    {"cohortId": cohort["cohortId"], "var": rk, "value": rv, "scope": var_scope.get(rk, "hp")}
+                    for rk, rv in cohort["retired"]
+                ]
+                base_ret_d, exc_ret_d = inherit_retired_on_split(ret_dicts, cohort["cohortId"], exc_id)
+                cohort["retired"] = [(d["var"], d["value"]) for d in base_ret_d]
+                exc_assign = {k: json.loads(json.dumps(v)) for k, v in cohort["assignments"].items()}
+                _set_declared(exc_assign, "poolType", "personal", PROV_CONFIRMED)
+                _set_declared(exc_assign, "appMultiSessionCompat", "incompatible", PROV_CONFIRMED)
+                cohorts.append({
+                    "cohortId": exc_id,
+                    "stampId": cohort["stampId"],
+                    "exactUserCount": int(subset_users),
+                    "assignments": exc_assign,
+                    "retired": [(d["var"], d["value"]) for d in exc_ret_d],
+                    "consumedBreaks": set(cohort["consumedBreaks"]),
+                    "askedQuestions": set(cohort["askedQuestions"]),
+                    "outcome": "conditional",
+                    "splitFrom": cohort["cohortId"],
+                })
+                cg_out, _, _ = evaluate_cost_guard(
+                    snap,
+                    now_iso,
+                    "pooled-to-personal",
+                    max(2, math.ceil((base_users + subset_users) / 28)),
+                    max(2, math.ceil(base_users / 28)),
+                    subset_users,
+                    "v1-premium",
+                    base_users + subset_users,
+                    [base_users, subset_users],
+                )
+                cost_guard_used = True
+                if cg_out == "unknown":
+                    cost_guard_outcome = "unknown"
+                elif cg_out == "positive" and cost_guard_outcome != "unknown":
+                    cost_guard_outcome = "positive"
+        idx += 1
+
+    # Joint estate aggregate check and soft-tension evaluation
+    agg_records: list[dict[str, Any]] = []
+    for ch in cohorts:
+        media, _ = _resolve_slot(ch["assignments"], "mediaTier")
+        host_est = max(2, math.ceil(ch["exactUserCount"] / 28))
+        agg_records.append({
+            "cohortId": ch["cohortId"],
+            "poolId": ch["cohortId"],
+            "stampId": ch["stampId"],
+            "storageAccountId": f"st-{ch['stampId'].split('-', 1)[1]}",
+            "estimatedHosts": host_est,
+            "estimatedSessions": ch["exactUserCount"],
+            "estimatedUsers": ch["exactUserCount"],
+            "mediaTier": media or "ssd",
+        })
+    for arule in agg_rules:
+        out = evaluate_aggregate_rule(arule, agg_records)
+        if out in ("blocked", "conditional"):
+            soft_acks.append({"ruleId": arule["id"], "outcome": out, "acknowledged": accept_soft_tensions})
+            if out == "blocked":
+                overall_status = overall_status or "blocked"
+            else:
+                for ch in cohorts:
+                    if ch["outcome"] == "allowed":
+                        ch["outcome"] = "conditional"
+
+    all_decisions: list[dict[str, Any]] = []
+    all_blockers: list[dict[str, Any]] = []
+    for ch in cohorts:
+        all_decisions.extend(_assignments_to_scope_vectors(ch["cohortId"], ch["assignments"]))
+        for vn in sorted(ch["assignments"]):
+            _, tag = _resolve_slot(ch["assignments"], vn)
+            if tag in META_PROVENANCES and vn in lb_vars:
+                citing = sorted(str(c.rule_id) for c in hard_constraints if vn in c.vars_used)
+                all_blockers.append({
+                    "cohortId": ch["cohortId"],
+                    "field": f"hp.{vn}",
+                    "epistemicState": tag,
+                    "citedRules": citing,
+                })
+                if ch["outcome"] == "allowed":
+                    ch["outcome"] = "unresolved"
+        for rule in local_rules:
+            if rule.get("class") == "tension":
+                res = eval_local_rule_k3(rule, ch["assignments"])
+                if res == K_TRUE:
+                    soft_acks.append({"cohortId": ch["cohortId"], "ruleId": rule["id"], "outcome": "conditional", "acknowledged": accept_soft_tensions})
+                    if ch["outcome"] == "allowed":
+                        ch["outcome"] = "conditional"
+
+    if overall_status is None:
+        overall_status = "aligned-with-blockers" if all_blockers else "aligned"
+    if not cost_guard_used:
+        cost_guard_outcome = "non-positive"
+
+    session_state["cohortTree"] = [
+        {
+            "cohortId": ch["cohortId"],
+            "stampId": ch["stampId"],
+            "exactUserCount": ch["exactUserCount"],
+            "splitFrom": ch["splitFrom"],
+            "outcome": ch["outcome"],
+            "assignments": ch["assignments"],
+        }
+        for ch in cohorts
+    ]
+    session_state["resolvedConflicts"] = resolved_conflicts
+    session_state["softAcknowledgments"] = soft_acks
+    session_state["loopCounters"] = {
+        "repairCount": repair_count,
+        "leafCohortCount": len(cohorts),
+        "satElapsedMs": round(budget.total_elapsed_ms, 2),
+        "status": overall_status,
+    }
+
+    bundle = build_interrogation_bundle(
+        status=overall_status,
+        rule_set_sha256=pack_sha256,
+        cohorts=cohorts,
+        decisions=all_decisions,
+        conflicts=resolved_conflicts,
+        blockers=all_blockers,
+        cost_guard_outcome=cost_guard_outcome,
+        active_waivers=[],
+    )
+    return {"bundle": bundle, "session": session_state}
+
+
+def build_interrogation_bundle(
+    *,
+    status: str,
+    rule_set_sha256: str,
+    cohorts: Sequence[Mapping[str, Any]],
+    decisions: Sequence[Mapping[str, Any]],
+    conflicts: Sequence[Mapping[str, Any]],
+    blockers: Sequence[Mapping[str, Any]],
+    cost_guard_outcome: str = "unknown",
+    active_waivers: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Build a redacted, small-cohort-suppressed avd-interrogation-bundle/v1 dict."""
+    suppressed = 0
+    exported_cohorts: list[dict[str, Any]] = []
+    visible_ids: set[str] = set()
+    for ch in cohorts:
+        band = sample_band_or_suppress(int(ch["exactUserCount"])) if "exactUserCount" in ch else ch.get("sampleBand")
+        if band not in EXPORT_ALLOWED_BANDS:
+            suppressed += 1
+            continue
+        cid = str(ch["cohortId"])
+        visible_ids.add(cid)
+        exported_cohorts.append({
+            "cohortId": cid,
+            "stampId": str(ch["stampId"]),
+            "sampleBand": band,
+            "outcome": str(ch.get("outcome") or "allowed"),
+        })
+
+    filtered_decisions = [dict(d) for d in decisions if str(d.get("cohortId")) in visible_ids] if cohorts else list(decisions)
+    filtered_conflicts = [dict(c) for c in conflicts if str(c.get("cohortId")) in visible_ids] if cohorts else list(conflicts)
+    filtered_blockers = [dict(b) for b in blockers if str(b.get("cohortId")) in visible_ids] if cohorts else list(blockers)
+    prefixed_sha = rule_set_sha256 if rule_set_sha256.startswith("sha256:") else f"sha256:{rule_set_sha256}"
+    bundle: dict[str, Any] = {
+        "schema": "avd-interrogation-bundle/v1",
+        "status": status,
+        "ruleSetSha256": prefixed_sha,
+        "trackFingerprint": compute_track_fingerprint(filtered_decisions, active_waivers),
+        "suppressedSmallCohortCount": suppressed,
+        "cohorts": exported_cohorts,
+        "decisions": filtered_decisions,
+        "conflicts": filtered_conflicts,
+        "blockers": filtered_blockers,
+        "costGuardOutcome": cost_guard_outcome,
+    }
+    issues = lint_export_redaction(bundle)
+    if issues:
+        raise ValueError("export redaction failed: " + "; ".join(issues))
+    return bundle
+
+
+def build_intake_from_bundle(
+    bundle: Mapping[str, Any],
+    *,
+    estate: str,
+    answered_on: str,
+    version: str = "v2",
+    residency_required: bool = False,
+    residency_regions: Sequence[str] = (),
+    preferred_regions: Sequence[str] = (),
+    existing_hub: str = "none",
+    working_hours: Mapping[str, Any] | None = None,
+    use_cases: Sequence[str] = (),
+    identity_constraints: str = "undecided",
+    cloud: str = "",
+    waivers: Sequence[Mapping[str, Any]] = (),
+    control_substitutes: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Convert a redacted interrogation bundle into C19 avd-intake/v2 (default) or avd-intake/v1."""
+    issues = lint_export_redaction(bundle)
+    if issues:
+        raise ValueError("bundle rejected by redaction check: " + "; ".join(issues))
+    if version not in ("v1", "v2"):
+        raise ValueError(f"unsupported intake version {version!r}")
+
+    scope_decls: dict[str, dict[str, Any]] = {}
+    top: dict[str, Any] = {}
+    host_agents: list[str] = []
+    valid_scope_set = set(VALID_SCOPE_FIELDS)
+    scope_re = re.compile(r"^(est|sub|hp)-[0-9a-f]{8}$") if version == "v1" else re.compile(r"^(est|sub|hp)-[0-9a-z]{4,12}$")
+
+    for d in bundle.get("decisions") or []:
+        val = d.get("value")
+        if val is None:
+            continue
+        leaf = str(d.get("field") or "").split(".")[-1]
+        cid = str(d.get("cohortId") or "")
+        if leaf == "identityLane" and val in VALID_IDENTITY_LANES:
+            identity_constraints = str(val)
+            continue
+        if leaf == "cloud" and val in ("commercial", "usgov"):
+            cloud = str(val)
+            continue
+        if leaf == "hostAgent" and val and str(val) not in host_agents:
+            host_agents.append(str(val))
+            continue
+        if leaf in valid_scope_set and scope_re.match(cid):
+            scope_decls.setdefault(cid, {"scopeId": cid})[leaf] = val
+            top.setdefault(leaf, val)
+
+    wh = dict(working_hours) if working_hours else {
+        "start": "08:00",
+        "end": "17:00",
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        "timeZone": "UTC",
+    }
+    intake: dict[str, Any] = {
+        "schema": "avd-intake/v2" if version == "v2" else "avd-intake/v1",
+        "estate": estate,
+        "answeredOn": answered_on,
+        "residency": {
+            "required": bool(residency_required),
+            "regions": list(residency_regions) if residency_required else [],
+        },
+        "preferredRegions": list(preferred_regions),
+        "existingHub": existing_hub,
+        "identityConstraints": identity_constraints,
+        "workingHours": wh,
+    }
+    if cloud in ("commercial", "usgov"):
+        intake["cloud"] = cloud
+    for k in VALID_SCOPE_FIELDS:
+        if k in top:
+            intake[k] = top[k]
+    if host_agents:
+        intake["hostAgents"] = host_agents
+    if scope_decls:
+        intake["scopeDeclarations"] = list(scope_decls.values())
+    if waivers:
+        intake["waivers"] = [dict(w) for w in waivers]
+    if version == "v2":
+        if use_cases:
+            intake["useCases"] = list(dict.fromkeys(use_cases))
+        cohorts = list(bundle.get("cohorts") or [])
+        if cohorts:
+            intake["sampleBand"] = str(cohorts[0]["sampleBand"])
+        intake["suppressedSmallCohortCount"] = int(bundle.get("suppressedSmallCohortCount") or 0)
+        if control_substitutes:
+            intake["controlSubstitutes"] = [dict(cs) for cs in control_substitutes]
+        intake["interrogation"] = {
+            "ruleSetSha256": str(bundle["ruleSetSha256"]),
+            "trackFingerprint": str(bundle["trackFingerprint"]),
+            "status": str(bundle["status"]),
+            "costGuardOutcome": str(bundle["costGuardOutcome"]),
+        }
+    out_issues = lint_export_redaction(intake)
+    if out_issues:
+        raise ValueError("intake export redaction failed: " + "; ".join(out_issues))
+    return intake
+
+
+def render_decision_register_markdown(
+    bundle: Mapping[str, Any],
+    pack: Mapping[str, Any] | None = None,
+) -> str:
+    """Render deterministic Markdown Decision Register, Conflict Log, and Blocker Register."""
+    lines = [
+        "# Deterministic Design Interrogation Decision Register",
+        "",
+        f"- Schema: {bundle['schema']}",
+        f"- Status: {bundle['status']}",
+        f"- Rule set: {bundle['ruleSetSha256']}",
+        f"- Track fingerprint: {bundle['trackFingerprint']}",
+        f"- Cost guard outcome: {bundle['costGuardOutcome']}",
+        f"- Suppressed small cohorts (<10 users): {bundle['suppressedSmallCohortCount']}",
+        "",
+        "## Cohorts",
+        "",
+    ]
+    cohorts = list(bundle.get("cohorts") or [])
+    if not cohorts:
+        lines.append("- None exported.")
+    else:
+        for ch in cohorts:
+            lines.append(f"- {ch['cohortId']} (stamp {ch['stampId']}): band {ch['sampleBand']}, outcome {ch['outcome']}")
+
+    lines.extend(["", "## Decisions", ""])
+    decisions = list(bundle.get("decisions") or [])
+    if not decisions:
+        lines.append("- None.")
+    else:
+        for d in decisions:
+            cited = ", ".join(d.get("citedRules") or [])
+            suffix = f" [rules: {cited}]" if cited else ""
+            lines.append(f"- {d['cohortId']} / {d['field']}: {d['value']} ({d['provenance']}){suffix}")
+
+    lines.extend(["", "## Discovery Blockers", ""])
+    blockers = list(bundle.get("blockers") or [])
+    if not blockers:
+        lines.append("- None.")
+    else:
+        for b in blockers:
+            cited = ", ".join(b.get("citedRules") or [])
+            suffix = f" [rules: {cited}]" if cited else ""
+            lines.append(f"- {b['cohortId']} / {b['field']}: {b['epistemicState']}{suffix}")
+
+    lines.extend(["", "## Conflicts", ""])
+    conflicts = list(bundle.get("conflicts") or [])
+    if not conflicts:
+        lines.append("- None.")
+    else:
+        for c in conflicts:
+            lines.append(f"- {c['cohortId']}: MUS [{', '.join(c.get('mus') or [])}] -> MCS [{', '.join(c.get('mcs') or [])}]")
+            exp = render_conflict_explanation(c, pack)
+            for eline in exp.splitlines():
+                lines.append(f"  - {eline}")
+
+    lines.extend(["", "Personal project, not for production, as is; not affiliated with the author's employer or Microsoft."])
+    return "\n".join(lines) + "\n"
+
+
+def _build_cli_parser() -> argparse.ArgumentParser:
+    root = Path(__file__).resolve().parent.parent
+    p = argparse.ArgumentParser(description="Zero-LLM deterministic AVD design interrogation CLI (ADR 0062).")
+    p.add_argument("--pack", type=Path, default=root / "interrogation-pack.json")
+    p.add_argument("--pack-sha256", type=Path, default=root / "interrogation-pack.sha256")
+    p.add_argument("--cloud", choices=["commercial", "usgov", "air-gapped", "secret"], required=True)
+    p.add_argument(
+        "--isolation",
+        choices=["standard", "regulated-itar-cui", "sovereign-usgov", "cleanroom", "sovereign-enclave"],
+        required=True,
+    )
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true", default=True)
+    mode.add_argument("--online", action="store_false", dest="offline")
+    p.add_argument("--c11-snapshot", type=Path, default=None)
+    p.add_argument("--estate", default="est-00000001")
+    p.add_argument("--cohort-id", default="hp-00000001")
+    p.add_argument("--stamp-id", default="sub-00000001")
+    p.add_argument("--cohort-users", type=int, default=100)
+    p.add_argument("--persona", action="append", default=[])
+    p.add_argument("--ordering", choices=["active-info-gain", "active-mrv"], default="active-info-gain")
+    p.add_argument("--answers", type=Path, default=None)
+    p.add_argument("--confirmed-proposals", type=Path, default=None)
+    p.add_argument("--intake-version", choices=["v2", "v1"], default="v2")
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--session-out", type=Path, default=None)
+    p.add_argument("--now", default=date.today().isoformat())
+    p.add_argument("--non-interactive", action="store_true")
+    return p
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _build_cli_parser().parse_args(argv)
+    preflight = evaluate_preflight(args.cloud, args.isolation, args.offline)
+    pack, pack_sha = verify_and_load_pack(args.pack, args.pack_sha256)
+
+    c11_doc = json.loads(args.c11_snapshot.read_text(encoding="utf-8")) if args.c11_snapshot else None
+    answers_doc: dict[str, Any] | None = None
+    subset_splits: dict[str, int] | None = None
+    if args.answers:
+        raw_ans = json.loads(args.answers.read_text(encoding="utf-8"))
+        if isinstance(raw_ans, Mapping) and "answers" in raw_ans:
+            answers_doc = dict(raw_ans["answers"])
+            subset_splits = {k: int(v) for k, v in (raw_ans.get("subsetSplits") or {}).items()}
+        elif isinstance(raw_ans, Mapping):
+            answers_doc = dict(raw_ans)
+    confirmed_props: list[Mapping[str, Any]] = []
+    if args.confirmed_proposals:
+        cp_doc = json.loads(args.confirmed_proposals.read_text(encoding="utf-8"))
+        confirmed_props = list(cp_doc.get("proposals") or []) if isinstance(cp_doc, Mapping) else list(cp_doc)
+
+    result = run_interrogation_session(
+        pack=pack,
+        pack_sha256=pack_sha,
+        preflight=preflight,
+        estate_id=args.estate,
+        cohort_id=args.cohort_id,
+        stamp_id=args.stamp_id,
+        cohort_users=args.cohort_users,
+        persona_ids=args.persona,
+        c11_snapshot=c11_doc,
+        confirmed_proposals=confirmed_props,
+        answers=answers_doc,
+        subset_splits=subset_splits,
+        ordering_mode=args.ordering,
+        now_iso=args.now,
+        interactive=(not args.non_interactive and args.answers is None),
+    )
+    bundle = result["bundle"]
+    intake = build_intake_from_bundle(
+        bundle,
+        estate=args.estate,
+        answered_on=args.now,
+        version=args.intake_version,
+        use_cases=args.persona,
+        cloud=args.cloud if args.cloud in ("commercial", "usgov") else "",
+    )
+    md = render_decision_register_markdown(bundle, pack)
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    (args.out_dir / "interrogation-bundle.json").write_text(jcs_dumps(bundle) + "\n", encoding="utf-8")
+    (args.out_dir / "intake.json").write_text(json.dumps(intake, indent=2) + "\n", encoding="utf-8")
+    (args.out_dir / "decision-register.md").write_text(md, encoding="utf-8")
+    if args.session_out is not None:
+        args.session_out.parent.mkdir(parents=True, exist_ok=True)
+        args.session_out.write_text(json.dumps(result["session"], indent=2) + "\n", encoding="utf-8")
+    print(f"RESULT {bundle['status']} bundle={args.out_dir / 'interrogation-bundle.json'} intake={args.intake_version}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

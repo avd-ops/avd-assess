@@ -1,0 +1,60 @@
+{
+  "schema": "avd-intake/v2",
+  "estate": "est-0a1b2c3d",
+  "answeredOn": "2026-12-24",
+  "cloud": "commercial",
+  "residency": { "required": true, "regions": ["eastus2", "centralus"] },
+  "preferredRegions": ["eastus2", "centralus"],
+  "existingHub": "azure-hub",
+  "identityConstraints": "entra-only",
+  "workingHours": {
+    "start": "07:00",
+    "end": "19:00",
+    "days": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "timeZone": "America/Chicago"
+  },
+  "useCases": ["knowledge-worker", "regulated-data"],
+  "sampleBand": "100+",
+  "suppressedSmallCohortCount": 1,
+  "isolationClass": "regulated-itar-cui",
+  "availabilityClass": "standard-business",
+  "legacyAuthRequired": "none",
+  "licenseTier": "e5",
+  "licenseSku": "m365-e5",
+  "infraPosture": "near-zero",
+  "controlSubstitutes": [
+    {
+      "checkId": "asm-defender-servers",
+      "scopeId": "sub-1a2b3c4d",
+      "substituteClass": "third-party-edr",
+      "corroboratedBy": "mdm-policy"
+    }
+  ],
+  "scopeDeclarations": [
+    {
+      "scopeId": "hp-00000001",
+      "isolationClass": "regulated-itar-cui",
+      "availabilityClass": "standard-business",
+      "legacyAuthRequired": "none",
+      "licenseSku": "m365-e5",
+      "useCases": ["knowledge-worker"],
+      "sampleBand": "100+"
+    }
+  ],
+  "waivers": [
+    {
+      "checkId": "asm-files-private-endpoint",
+      "scopeId": "sub-1a2b3c4d",
+      "reasonCode": "third-party-equivalent",
+      "compensatingControlClass": "service-endpoints-default-deny",
+      "expiryDays": 90,
+      "evidenceHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "interrogation": {
+    "ruleSetSha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "trackFingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "status": "aligned-with-blockers",
+    "costGuardOutcome": "unknown"
+  }
+}
