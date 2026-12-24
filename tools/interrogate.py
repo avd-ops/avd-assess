@@ -32,7 +32,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -1557,7 +1557,7 @@ def run_interrogation_session(
     answers: Mapping[str, Any] | None = None,
     subset_splits: Mapping[str, int] | None = None,
     ordering_mode: str = "active-info-gain",
-    now_iso: str = "2026-12-24",
+    now_iso: str | None = None,
     interactive: bool = False,
     prompter: Callable[[Mapping[str, Any]], tuple[dict[str, Any], int | None]] | None = None,
     repair_prompter: Callable[[Sequence[tuple[str, Any]], Sequence[tuple[str, Any]], Sequence[Mapping[str, Any]], str], dict[str, Any] | None] | None = None,
@@ -1578,6 +1578,7 @@ def run_interrogation_session(
         raise ValueError(f"invalid stamp pseudonym {stamp_id!r}")
     if bundle_version not in ("v1", "v2"):
         raise ValueError(f"unsupported bundle_version {bundle_version!r}")
+    now_iso = now_iso or datetime.now(UTC).date().isoformat()
 
     salt_hex = secrets.token_hex(16)
     base_domains = build_domains_from_pack(pack)
@@ -1853,7 +1854,12 @@ def run_interrogation_session(
                     break
                 cohort["consumedBreaks"].add(bp["predicateId"])
                 base_users = cohort["exactUserCount"] - subset_users
+                existing_ids = {ch["cohortId"] for ch in cohorts}
+                if preload and isinstance(preload.get("hostPools"), Mapping):
+                    existing_ids.update(str(k) for k in preload["hostPools"])
                 exc_idx = len(cohorts) + 1
+                while f"hp-{exc_idx:08x}" in existing_ids:
+                    exc_idx += 1
                 exc_id = f"hp-{exc_idx:08x}"
                 cohort["exactUserCount"] = base_users
                 _set_declared(cohort["assignments"], "appMultiSessionCompat", "compatible", PROV_CONFIRMED, source=SOURCE_HUMAN, confirmed=True)
@@ -2449,7 +2455,7 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p.add_argument("--allow-lossy-v1", action="store_true")
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--session-out", type=Path, default=None)
-    p.add_argument("--now", default=date.today().isoformat())
+    p.add_argument("--now", default=datetime.now(UTC).date().isoformat())
     p.add_argument("--non-interactive", action="store_true")
     return p
 

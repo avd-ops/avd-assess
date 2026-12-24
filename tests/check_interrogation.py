@@ -18,7 +18,9 @@ import json
 import shutil
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
+from unittest import mock
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -732,6 +734,78 @@ st_res = ig.run_interrogation_session(
 )
 check(st_res["bundle"]["status"] == "aligned", "Gate 14: session with sub-deadbeef must succeed")
 check("st-deadbeef" not in json.dumps(st_res), "Gate 14: st-* must never be derived from sub-*")
+
+# 7. now_iso=None defaults dynamically to UTC today (not frozen 2026-12-24)
+check(
+    ig.run_interrogation_session.__kwdefaults__["now_iso"] is None,
+    "Gate 14: run_interrogation_session now_iso default must be None",
+)
+with mock.patch.object(ig, "datetime") as mock_dt:
+    mock_dt.now.return_value = datetime(2027, 6, 1, 12, 0, tzinfo=UTC)
+    dyn_res = ig.run_interrogation_session(
+        pack=pack,
+        pack_sha256=pack_sha,
+        preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
+        cohort_users=200,
+        answers={**t1_in["answers"], "q-app-multisession-compat": "subset-incompatible"},
+        subset_splits={"q-app-multisession-compat": 25},
+        waivers=[base_w],  # approvedOn 2026-12-01 + 90d < 2027-06-01
+    )
+    mock_dt.now.assert_called_once_with(UTC)
+    cli_args = ig._build_cli_parser().parse_args(["--cloud", "commercial", "--isolation", "standard", "--out-dir", "out"])
+    check(cli_args.now == "2027-06-01", f"Gate 14: CLI --now default must use UTC date, got {cli_args.now!r}")
+    mock_dt.now.assert_called_with(UTC)
+    check(
+        dyn_res["bundle"]["costGuardOutcome"] == "unknown",
+        f"Gate 14: dynamic UTC 2027-06-01 must make 2026 rate snapshot stale (unknown), got {dyn_res['bundle']['costGuardOutcome']}",
+    )
+    check(
+        dyn_res["bundle"]["designFingerprint"] == ig.compute_design_fingerprint(dyn_res["bundle"]["decisions"], []),
+        "Gate 14: dynamic UTC 2027-06-01 must expire 2026-12-01 waiver",
+    )
+
+# 8. breakProbe split skips existing cohort IDs and C11 preloaded hostPool IDs
+split_self_skip = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
+    cohort_id="hp-00000002",
+    cohort_users=200,
+    answers={**t1_in["answers"], "q-app-multisession-compat": "subset-incompatible"},
+    subset_splits={"q-app-multisession-compat": 25},
+    now_iso="2026-12-24",
+)
+split_self_ids = [c["cohortId"] for c in split_self_skip["bundle"]["cohorts"]]
+check(split_self_ids == ["hp-00000002", "hp-00000003"], f"Gate 14: breakProbe must skip existing cohortId hp-00000002, got {split_self_ids}")
+
+c11_multi_hp = {
+    "estate": "est-0a1b2c3d",
+    "cloud": "commercial",
+    "subscriptions": [
+        {
+            "id": "sub-1a2b3c4d",
+            "hostPools": [
+                {"id": "hp-00000001", "type": "pooled", "hostPlacement": "azure", "maxSessionLimit": 10},
+                {"id": "hp-00000002", "type": "pooled", "hostPlacement": "azure", "maxSessionLimit": 10},
+            ],
+        }
+    ],
+}
+split_c11_skip = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
+    estate_id="est-0a1b2c3d",
+    cohort_id="hp-00000001",
+    stamp_id="sub-1a2b3c4d",
+    cohort_users=200,
+    c11_snapshot=c11_multi_hp,
+    answers={**t1_in["answers"], "q-app-multisession-compat": "subset-incompatible"},
+    subset_splits={"q-app-multisession-compat": 25},
+    now_iso="2026-12-24",
+)
+split_c11_ids = [c["cohortId"] for c in split_c11_skip["bundle"]["cohorts"]]
+check(split_c11_ids == ["hp-00000001", "hp-00000003"], f"Gate 14: breakProbe must skip C11 preloaded hp-00000002, got {split_c11_ids}")
 
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))
