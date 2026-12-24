@@ -70,10 +70,10 @@ VALID_DECISION_SOURCES = {SOURCE_OBSERVED, SOURCE_HUMAN, SOURCE_PRIOR, SOURCE_GA
 
 VALID_WAIVER_ROLES = {"security-architect", "cloud-platform-lead", "compliance-officer", "risk-owner"}
 VALID_WAIVER_EXPIRY_DAYS = {30, 90, 180, 365}
-ISO_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-SHA256_PREFIXED_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
-STRICT_V1_ESTATE_RE = re.compile(r"^est-[0-9a-f]{8}$")
-STRICT_V1_SCOPE_RE = re.compile(r"^(est|sub|hp)-[0-9a-f]{8}$")
+ISO_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+SHA256_PREFIXED_RE = re.compile(r"^sha256:[0-9a-f]{64}\Z")
+STRICT_V1_ESTATE_RE = re.compile(r"^est-[0-9a-f]{8}\Z")
+STRICT_V1_SCOPE_RE = re.compile(r"^(est|sub|hp)-[0-9a-f]{8}\Z")
 
 # Variable-level scope prefix registry for decisions[] and blockers[]
 VAR_SCOPE_PREFIX: dict[str, str] = {
@@ -107,7 +107,7 @@ VAR_SCOPE_PREFIX: dict[str, str] = {
 }
 
 # Pseudonym and redaction patterns (disclosure-risk reduction, not a zero-PII proof)
-PSEUDONYM_RE = re.compile(r"^(est|sub|hp|st)-[0-9a-z]{4,12}$")
+PSEUDONYM_RE = re.compile(r"^(est|sub|hp|st)-[0-9a-z]{4,12}\Z")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 UUID_RE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
 IPV4_RE = re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b")
@@ -140,11 +140,11 @@ def _jcs_format_number(val: float) -> str:
         raise ValueError(f"non-finite float {val!r} invalid in RFC 8785 JCS")
     if val == 0.0:
         return "0"  # handles -0.0 -> "0"
-    if val.is_integer() and abs(val) < 1e21:
-        iv = int(val)
-        if abs(iv) <= MAX_SAFE_INT:
-            return str(iv)
-        # Fallback to shortest repr matching ECMAScript for 2^53 <= |val| < 1e21
+    if val.is_integer():
+        if abs(val) > MAX_SAFE_INT:
+            raise ValueError(f"integer {val} exceeds JS safe integer range [-(2^53-1), +(2^53-1)]")
+        if abs(val) < 1e21:
+            return str(int(val))
     s = repr(float(val))
     # ECMAScript notation: fixed decimal for 1e-6 <= |x| < 1e21, exponent otherwise
     if "e" in s or "E" in s:
@@ -188,6 +188,8 @@ def _jcs_escape_string(s: str) -> str:
             out.append(r"\\")
         elif code < 0x20:
             out.append(f"\\u{code:04x}")
+        elif 0xD800 <= code <= 0xDFFF:
+            raise ValueError(f"lone UTF-16 surrogate U+{code:04X} invalid in RFC 8785 JCS")
         else:
             out.append(ch)
     out.append('"')
@@ -252,22 +254,24 @@ def is_waiver_active(waiver: Mapping[str, Any], evaluation_date: str) -> bool:
     approver_role = waiver.get("approverRole")
     expiry_days = waiver.get("expiryDays")
     evidence_hash = waiver.get("evidenceHash")
-    if not isinstance(approved_on, str) or not ISO_DATE_RE.match(approved_on):
+    if not isinstance(approved_on, str) or not ISO_DATE_RE.fullmatch(approved_on):
         return False
     if not isinstance(approver_role, str) or approver_role not in VALID_WAIVER_ROLES:
         return False
     if isinstance(expiry_days, bool) or not isinstance(expiry_days, int) or expiry_days not in VALID_WAIVER_EXPIRY_DAYS:
         return False
-    if not isinstance(evidence_hash, str) or not SHA256_PREFIXED_RE.match(evidence_hash):
+    if not isinstance(evidence_hash, str) or not SHA256_PREFIXED_RE.fullmatch(evidence_hash):
         return False
-    if not isinstance(evaluation_date, str) or not ISO_DATE_RE.match(evaluation_date):
+    if not isinstance(evaluation_date, str) or not ISO_DATE_RE.fullmatch(evaluation_date):
         return False
     try:
         app_date = date.fromisoformat(approved_on)
         eval_date = date.fromisoformat(evaluation_date)
-    except ValueError:
+        if app_date > eval_date:
+            return False
+        return (app_date + timedelta(days=expiry_days)) >= eval_date
+    except (ValueError, OverflowError):
         return False
-    return (app_date + timedelta(days=expiry_days)) >= eval_date
 
 
 def filter_active_waivers(waivers: Sequence[Mapping[str, Any]], evaluation_date: str) -> list[dict[str, Any]]:
@@ -883,7 +887,7 @@ def lint_export_redaction(doc: Any) -> list[str]:
                 if (
                     k in ("cohortId", "stampId", "scopeId", "storageAccountId")
                     and isinstance(v, str)
-                    and not PSEUDONYM_RE.match(v)
+                    and not PSEUDONYM_RE.fullmatch(v)
                 ):
                     issues.append(f"{path}.{k}: invalid pseudonym {v!r}")
                 if k == "sampleBand" and v not in EXPORT_ALLOWED_BANDS:
@@ -1143,6 +1147,12 @@ def _make_declared_slot(
     source: str | None = None,
     confirmed: bool | None = None,
 ) -> dict[str, Any]:
+    if provenance == PROV_OBSERVED or source == SOURCE_OBSERVED:
+        raise ValueError("observed-c11 provenance/source cannot be set via declared slot")
+    if source == SOURCE_GAC and provenance != PROV_GAC:
+        raise ValueError("gac-deduced source requires gac-deduced provenance")
+    if source is not None and source not in VALID_DECISION_SOURCES:
+        raise ValueError(f"invalid decision source {source!r}")
     if provenance in META_PROVENANCES:
         eff_source = source
         eff_confirmed = False
@@ -1384,6 +1394,10 @@ def _set_declared(
     source: str | None = None,
     confirmed: bool | None = None,
 ) -> None:
+    if epistemic_meta == PROV_OBSERVED or source == SOURCE_OBSERVED:
+        raise ValueError("observed-c11 provenance/source cannot be set via _set_declared")
+    if source == SOURCE_GAC and epistemic_meta != PROV_GAC:
+        raise ValueError("gac-deduced source requires gac-deduced provenance")
     existing = assignments.get(var_name)
     obs = existing.get("observed") if existing else None
     if obs is not None:
@@ -1556,11 +1570,11 @@ def run_interrogation_session(
     waivers: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Run one Mode A deterministic interrogation session and return bundle + local session state."""
-    if not PSEUDONYM_RE.match(estate_id) or not estate_id.startswith("est-"):
+    if not PSEUDONYM_RE.fullmatch(estate_id) or not estate_id.startswith("est-"):
         raise ValueError(f"invalid estate pseudonym {estate_id!r}")
-    if not PSEUDONYM_RE.match(cohort_id) or not cohort_id.startswith("hp-"):
+    if not PSEUDONYM_RE.fullmatch(cohort_id) or not cohort_id.startswith("hp-"):
         raise ValueError(f"invalid cohort pseudonym {cohort_id!r}")
-    if not PSEUDONYM_RE.match(stamp_id) or not stamp_id.startswith("sub-"):
+    if not PSEUDONYM_RE.fullmatch(stamp_id) or not stamp_id.startswith("sub-"):
         raise ValueError(f"invalid stamp pseudonym {stamp_id!r}")
     if bundle_version not in ("v1", "v2"):
         raise ValueError(f"unsupported bundle_version {bundle_version!r}")
@@ -1621,10 +1635,14 @@ def run_interrogation_session(
         if "quoteSpan" in prop:
             raise ValueError("proposal quoteSpan must be stripped before entering interrogation session")
         is_v2_ok = prop.get("confirmed") is True and prop.get("source") in (SOURCE_LLM, SOURCE_HUMAN)
-        is_v1_ok = prop.get("selected") is True and prop.get("provenance") == PROV_CONFIRMED
+        is_v1_ok = (
+            prop.get("selected") is True
+            and prop.get("provenance") == PROV_CONFIRMED
+            and prop.get("source", SOURCE_LLM) in (SOURCE_LLM, SOURCE_HUMAN)
+        )
         if not (is_v2_ok or is_v1_ok):
             raise ValueError(
-                "unconfirmed proposal rejected: proposals require confirmed=true (or selected=true and provenance='confirmed')"
+                "unconfirmed or invalid-source proposal rejected: proposals require confirmed=true (or selected=true and provenance='confirmed') with source in ('llm-proposed', 'human')"
             )
         vn = str(prop.get("var") or "")
         val = prop.get("value")
@@ -1632,7 +1650,9 @@ def run_interrogation_session(
             continue
         if not any(_value_key(val) == _value_key(d) for d in base_domains[vn]):
             raise ValueError(f"proposal value {val!r} out of standard domain for {vn!r}")
-        src = str(prop.get("source") or SOURCE_LLM)
+        src = prop.get("source", SOURCE_LLM)
+        if not isinstance(src, str) or src not in (SOURCE_LLM, SOURCE_HUMAN):
+            raise ValueError(f"invalid proposal source {src!r}")
         _set_declared(init_assignments, vn, val, PROV_CONFIRMED, source=src, confirmed=True)
 
     # Pre-check immutable C11 facts
@@ -1876,6 +1896,14 @@ def run_interrogation_session(
         idx += 1
 
     # Joint estate aggregate check and soft-tension evaluation
+    storage_by_stamp: dict[str, str] = {}
+    if isinstance(c11_snapshot, Mapping):
+        for sub in c11_snapshot.get("subscriptions") or []:
+            if isinstance(sub, Mapping) and sub.get("id"):
+                for sa in sub.get("storageAccounts") or []:
+                    if isinstance(sa, Mapping) and sa.get("id") and PSEUDONYM_RE.fullmatch(str(sa["id"])):
+                        storage_by_stamp[str(sub["id"])] = str(sa["id"])
+                        break
     agg_records: list[dict[str, Any]] = []
     for ch in cohorts:
         media, _ = _resolve_slot(ch["assignments"], "mediaTier")
@@ -1884,7 +1912,7 @@ def run_interrogation_session(
             "cohortId": ch["cohortId"],
             "poolId": ch["cohortId"],
             "stampId": ch["stampId"],
-            "storageAccountId": f"st-{ch['stampId'].split('-', 1)[1]}",
+            "storageAccountId": ch.get("storageAccountId") or storage_by_stamp.get(ch["stampId"]) or "st-00000001",
             "estimatedHosts": host_est,
             "estimatedSessions": ch["exactUserCount"],
             "estimatedUsers": ch["exactUserCount"],
@@ -2070,22 +2098,49 @@ def build_interrogation_bundle(
         exported_cohorts = []
         visible_ids = set()
 
-    filtered_decisions = [dict(d) for d in decisions if str(d.get("cohortId")) in visible_ids] if cohorts else [dict(d) for d in decisions]
-    filtered_conflicts = [dict(c) for c in conflicts if str(c.get("cohortId")) in visible_ids] if cohorts else [dict(c) for c in conflicts]
-    filtered_blockers = [dict(b) for b in blockers if str(b.get("cohortId")) in visible_ids] if cohorts else [dict(b) for b in blockers]
+    filtered_decisions = [dict(d) for d in decisions if str(d.get("cohortId")) in visible_ids]
+    filtered_conflicts = [dict(c) for c in conflicts if str(c.get("cohortId")) in visible_ids]
+    filtered_blockers = [dict(b) for b in blockers if str(b.get("cohortId")) in visible_ids]
+
+    visible_stamp_ids = {ch["stampId"] for ch in exported_cohorts}
+    if not visible_ids:
+        visible_waivers: list[Mapping[str, Any]] = []
+    else:
+        visible_waivers = [
+            w
+            for w in active_waivers
+            if (
+                str(w.get("scopeId") or "").startswith("est-")
+                or (str(w.get("scopeId") or "").startswith("sub-") and str(w.get("scopeId")) in visible_stamp_ids)
+                or (str(w.get("scopeId") or "").startswith("hp-") and str(w.get("scopeId")) in visible_ids)
+            )
+        ]
 
     normalized_decisions = [_normalize_decision_for_bundle(d, bundle_version) for d in filtered_decisions]
     prefixed_sha = rule_set_sha256 if rule_set_sha256.startswith("sha256:") else f"sha256:{rule_set_sha256}"
 
     if bundle_version == "v1":
         for ch in exported_cohorts:
-            if not STRICT_V1_SCOPE_RE.match(ch["cohortId"]):
+            if not STRICT_V1_SCOPE_RE.fullmatch(ch["cohortId"]):
                 raise ValueError(f"Refusing lossy v1 bundle: cohortId {ch['cohortId']!r} is incompatible with 8-hex scopeId")
+            if not STRICT_V1_SCOPE_RE.fullmatch(ch["stampId"]):
+                raise ValueError(f"Refusing lossy v1 bundle: stampId {ch['stampId']!r} is incompatible with 8-hex scopeId")
+        for col_name, items in (
+            ("decisions", normalized_decisions),
+            ("conflicts", filtered_conflicts),
+            ("blockers", filtered_blockers),
+        ):
+            for item in items:
+                cid = str(item.get("cohortId") or "")
+                if not STRICT_V1_SCOPE_RE.fullmatch(cid):
+                    raise ValueError(
+                        f"Refusing lossy v1 bundle: {col_name}[].cohortId {cid!r} is incompatible with 8-hex scopeId"
+                    )
         bundle: dict[str, Any] = {
             "schema": "avd-interrogation-bundle/v1",
             "status": status,
             "ruleSetSha256": prefixed_sha,
-            "trackFingerprint": compute_track_fingerprint(normalized_decisions, active_waivers),
+            "trackFingerprint": compute_track_fingerprint(normalized_decisions, visible_waivers),
             "suppressedSmallCohortCount": 0,
             "cohorts": exported_cohorts,
             "decisions": normalized_decisions,
@@ -2098,7 +2153,7 @@ def build_interrogation_bundle(
             "schema": "avd-interrogation-bundle/v2",
             "status": status,
             "ruleSetSha256": prefixed_sha,
-            "designFingerprint": compute_design_fingerprint(normalized_decisions, active_waivers),
+            "designFingerprint": compute_design_fingerprint(normalized_decisions, visible_waivers),
             "hasSuppressedSmallCohorts": has_suppressed,
             "cohorts": exported_cohorts,
             "decisions": normalized_decisions,
@@ -2155,29 +2210,43 @@ def build_intake_from_bundle(
     if version == "v1":
         if has_suppressed:
             raise ValueError("Refusing lossy avd-intake/v1 conversion when hasSuppressedSmallCohorts is true")
-        if not STRICT_V1_ESTATE_RE.match(estate):
+        if not STRICT_V1_ESTATE_RE.fullmatch(estate):
             raise ValueError(f"Refusing lossy v1 conversion: estate {estate!r} is incompatible with avd-intake/v1 8-hex estateId")
         for col_name in ("cohorts", "decisions", "conflicts", "blockers"):
             for item in bundle.get(col_name) or []:
                 cid = str(item.get("cohortId") or "")
-                if cid and not STRICT_V1_SCOPE_RE.match(cid):
+                if cid and not STRICT_V1_SCOPE_RE.fullmatch(cid):
                     raise ValueError(
                         f"Refusing lossy v1 conversion: cohortId {cid!r} is incompatible with avd-intake/v1 8-hex scopeId"
                     )
         if not allow_lossy_v1 and (bundle_schema == "avd-interrogation-bundle/v2" or use_cases or control_substitutes):
             raise ValueError("Refusing lossy v2 -> v1 conversion without allow_lossy_v1=True (--allow-lossy-v1)")
 
+    cohorts_list = list(bundle.get("cohorts") or [])
+    stamp_by_cohort: dict[str, str] = {}
+    distinct_stamps: list[str] = []
+    for ch in cohorts_list:
+        if isinstance(ch, Mapping) and ch.get("cohortId") and ch.get("stampId"):
+            cid_s = str(ch["cohortId"])
+            sid_s = str(ch["stampId"])
+            stamp_by_cohort[cid_s] = sid_s
+            if sid_s not in distinct_stamps:
+                distinct_stamps.append(sid_s)
+
     scope_decls: dict[str, dict[str, Any]] = {}
     top: dict[str, Any] = {}
     host_agents: list[str] = []
     valid_scope_set = set(VALID_SCOPE_FIELDS)
-    scope_re = STRICT_V1_SCOPE_RE if version == "v1" else re.compile(r"^(est|sub|hp)-[0-9a-z]{4,12}$")
+    scope_re = STRICT_V1_SCOPE_RE if version == "v1" else re.compile(r"^(est|sub|hp)-[0-9a-z]{4,12}\Z")
 
     for d in bundle.get("decisions") or []:
         val = d.get("value")
         if val is None:
             continue
-        leaf = str(d.get("field") or "").split(".")[-1]
+        field_str = str(d.get("field") or "")
+        parts = field_str.split(".")
+        prefix = parts[0] if len(parts) > 1 else "hp"
+        leaf = parts[-1]
         cid = str(d.get("cohortId") or "")
         if leaf == "identityLane" and val in VALID_IDENTITY_LANES:
             identity_constraints = str(val)
@@ -2188,8 +2257,29 @@ def build_intake_from_bundle(
         if leaf == "hostAgent" and val and str(val) not in host_agents:
             host_agents.append(str(val))
             continue
-        if leaf in valid_scope_set and scope_re.match(cid):
-            scope_decls.setdefault(cid, {"scopeId": cid})[leaf] = val
+        if leaf in valid_scope_set:
+            if prefix == "est":
+                target_scope_id = estate
+                if not (target_scope_id.startswith("est-") and scope_re.fullmatch(target_scope_id)):
+                    continue
+            elif prefix == "sub":
+                if cid in stamp_by_cohort:
+                    target_scope_id = stamp_by_cohort[cid]
+                elif cid.startswith("sub-") and scope_re.fullmatch(cid):
+                    target_scope_id = cid
+                elif len(distinct_stamps) == 1:
+                    target_scope_id = distinct_stamps[0]
+                else:
+                    continue
+                if not (target_scope_id.startswith("sub-") and scope_re.fullmatch(target_scope_id)):
+                    continue
+            elif prefix == "hp":
+                target_scope_id = cid
+                if not (target_scope_id.startswith("hp-") and scope_re.fullmatch(target_scope_id)):
+                    continue
+            else:
+                continue
+            scope_decls.setdefault(target_scope_id, {"scopeId": target_scope_id})[leaf] = val
             top.setdefault(leaf, val)
 
     wh = dict(working_hours) if working_hours else {
@@ -2221,23 +2311,41 @@ def build_intake_from_bundle(
     if scope_decls:
         intake["scopeDeclarations"] = list(scope_decls.values())
     if waivers:
-        intake["waivers"] = [dict(w) for w in waivers]
+        if has_suppressed:
+            vis_cohorts = {str(ch.get("cohortId") or "") for ch in cohorts_list}
+            vis_stamps = {str(ch.get("stampId") or "") for ch in cohorts_list}
+            if not vis_cohorts:
+                filtered_waivers = []
+            else:
+                filtered_waivers = [
+                    dict(w)
+                    for w in waivers
+                    if (
+                        str(w.get("scopeId") or "").startswith("est-")
+                        or (str(w.get("scopeId") or "").startswith("sub-") and str(w.get("scopeId")) in vis_stamps)
+                        or (str(w.get("scopeId") or "").startswith("hp-") and str(w.get("scopeId")) in vis_cohorts)
+                    )
+                ]
+            if filtered_waivers:
+                intake["waivers"] = filtered_waivers
+        else:
+            intake["waivers"] = [dict(w) for w in waivers]
     if version == "v2":
         if use_cases:
             intake["useCases"] = list(dict.fromkeys(use_cases))
-        cohorts = list(bundle.get("cohorts") or [])
-        if cohorts:
-            intake["sampleBand"] = str(cohorts[0]["sampleBand"])
+        if cohorts_list:
+            intake["sampleBand"] = str(cohorts_list[0]["sampleBand"])
         intake["hasSuppressedSmallCohorts"] = has_suppressed
         if control_substitutes:
             intake["controlSubstitutes"] = [dict(cs) for cs in control_substitutes]
-        design_fp = str(bundle.get("designFingerprint") or bundle.get("trackFingerprint") or "")
-        intake["interrogation"] = {
-            "ruleSetSha256": str(bundle["ruleSetSha256"]),
-            "designFingerprint": design_fp,
-            "status": str(bundle["status"]),
-            "costGuardOutcome": str(bundle["costGuardOutcome"]),
-        }
+        design_fp = bundle.get("designFingerprint")
+        if isinstance(design_fp, str) and SHA256_PREFIXED_RE.fullmatch(design_fp):
+            intake["interrogation"] = {
+                "ruleSetSha256": str(bundle["ruleSetSha256"]),
+                "designFingerprint": design_fp,
+                "status": str(bundle["status"]),
+                "costGuardOutcome": str(bundle["costGuardOutcome"]),
+            }
     out_issues = lint_export_redaction(intake)
     if out_issues:
         raise ValueError("intake export redaction failed: " + "; ".join(out_issues))
@@ -2335,6 +2443,7 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p.add_argument("--ordering", choices=["active-info-gain", "active-mrv"], default="active-info-gain")
     p.add_argument("--answers", type=Path, default=None)
     p.add_argument("--confirmed-proposals", type=Path, default=None)
+    p.add_argument("--waivers", type=Path, default=None)
     p.add_argument("--bundle-version", choices=["v2", "v1"], default="v2")
     p.add_argument("--intake-version", choices=["v2", "v1"], default="v2")
     p.add_argument("--allow-lossy-v1", action="store_true")
@@ -2364,6 +2473,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.confirmed_proposals:
         cp_doc = json.loads(args.confirmed_proposals.read_text(encoding="utf-8"))
         confirmed_props = list(cp_doc.get("proposals") or []) if isinstance(cp_doc, Mapping) else list(cp_doc)
+    waivers_doc: list[Mapping[str, Any]] = []
+    if args.waivers:
+        raw_w = json.loads(args.waivers.read_text(encoding="utf-8"))
+        if isinstance(raw_w, Mapping) and "waivers" in raw_w:
+            waivers_doc = list(raw_w.get("waivers") or [])
+        elif isinstance(raw_w, list):
+            waivers_doc = list(raw_w)
+        else:
+            raise ValueError("--waivers JSON must be a list or an object with a 'waivers' array")
+    redacted_waivers = [
+        {k: v for k, v in w.items() if k not in ("approverRole", "approvedOn")}
+        for w in waivers_doc
+        if isinstance(w, Mapping)
+    ]
 
     result = run_interrogation_session(
         pack=pack,
@@ -2382,6 +2505,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         now_iso=args.now,
         interactive=(not args.non_interactive and args.answers is None),
         bundle_version=args.bundle_version,
+        waivers=waivers_doc,
     )
     bundle = result["bundle"]
     intake = build_intake_from_bundle(
@@ -2392,6 +2516,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         allow_lossy_v1=args.allow_lossy_v1,
         use_cases=args.persona,
         cloud=args.cloud if args.cloud in ("commercial", "usgov") else "",
+        waivers=redacted_waivers,
     )
     md = render_decision_register_markdown(bundle, pack)
 

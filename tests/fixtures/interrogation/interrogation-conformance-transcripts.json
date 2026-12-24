@@ -1,5 +1,6 @@
 {
   "description": "Python-generated golden conformance transcripts for cross-runtime Python-to-JS drift protection (SPEC.md section 2.9).",
+  "generatorScript": "tools/interrogate.py",
   "packSha256": "sha256:1f1a9909cc3ae95660895de3b5c061c53fdce8be6ba96c1af76036a56941cb8f",
   "transcripts": [
     {
@@ -269,7 +270,7 @@
         ],
         "scopeDeclarations": [
           {
-            "scopeId": "hp-0a1b2c3d",
+            "scopeId": "est-0a1b2c3d",
             "availabilityClass": "standard-business",
             "infraPosture": "near-zero",
             "isolationClass": "standard",
@@ -997,6 +998,225 @@
           ]
         }
       ]
+    },
+    {
+      "id": "t6-visible-waiver-projection-and-scope-routing",
+      "input": {
+        "status": "aligned",
+        "estateId": "est-0a1b2c3d",
+        "evaluationDate": "2026-12-24",
+        "cohorts": [
+          {
+            "cohortId": "hp-00000001",
+            "stampId": "sub-1a2b3c4d",
+            "exactUserCount": 120,
+            "outcome": "allowed"
+          },
+          {
+            "cohortId": "hp-00000002",
+            "stampId": "sub-2b3c4d5e",
+            "exactUserCount": 30,
+            "outcome": "allowed"
+          },
+          {
+            "cohortId": "hp-00000003",
+            "stampId": "sub-99999999",
+            "exactUserCount": 5,
+            "outcome": "conditional"
+          }
+        ],
+        "decisions": [
+          {
+            "cohortId": "hp-00000001",
+            "field": "est.licenseTier",
+            "value": "e5",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          },
+          {
+            "cohortId": "hp-00000001",
+            "field": "sub.infraPosture",
+            "value": "near-zero",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          },
+          {
+            "cohortId": "hp-00000002",
+            "field": "hp.availabilityClass",
+            "value": "standard-business",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          },
+          {
+            "cohortId": "hp-00000003",
+            "field": "hp.isolationClass",
+            "value": "cleanroom",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          }
+        ],
+        "waivers": [
+          {
+            "checkId": "asm-entra-mfa",
+            "scopeId": "est-0a1b2c3d",
+            "reasonCode": "accepted-risk",
+            "approverRole": "risk-owner",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          {
+            "checkId": "asm-files-private-endpoint",
+            "scopeId": "sub-1a2b3c4d",
+            "reasonCode": "third-party-equivalent",
+            "approverRole": "security-architect",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          {
+            "checkId": "asm-files-private-endpoint",
+            "scopeId": "sub-99999999",
+            "reasonCode": "third-party-equivalent",
+            "approverRole": "security-architect",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          {
+            "checkId": "asm-host-trusted-launch",
+            "scopeId": "hp-00000001",
+            "reasonCode": "product-unsupported",
+            "approverRole": "cloud-platform-lead",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          {
+            "checkId": "asm-host-trusted-launch",
+            "scopeId": "hp-00000003",
+            "reasonCode": "product-unsupported",
+            "approverRole": "cloud-platform-lead",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+          },
+          {
+            "checkId": "asm-future-waiver",
+            "scopeId": "est-0a1b2c3d",
+            "reasonCode": "accepted-risk",
+            "approverRole": "risk-owner",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-30",
+            "evidenceHash": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+          }
+        ],
+        "costGuardOutcome": "non-positive"
+      },
+      "expectedBundle": {
+        "schema": "avd-interrogation-bundle/v2",
+        "status": "aligned",
+        "ruleSetSha256": "sha256:1f1a9909cc3ae95660895de3b5c061c53fdce8be6ba96c1af76036a56941cb8f",
+        "designFingerprint": "sha256:4671726a78a3821868ba1ed0f2ff03de2d17035535c251baa309eb41cde67e36",
+        "hasSuppressedSmallCohorts": true,
+        "cohorts": [
+          {
+            "cohortId": "hp-00000001",
+            "stampId": "sub-1a2b3c4d",
+            "sampleBand": "100+",
+            "outcome": "allowed"
+          },
+          {
+            "cohortId": "hp-00000002",
+            "stampId": "sub-2b3c4d5e",
+            "sampleBand": "26-100",
+            "outcome": "allowed"
+          }
+        ],
+        "decisions": [
+          {
+            "cohortId": "hp-00000001",
+            "field": "est.licenseTier",
+            "value": "e5",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          },
+          {
+            "cohortId": "hp-00000001",
+            "field": "sub.infraPosture",
+            "value": "near-zero",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          },
+          {
+            "cohortId": "hp-00000002",
+            "field": "hp.availabilityClass",
+            "value": "standard-business",
+            "source": "human",
+            "confirmed": true,
+            "citedRules": []
+          }
+        ],
+        "conflicts": [],
+        "blockers": [],
+        "costGuardOutcome": "non-positive"
+      },
+      "expectedIntake": {
+        "schema": "avd-intake/v2",
+        "estate": "est-0a1b2c3d",
+        "answeredOn": "2026-12-24",
+        "residency": {
+          "required": false,
+          "regions": []
+        },
+        "preferredRegions": [],
+        "existingHub": "none",
+        "identityConstraints": "undecided",
+        "workingHours": {
+          "start": "08:00",
+          "end": "17:00",
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ],
+          "timeZone": "UTC"
+        },
+        "cloud": "commercial",
+        "availabilityClass": "standard-business",
+        "infraPosture": "near-zero",
+        "licenseTier": "e5",
+        "scopeDeclarations": [
+          {
+            "scopeId": "est-0a1b2c3d",
+            "licenseTier": "e5"
+          },
+          {
+            "scopeId": "sub-1a2b3c4d",
+            "infraPosture": "near-zero"
+          },
+          {
+            "scopeId": "hp-00000002",
+            "availabilityClass": "standard-business"
+          }
+        ],
+        "sampleBand": "100+",
+        "hasSuppressedSmallCohorts": true,
+        "interrogation": {
+          "ruleSetSha256": "sha256:1f1a9909cc3ae95660895de3b5c061c53fdce8be6ba96c1af76036a56941cb8f",
+          "designFingerprint": "sha256:4671726a78a3821868ba1ed0f2ff03de2d17035535c251baa309eb41cde67e36",
+          "status": "aligned",
+          "costGuardOutcome": "non-positive"
+        }
+      }
     }
   ]
 }

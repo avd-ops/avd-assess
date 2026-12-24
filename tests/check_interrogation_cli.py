@@ -191,6 +191,62 @@ with tempfile.TemporaryDirectory() as tmp:
     check(fields_by_leaf["mediaTier"]["field"] == "sub.mediaTier", f"expected sub.mediaTier, got {fields_by_leaf['mediaTier']['field']}")
     check(fields_by_leaf["poolType"]["field"] == "hp.poolType", f"expected hp.poolType, got {fields_by_leaf['poolType']['field']}")
 
+    # Verify scope declarations map est.* -> estateId
+    scope_decls = {sd["scopeId"]: sd for sd in intake_v2.get("scopeDeclarations") or []}
+    check("est-0a1b2c3d" in scope_decls and scope_decls["est-0a1b2c3d"].get("licenseTier") == "e5", f"expected est-0a1b2c3d in scopeDeclarations, got {scope_decls}")
+    check("hp-0a1b2c3d" not in scope_decls, f"est.* fields must not attach to hp-0a1b2c3d: {scope_decls}")
+
+    # --waivers CLI flag: active waiver enters designFingerprint, approverRole/approvedOn stripped from intake.json
+    waivers_path = tdir / "waivers.json"
+    waivers_path.write_text(json.dumps([
+        {
+            "checkId": "asm-files-private-endpoint",
+            "scopeId": "sub-1a2b3c4d",
+            "reasonCode": "third-party-equivalent",
+            "compensatingControlClass": "service-endpoints-default-deny",
+            "approverRole": "security-architect",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:" + ("b" * 64),
+        },
+        {
+            "checkId": "asm-future-waiver",
+            "scopeId": "est-0a1b2c3d",
+            "reasonCode": "accepted-risk",
+            "approverRole": "risk-owner",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-30",
+            "evidenceHash": "sha256:" + ("c" * 64),
+        },
+    ]), encoding="utf-8")
+    out_waivers = tdir / "out-waivers"
+    rc_w = ig.main([
+        "--cloud", "commercial",
+        "--isolation", "standard",
+        "--offline",
+        "--c11-snapshot", str(snap_path),
+        "--estate", "est-0a1b2c3d",
+        "--cohort-id", "hp-0a1b2c3d",
+        "--stamp-id", "sub-1a2b3c4d",
+        "--cohort-users", "120",
+        "--persona", "knowledge-worker",
+        "--answers", str(ans_path),
+        "--waivers", str(waivers_path),
+        "--intake-version", "v2",
+        "--out-dir", str(out_waivers),
+        "--now", "2026-12-24",
+    ])
+    check(rc_w == 0, f"CLI --waivers exited {rc_w}")
+    bundle_w = json.loads((out_waivers / "interrogation-bundle.json").read_text(encoding="utf-8"))
+    intake_w = json.loads((out_waivers / "intake.json").read_text(encoding="utf-8"))
+    check(bundle_w["designFingerprint"] != bundle["designFingerprint"], "--waivers active waiver must affect designFingerprint")
+    check(ig.lint_export_redaction(intake_w) == [], f"CLI --waivers intake redaction failed: {ig.lint_export_redaction(intake_w)}")
+    check(v2_val.is_valid(intake_w), f"CLI --waivers intake v2 schema invalid: {[e.message for e in v2_val.iter_errors(intake_w)]}")
+    check(
+        all("approverRole" not in w and "approvedOn" not in w for w in (intake_w.get("waivers") or [])),
+        "CLI --waivers must strip approverRole and approvedOn in intake.json",
+    )
+
     salt = sess_doc["evidenceSaltHex"]
     check(bool(re.fullmatch(r"[0-9a-f]{32}", salt)), "session evidenceSaltHex must be 128-bit hex")
     for exported in (bundle_text, json.dumps(intake_v2), md_text):

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, SchemaError
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -84,7 +84,7 @@ for path in sorted(SCHEMAS.glob("*.schema.json")):
         continue
     try:
         Draft202012Validator.check_schema(schema)
-    except Exception as e:  # SchemaError carries the reason
+    except SchemaError as e:
         err(path, f"not a valid JSON Schema 2020-12 ({str(e).splitlines()[0][:120]})")
         continue
     schemas[path.name] = schema
@@ -227,7 +227,7 @@ if plan_schema:
                     {"kind": "lz-parameter", "to": True}, {"kind": "lz-parameter", "name": "x", "code": "process"},
                     {"kind": "lz-setting", "name": "trusted-launch", "to": True},
                     {"kind": "lz-parameter", "name": "spokeAddressPrefix", "to": "subnet/22"},
-                    {"kind": "lz-parameter", "name": "dnsServer", "to": ".".join(["10", "20", "30", "4"])},
+                    {"kind": "lz-parameter", "name": "dnsServer", "to": ".".join(["10", "20", "30", "4"])},  # noqa: FLY002
                     {"kind": "lz-parameter", "name": "resourceGroup", "to": "contoso-avd-rg"},
                     {"kind": "manual", "code": "process", "note": "free text"}):
             doc = json.loads(json.dumps(plan))
@@ -642,6 +642,15 @@ if "interrogation-bundle-v2.schema.json" in schemas:
         ("unknown source in decisions", lambda d: d["decisions"][0].__setitem__("source", "unknown")),
         ("legacy trackFingerprint", lambda d: d.__setitem__("trackFingerprint", "sha256:" + ("b" * 64))),
         ("legacy suppressedSmallCohortCount", lambda d: d.__setitem__("suppressedSmallCohortCount", 0)),
+        ("free-text decision value", lambda d: d["decisions"][0].__setitem__("value", "free text note")),
+        ("null decision value", lambda d: d["decisions"][0].__setitem__("value", None)),
+        ("negative decision value", lambda d: d["decisions"][0].__setitem__("value", -1)),
+        ("unsafe integer decision value", lambda d: d["decisions"][0].__setitem__("value", 9007199254740992)),
+        ("free-text chosenReplacement value", lambda d: d.__setitem__("conflicts", [{"cohortId": "hp-ab12", "ruleIds": ["f3-desktop-apps"], "mus": ["desktopOfficeDeployed=True"], "mcs": ["desktopOfficeDeployed=True"], "chosenReplacement": {"desktopOfficeDeployed": "free text value"}}])),
+        ("bad chosenReplacement key", lambda d: d.__setitem__("conflicts", [{"cohortId": "hp-ab12", "ruleIds": ["f3-desktop-apps"], "mus": ["desktopOfficeDeployed=True"], "mcs": ["desktopOfficeDeployed=True"], "chosenReplacement": {"bad key!": False}}])),
+        ("nested chosenReplacement value", lambda d: d.__setitem__("conflicts", [{"cohortId": "hp-ab12", "ruleIds": ["f3-desktop-apps"], "mus": ["desktopOfficeDeployed=True"], "mcs": ["desktopOfficeDeployed=True"], "chosenReplacement": {"desktopOfficeDeployed": {"nested": True}}}])),
+        ("too many chosenReplacement keys", lambda d: d.__setitem__("conflicts", [{"cohortId": "hp-ab12", "ruleIds": ["f3-desktop-apps"], "mus": ["desktopOfficeDeployed=True"], "mcs": ["desktopOfficeDeployed=True"], "chosenReplacement": {f"k{i}": i for i in range(17)}}])),
+        ("oversized $schema", lambda d: d.__setitem__("$schema", "https://example.org/" + ("a" * 250))),
     ):
         bad_doc = copy.deepcopy(base_ib2)
         mutate(bad_doc)

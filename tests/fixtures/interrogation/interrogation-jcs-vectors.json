@@ -55,15 +55,29 @@
       "name": "max-safe-int",
       "input": 9007199254740991,
       "expectedJcs": "9007199254740991"
+    },
+    {
+      "name": "min-safe-int",
+      "input": -9007199254740991,
+      "expectedJcs": "-9007199254740991"
     }
   ],
   "rejectedEdgeValues": {
     "unsafeInt": "9007199254740992",
     "unsafeNegativeInt": "-9007199254740992",
+    "unsafeIntegralFloats": [
+      "9007199254740992",
+      "-9007199254740992",
+      "1e21"
+    ],
     "nonFinite": [
       "NaN",
       "Infinity",
       "-Infinity"
+    ],
+    "loneSurrogateCodePoints": [
+      "D800",
+      "DFFF"
     ]
   },
   "designFingerprintVector": {

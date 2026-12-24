@@ -354,6 +354,24 @@ for nf_tok in jcs_vectors["rejectedEdgeValues"]["nonFinite"]:
         raised = True
     check(raised, f"Gate 13 JCS must reject non-finite {nf_tok}")
 
+for uf_tok in jcs_vectors["rejectedEdgeValues"]["unsafeIntegralFloats"]:
+    raised = False
+    try:
+        ig.jcs_dumps(float(uf_tok))
+    except ValueError:
+        raised = True
+    check(raised, f"Gate 13 JCS must reject unsafe integral float {uf_tok}")
+
+for cp_hex in jcs_vectors["rejectedEdgeValues"]["loneSurrogateCodePoints"]:
+    sur_ch = chr(int(cp_hex, 16))
+    for bad_obj in (sur_ch, f"a{sur_ch}b", {sur_ch: 1}):
+        raised = False
+        try:
+            ig.jcs_dumps(bad_obj)
+        except ValueError:
+            raised = True
+        check(raised, f"Gate 13 JCS must reject lone UTF-16 surrogate U+{cp_hex}")
+
 df_vec = jcs_vectors["designFingerprintVector"]
 df_payload = {
     "activeWaivers": sorted(df_vec["activeWaivers"], key=ig.jcs_dumps),
@@ -385,6 +403,12 @@ base_w = {
 }
 check(ig.is_waiver_active(base_w, "2026-12-24") is True, "Gate 13: valid non-expired waiver must be active")
 check(ig.is_waiver_active(base_w, "2027-06-01") is False, "Gate 13: expired waiver must be inactive")
+check(ig.is_waiver_active(base_w, "2026-11-30") is False, "Gate 13: future-dated waiver (approvedOn > evaluationDate) must be inactive")
+check(ig.is_waiver_active({**base_w, "approvedOn": "9999-12-31"}, "2026-12-24") is False, "Gate 13: future 9999-12-31 waiver must be inactive")
+check(ig.is_waiver_active({**base_w, "approvedOn": "9999-12-31"}, "9999-12-31") is False, "Gate 13: 9999-12-31 + expiryDays OverflowError must fail closed without crashing")
+check(ig.is_waiver_active({**base_w, "approvedOn": "2026-12-01\n"}, "2026-12-24") is False, "Gate 13: trailing newline in approvedOn must fail closed")
+check(ig.is_waiver_active(base_w, "2026-12-24\n") is False, "Gate 13: trailing newline in evaluationDate must fail closed")
+check(ig.is_waiver_active({**base_w, "evidenceHash": ("sha256:" + ("b" * 64) + "\n")}, "2026-12-24") is False, "Gate 13: trailing newline in evidenceHash must fail closed")
 check(ig.is_waiver_active({k: v for k, v in base_w.items() if k != "approvedOn"}, "2026-12-24") is False, "Gate 13: missing approvedOn must fail closed")
 check(ig.is_waiver_active({k: v for k, v in base_w.items() if k != "approverRole"}, "2026-12-24") is False, "Gate 13: missing approverRole must fail closed")
 check(ig.filter_active_waivers([base_w, {k: v for k, v in base_w.items() if k != "approverRole"}], "2026-12-24") == [base_w], "Gate 13: filter_active_waivers mismatch")
@@ -526,7 +550,190 @@ for case in t5["cases"]:
     got = list(ig.evaluate_cost_guard(snap, *case["args"]))
     check(got == case["expected"], f"Gate 13 T5 {case['name']}: got {got}, want {case['expected']}")
 
+t6 = by_id["t6-visible-waiver-projection-and-scope-routing"]
+t6_in = t6["input"]
+t6_active = ig.filter_active_waivers(t6_in["waivers"], t6_in["evaluationDate"])
+t6_out = ig.build_interrogation_bundle(
+    status=t6_in["status"],
+    rule_set_sha256=pack_sha,
+    cohorts=t6_in["cohorts"],
+    decisions=t6_in["decisions"],
+    conflicts=[],
+    blockers=[],
+    cost_guard_outcome=t6_in["costGuardOutcome"],
+    active_waivers=t6_active,
+)
+check(ig.jcs_dumps(t6_out) == ig.jcs_dumps(t6["expectedBundle"]), "Gate 13 T6 bundle mismatch")
+check(b2_val.is_valid(t6_out), "Gate 13 T6 bundle schema error")
+t6_int = ig.build_intake_from_bundle(
+    t6_out,
+    estate=t6_in["estateId"],
+    answered_on=t6_in["evaluationDate"],
+    version="v2",
+    cloud="commercial",
+)
+check(ig.jcs_dumps(t6_int) == ig.jcs_dumps(t6["expectedIntake"]), "Gate 13 T6 intake mismatch")
+check(i2_val.is_valid(t6_int), "Gate 13 T6 intake schema error")
+t6_decls = {sd["scopeId"]: sd for sd in t6_int["scopeDeclarations"]}
+check(t6_decls.get("est-0a1b2c3d", {}).get("licenseTier") == "e5", "Gate 13 T6 est.* must route to estateId")
+check(t6_decls.get("sub-1a2b3c4d", {}).get("infraPosture") == "near-zero", "Gate 13 T6 sub.* must route to stampId")
+check(t6_decls.get("hp-00000002", {}).get("availabilityClass") == "standard-business", "Gate 13 T6 hp.* must route to cohortId")
+check("hp-00000003" not in t6_decls, "Gate 13 T6 suppressed cohort must stay excluded")
+
+# ---------------------------------------------------------------------------
+# Gate 14: Hardening regressions (provenance forgery, suppression bypass,
+#          v1 non-relabeling, visible-projection waivers, st-* non-derivation)
+# ---------------------------------------------------------------------------
+# 1. Provenance forgery rejected in _set_declared and proposal ingestion
+for bad_prov_call in (
+    lambda: ig._set_declared({}, "poolType", "pooled", ig.PROV_CONFIRMED, source=ig.SOURCE_OBSERVED),
+    lambda: ig._set_declared({}, "poolType", "pooled", ig.PROV_OBSERVED),
+    lambda: ig._set_declared({}, "poolType", "pooled", ig.PROV_CONFIRMED, source=ig.SOURCE_GAC),
+    lambda: ig._make_declared_slot("pooled", ig.PROV_OBSERVED),
+    lambda: ig._make_declared_slot("pooled", ig.PROV_CONFIRMED, source=ig.SOURCE_OBSERVED),
+):
+    raised = False
+    try:
+        bad_prov_call()
+    except ValueError:
+        raised = True
+    check(raised, "Gate 14: _set_declared/_make_declared_slot must reject observed-c11 / invalid gac-deduced")
+
+for forged_src in (ig.SOURCE_OBSERVED, ig.SOURCE_GAC, "bogus-source"):
+    for forged_prop in (
+        {"var": "legacyAuthRequired", "value": "none", "selected": True, "provenance": "confirmed", "source": forged_src},
+        {"var": "legacyAuthRequired", "value": "none", "confirmed": True, "source": forged_src},
+    ):
+        raised = False
+        try:
+            ig.run_interrogation_session(
+                pack=pack,
+                pack_sha256=pack_sha,
+                preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
+                confirmed_proposals=[forged_prop],
+            )
+        except ValueError:
+            raised = True
+        check(raised, f"Gate 14: proposal ingestion must reject forged source {forged_src!r}")
+
+# 2. Empty cohorts must NOT bypass visible_ids filtering
+empty_coh_bundle = ig.build_interrogation_bundle(
+    status="incomplete",
+    rule_set_sha256=pack_sha,
+    cohorts=[],
+    decisions=[{"cohortId": "hp-00000001", "field": "hp.poolType", "value": "pooled", "source": "human", "confirmed": True, "citedRules": []}],
+    conflicts=[{"cohortId": "hp-00000001", "ruleIds": ["f3-desktop-apps"], "mus": ["a=1"], "mcs": ["a=1"], "chosenReplacement": {"a": 0}}],
+    blockers=[{"cohortId": "hp-00000001", "field": "est.identityLane", "epistemicState": "unknown", "citedRules": ["entra-only-legacy-ad-auth"]}],
+    active_waivers=[base_w, {**base_w, "scopeId": "est-0a1b2c3d"}],
+)
+check(empty_coh_bundle["decisions"] == [], "Gate 14: empty cohorts must clear decisions")
+check(empty_coh_bundle["conflicts"] == [], "Gate 14: empty cohorts must clear conflicts")
+check(empty_coh_bundle["blockers"] == [], "Gate 14: empty cohorts must clear blockers")
+check(
+    empty_coh_bundle["designFingerprint"] == ig.compute_design_fingerprint([], []),
+    "Gate 14: empty cohorts / empty visible_ids must clear all scoped waivers from designFingerprint",
+)
+
+# 3. Complementary suppression also clears est-*, sub-*, hp-* waivers from designFingerprint
+comp_waiver_bundle = ig.build_interrogation_bundle(
+    status="aligned",
+    rule_set_sha256=pack_sha,
+    cohorts=[
+        {"cohortId": "hp-00000001", "stampId": "sub-1a2b3c4d", "exactUserCount": 50, "outcome": "allowed"},
+        {"cohortId": "hp-00000002", "stampId": "sub-1a2b3c4d", "exactUserCount": 4, "outcome": "allowed"},
+    ],
+    decisions=[{"cohortId": "hp-00000001", "field": "hp.poolType", "value": "pooled", "source": "human", "confirmed": True, "citedRules": []}],
+    conflicts=[],
+    blockers=[],
+    active_waivers=[base_w, {**base_w, "scopeId": "est-0a1b2c3d"}, {**base_w, "scopeId": "hp-00000001"}],
+)
+check(
+    comp_waiver_bundle["designFingerprint"] == ig.compute_design_fingerprint([], []),
+    "Gate 14: complementary suppression must clear all waivers from designFingerprint",
+)
+
+# 4. v1 bundle emission validates STRICT_V1_SCOPE_RE on stampId/decisions/conflicts/blockers too
+
+for col_key, bad_entry in (
+    ("decisions", {"cohortId": "hp-ab12", "field": "hp.poolType", "value": "pooled", "source": "human", "confirmed": True, "citedRules": []}),
+    ("conflicts", {"cohortId": "hp-ab12", "ruleIds": ["f3-desktop-apps"], "mus": ["a=1"], "mcs": ["a=1"], "chosenReplacement": {"a": 0}}),
+    ("blockers", {"cohortId": "hp-ab12", "field": "est.identityLane", "epistemicState": "unknown", "citedRules": []}),
+):
+    raised = False
+    try:
+        ig.build_intake_from_bundle(
+            {
+                "schema": "avd-interrogation-bundle/v1",
+                "status": "aligned",
+                "ruleSetSha256": f"sha256:{pack_sha}",
+                "trackFingerprint": "sha256:" + ("a" * 64),
+                "suppressedSmallCohortCount": 0,
+                "cohorts": [{"cohortId": "hp-00000001", "stampId": "sub-1a2b3c4d", "sampleBand": "100+", "outcome": "allowed"}],
+                "decisions": [bad_entry] if col_key == "decisions" else [],
+                "conflicts": [bad_entry] if col_key == "conflicts" else [],
+                "blockers": [bad_entry] if col_key == "blockers" else [],
+                "costGuardOutcome": "non-positive",
+            },
+            estate="est-0a1b2c3d",
+            answered_on="2026-12-24",
+            version="v1",
+            allow_lossy_v1=True,
+        )
+    except ValueError:
+        raised = True
+    check(raised, f"Gate 14: v1 intake conversion must reject non-8-hex cohortId in {col_key}")
+
+raised_v1_stamp = False
+try:
+    ig.build_interrogation_bundle(
+        status="aligned",
+        rule_set_sha256=pack_sha,
+        cohorts=[{"cohortId": "hp-00000001", "stampId": "sub-ab12", "exactUserCount": 50, "outcome": "allowed"}],
+        decisions=[],
+        conflicts=[],
+        blockers=[],
+        bundle_version="v1",
+    )
+except ValueError:
+    raised_v1_stamp = True
+check(raised_v1_stamp, "Gate 14: v1 bundle emission must reject non-8-hex stampId")
+
+# 5. v1 -> v2 intake conversion must NOT relabel trackFingerprint as designFingerprint
+v1_to_v2 = ig.build_intake_from_bundle(
+    good_bundle,
+    estate="est-0a1b2c3d",
+    answered_on="2026-12-24",
+    version="v2",
+)
+check("interrogation" not in v1_to_v2, "Gate 14: v1 bundle without designFingerprint must omit intake.interrogation rather than relabeling trackFingerprint")
+check(i2_val.is_valid(v1_to_v2), "Gate 14: v1->v2 intake without interrogation must still validate against intake-v2 schema")
+
+# 6. run_interrogation_session must NOT derive st-* from sub-*
+no_sa_snap = {
+    "estate": "est-0a1b2c3d",
+    "cloud": "commercial",
+    "subscriptions": [
+        {
+            "id": "sub-deadbeef",
+            "hostPools": [{"id": "hp-0a1b2c3d", "type": "pooled", "hostPlacement": "azure", "maxSessionLimit": 10}],
+        }
+    ],
+}
+st_res = ig.run_interrogation_session(
+    pack=pack,
+    pack_sha256=pack_sha,
+    preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
+    estate_id="est-0a1b2c3d",
+    cohort_id="hp-0a1b2c3d",
+    stamp_id="sub-deadbeef",
+    c11_snapshot=no_sa_snap,
+    answers=t1_in["answers"],
+    now_iso="2026-12-24",
+)
+check(st_res["bundle"]["status"] == "aligned", "Gate 14: session with sub-deadbeef must succeed")
+check("st-deadbeef" not in json.dumps(st_res), "Gate 14: st-* must never be derived from sub-*")
+
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))
     sys.exit(1)
-print("RESULT PASS interrogation core (Gates 1-12, 20 adversarial cases, RFC 8785 JCS parity clean)")
+print("RESULT PASS interrogation core (Gates 1-14, 20 adversarial cases, RFC 8785 JCS parity clean)")
