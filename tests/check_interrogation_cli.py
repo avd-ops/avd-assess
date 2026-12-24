@@ -117,9 +117,10 @@ check(preload["hostPools"]["hp-0a1b2c3d"]["hp.poolType"]["observed"]["value"] ==
 check(preload["hostPools"]["hp-0a1b2c3d"]["hp.gpuVendor"]["observed"]["value"] == "none", "C11 preload missed gpuVendor=none")
 
 # ---------------------------------------------------------------------------
-# 4. End-to-end CLI Mode A runs (v2 & v1 intake, bundle JCS, redaction, salt isolation)
+# 4. End-to-end CLI Mode A runs (v2 & v1 intake, bundle v2 JCS, redaction, salt isolation)
 # ---------------------------------------------------------------------------
-bundle_val = _schema("interrogation-bundle.schema.json")
+bundle_v1_val = _schema("interrogation-bundle.schema.json")
+bundle_val = _schema("interrogation-bundle-v2.schema.json")
 v1_val = _schema("intake.schema.json")
 v2_val = _schema("intake-v2.schema.json")
 
@@ -172,21 +173,114 @@ with tempfile.TemporaryDirectory() as tmp:
     sess_doc = json.loads(sess_path.read_text(encoding="utf-8"))
 
     check(bundle_text == ig.jcs_dumps(bundle) + "\n", "CLI bundle output is not canonical RFC 8785 JCS")
+    check(bundle["schema"] == "avd-interrogation-bundle/v2", f"expected v2 bundle schema, got {bundle.get('schema')}")
     check(bundle_val.is_valid(bundle), f"CLI bundle schema errors: {[e.message for e in bundle_val.iter_errors(bundle)]}")
     check(bundle["status"] == "aligned", f"expected aligned status, got {bundle['status']}")
     check(ig.lint_export_redaction(bundle) == [], f"CLI bundle redaction errors: {ig.lint_export_redaction(bundle)}")
     check(v2_val.is_valid(intake_v2), f"CLI intake v2 schema errors: {[e.message for e in v2_val.iter_errors(intake_v2)]}")
     check(intake_v2["useCases"] == ["knowledge-worker"], "intake v2 missing useCases")
-    check(intake_v2["interrogation"]["trackFingerprint"] == bundle["trackFingerprint"], "trackFingerprint mismatch")
+    check(intake_v2["interrogation"]["designFingerprint"] == bundle["designFingerprint"], "designFingerprint mismatch")
+    check(intake_v2["hasSuppressedSmallCohorts"] is False, "expected hasSuppressedSmallCohorts=False")
     check("Personal project, not for production" in md_text, "decision register missing disclaimer")
-    check(bundle["trackFingerprint"] in md_text, "decision register missing trackFingerprint")
+    check(bundle["designFingerprint"] in md_text, "decision register missing designFingerprint")
+
+    # Verify scope prefixes on decisions[] (est.*, sub.*, hp.*)
+    fields_by_leaf = {d["field"].split(".")[-1]: d for d in bundle["decisions"]}
+    check(fields_by_leaf["licenseTier"]["field"] == "est.licenseTier", f"expected est.licenseTier, got {fields_by_leaf['licenseTier']['field']}")
+    check(fields_by_leaf["licenseTier"]["source"] == "observed-c11" and fields_by_leaf["licenseTier"]["confirmed"] is True, "expected observed-c11 confirmed=True")
+    check(fields_by_leaf["mediaTier"]["field"] == "sub.mediaTier", f"expected sub.mediaTier, got {fields_by_leaf['mediaTier']['field']}")
+    check(fields_by_leaf["poolType"]["field"] == "hp.poolType", f"expected hp.poolType, got {fields_by_leaf['poolType']['field']}")
+
+    # Verify scope declarations map est.* -> estateId
+    scope_decls = {sd["scopeId"]: sd for sd in intake_v2.get("scopeDeclarations") or []}
+    check("est-0a1b2c3d" in scope_decls and scope_decls["est-0a1b2c3d"].get("licenseTier") == "e5", f"expected est-0a1b2c3d in scopeDeclarations, got {scope_decls}")
+    check("hp-0a1b2c3d" not in scope_decls, f"est.* fields must not attach to hp-0a1b2c3d: {scope_decls}")
+
+    # --waivers CLI flag: active waiver enters designFingerprint, approverRole/approvedOn stripped from intake.json
+    waivers_path = tdir / "waivers.json"
+    waivers_path.write_text(json.dumps([
+        {
+            "checkId": "asm-files-private-endpoint",
+            "scopeId": "sub-1a2b3c4d",
+            "reasonCode": "third-party-equivalent",
+            "compensatingControlClass": "service-endpoints-default-deny",
+            "approverRole": "security-architect",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-01",
+            "evidenceHash": "sha256:" + ("b" * 64),
+        },
+        {
+            "checkId": "asm-future-waiver",
+            "scopeId": "est-0a1b2c3d",
+            "reasonCode": "accepted-risk",
+            "approverRole": "risk-owner",
+            "expiryDays": 90,
+            "approvedOn": "2026-12-30",
+            "evidenceHash": "sha256:" + ("c" * 64),
+        },
+    ]), encoding="utf-8")
+    out_waivers = tdir / "out-waivers"
+    rc_w = ig.main([
+        "--cloud", "commercial",
+        "--isolation", "standard",
+        "--offline",
+        "--c11-snapshot", str(snap_path),
+        "--estate", "est-0a1b2c3d",
+        "--cohort-id", "hp-0a1b2c3d",
+        "--stamp-id", "sub-1a2b3c4d",
+        "--cohort-users", "120",
+        "--persona", "knowledge-worker",
+        "--answers", str(ans_path),
+        "--waivers", str(waivers_path),
+        "--intake-version", "v2",
+        "--out-dir", str(out_waivers),
+        "--now", "2026-12-24",
+    ])
+    check(rc_w == 0, f"CLI --waivers exited {rc_w}")
+    bundle_w = json.loads((out_waivers / "interrogation-bundle.json").read_text(encoding="utf-8"))
+    intake_w = json.loads((out_waivers / "intake.json").read_text(encoding="utf-8"))
+    check(bundle_w["designFingerprint"] != bundle["designFingerprint"], "--waivers active waiver must affect designFingerprint")
+    check(ig.lint_export_redaction(intake_w) == [], f"CLI --waivers intake redaction failed: {ig.lint_export_redaction(intake_w)}")
+    check(v2_val.is_valid(intake_w), f"CLI --waivers intake v2 schema invalid: {[e.message for e in v2_val.iter_errors(intake_w)]}")
+    check(
+        all("approverRole" not in w and "approvedOn" not in w for w in (intake_w.get("waivers") or [])),
+        "CLI --waivers must strip approverRole and approvedOn in intake.json",
+    )
 
     salt = sess_doc["evidenceSaltHex"]
     check(bool(re.fullmatch(r"[0-9a-f]{32}", salt)), "session evidenceSaltHex must be 128-bit hex")
     for exported in (bundle_text, json.dumps(intake_v2), md_text):
         check(salt not in exported, "evidenceSaltHex leaked into exported artifact")
 
-    # v1 fallback mode
+    # v1 lossy conversion must refuse without --allow-lossy-v1, and succeed with --allow-lossy-v1 when clean + 8-hex
+    v1_no_flag_refused = False
+    try:
+        ig.build_intake_from_bundle(bundle, estate="est-0a1b2c3d", answered_on="2026-12-24", version="v1")
+    except ValueError:
+        v1_no_flag_refused = True
+    check(v1_no_flag_refused, "build_intake_from_bundle v1 must refuse without allow_lossy_v1=True")
+
+    # Non-8-hex cohortId must be refused even with allow_lossy_v1=True (while v2 accepts 4..12 alnum)
+    short_bundle = ig.build_interrogation_bundle(
+        status="aligned",
+        rule_set_sha256=pack_sha,
+        cohorts=[{"cohortId": "hp-ab12", "stampId": "sub-1a2b3c4d", "exactUserCount": 50, "outcome": "allowed"}],
+        decisions=[{"cohortId": "hp-ab12", "field": "hp.poolType", "value": "pooled", "source": "human", "confirmed": True, "citedRules": []}],
+        conflicts=[],
+        blockers=[],
+        cost_guard_outcome="non-positive",
+    )
+    check(bundle_val.is_valid(short_bundle), "v2 bundle must accept 4..12 alnum cohortId hp-ab12")
+    short_intake = ig.build_intake_from_bundle(short_bundle, estate="est-ab12", answered_on="2026-12-24", version="v2")
+    check(v2_val.is_valid(short_intake), "v2 intake must accept 4..12 alnum estate est-ab12")
+    nonhex_v1_refused = False
+    try:
+        ig.build_intake_from_bundle(short_bundle, estate="est-0a1b2c3d", answered_on="2026-12-24", version="v1", allow_lossy_v1=True)
+    except ValueError:
+        nonhex_v1_refused = True
+    check(nonhex_v1_refused, "v1 intake must refuse non-8-hex cohortId hp-ab12")
+
+    # v1 fallback mode with explicit --allow-lossy-v1 and --bundle-version v1
     out_v1 = tdir / "out-v1"
     rc1 = ig.main([
         "--cloud", "commercial",
@@ -197,11 +291,15 @@ with tempfile.TemporaryDirectory() as tmp:
         "--stamp-id", "sub-1a2b3c4d",
         "--cohort-users", "120",
         "--answers", str(ans_path),
+        "--bundle-version", "v1",
         "--intake-version", "v1",
+        "--allow-lossy-v1",
         "--out-dir", str(out_v1),
         "--now", "2026-12-24",
     ])
     check(rc1 == 0, f"CLI v1 exited {rc1}")
+    bundle_v1 = json.loads((out_v1 / "interrogation-bundle.json").read_text(encoding="utf-8"))
+    check(bundle_v1_val.is_valid(bundle_v1), f"CLI bundle v1 schema errors: {[e.message for e in bundle_v1_val.iter_errors(bundle_v1)]}")
     intake_v1 = json.loads((out_v1 / "intake.json").read_text(encoding="utf-8"))
     check(v1_val.is_valid(intake_v1), f"CLI intake v1 schema errors: {[e.message for e in v1_val.iter_errors(intake_v1)]}")
 
@@ -238,20 +336,26 @@ check(conflict_res["session"]["loopCounters"]["repairCount"] >= 1, "expected rep
 check(len(conflict_res["session"]["retiredAssignments"]) >= 1, "expected R_retired entry")
 check(len(conflict_res["bundle"]["cohorts"]) == 2, "expected conflict + sigma split to yield 2 cohorts")
 
-# Unconfirmed llm-proposed item must be rejected
-unconfirmed_rejected = False
-try:
-    ig.run_interrogation_session(
-        pack=pack,
-        pack_sha256=pack_sha,
-        preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
-        confirmed_proposals=[{"var": "legacyAuthRequired", "value": "none", "provenance": "llm-proposed", "selected": False}],
-    )
-except ValueError:
-    unconfirmed_rejected = True
-check(unconfirmed_rejected, "session runner must reject unconfirmed llm-proposed items")
+# Unconfirmed llm-proposed item or quoteSpan-carrying item must be rejected
+for bad_prop in (
+    {"var": "legacyAuthRequired", "value": "none", "provenance": "llm-proposed", "selected": False},
+    {"var": "legacyAuthRequired", "value": "none", "source": "llm-proposed", "confirmed": False},
+    {"var": "legacyAuthRequired", "value": "none", "source": "llm-proposed", "confirmed": True, "quoteSpan": "leaked"},
+):
+    unconfirmed_rejected = False
+    try:
+        ig.run_interrogation_session(
+            pack=pack,
+            pack_sha256=pack_sha,
+            preflight=ig.evaluate_preflight("commercial", "standard", offline=True),
+            confirmed_proposals=[bad_prop],
+        )
+    except ValueError:
+        unconfirmed_rejected = True
+    check(unconfirmed_rejected, f"session runner must reject invalid proposal {bad_prop}")
 
-# sigma-bifurcation: <10 hard break suppressed; >=10 split retained and cost-guarded
+# sigma-bifurcation: <10 hard break suppressed + complementary single-cell suppression;
+# >=10 split retained and cost-guarded
 small_split = ig.run_interrogation_session(
     pack=pack,
     pack_sha256=pack_sha,
@@ -261,9 +365,20 @@ small_split = ig.run_interrogation_session(
     subset_splits={"q-app-multisession-compat": 5},
     now_iso="2026-12-24",
 )
-check(small_split["bundle"]["suppressedSmallCohortCount"] == 1, f"expected 1 suppressed cohort, got {small_split['bundle']['suppressedSmallCohortCount']}")
-check(len(small_split["bundle"]["cohorts"]) == 1, "small <10 cohort should not appear in exported cohorts")
+check(small_split["bundle"]["hasSuppressedSmallCohorts"] is True, "expected hasSuppressedSmallCohorts=True")
+check(small_split["bundle"]["cohorts"] == [], "complementary single-remaining-cell must withhold cohorts")
+check(small_split["bundle"]["decisions"] == [], "complementary suppression must withhold decisions")
+check(small_split["bundle"]["conflicts"] == [], "complementary suppression must withhold conflicts")
+check(small_split["bundle"]["blockers"] == [], "complementary suppression must withhold blockers")
 check(small_split["bundle"]["costGuardOutcome"] == "positive", f"expected positive cost guard, got {small_split['bundle']['costGuardOutcome']}")
+small_intake_v2 = ig.build_intake_from_bundle(small_split["bundle"], estate="est-0a1b2c3d", answered_on="2026-12-24", version="v2")
+check(small_intake_v2["hasSuppressedSmallCohorts"] is True and "sampleBand" not in small_intake_v2, "intake-v2 must omit sampleBand on complementary suppression")
+small_v1_refused = False
+try:
+    ig.build_intake_from_bundle(small_split["bundle"], estate="est-0a1b2c3d", answered_on="2026-12-24", version="v1", allow_lossy_v1=True)
+except ValueError:
+    small_v1_refused = True
+check(small_v1_refused, "v1 conversion must refuse when hasSuppressedSmallCohorts is True")
 
 large_split = ig.run_interrogation_session(
     pack=pack,
@@ -274,7 +389,7 @@ large_split = ig.run_interrogation_session(
     subset_splits={"q-app-multisession-compat": 25},
     now_iso="2026-12-24",
 )
-check(large_split["bundle"]["suppressedSmallCohortCount"] == 0, "25-user cohort should not be suppressed")
+check(large_split["bundle"]["hasSuppressedSmallCohorts"] is False, "25-user cohort should not be suppressed")
 check(len(large_split["bundle"]["cohorts"]) == 2, f"expected 2 exported cohorts after split, got {len(large_split['bundle']['cohorts'])}")
 
 # ---------------------------------------------------------------------------
@@ -456,6 +571,12 @@ fed_res = ig.run_interrogation_session(
     now_iso="2026-12-24",
 )
 check(fed_res["bundle"]["status"] == "aligned", f"confirmed proposal session failed: {fed_res['bundle']['status']}")
+fed_decs = {d["field"]: d for d in fed_res["bundle"]["decisions"]}
+check(
+    fed_decs.get("est.legacyAuthRequired", {}).get("source") == "llm-proposed"
+    and fed_decs.get("est.legacyAuthRequired", {}).get("confirmed") is True,
+    f"confirmed LLM proposal did not preserve source=llm-proposed, confirmed=True: {fed_decs.get('est.legacyAuthRequired')}",
+)
 
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))

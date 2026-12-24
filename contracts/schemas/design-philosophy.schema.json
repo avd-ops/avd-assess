@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-design-philosophy/v1.json",
+  "title": "avd-design-philosophy/v1: composable AVD design philosophy profile",
+  "description": "Canonical schema for T4 (v2) composable Azure Virtual Desktop design philosophy profiles layered over the Shared Non-Negotiable Floor and checked for internal coherence by T6 deterministic interrogation (ADR 0061, ADR 0062). Pure ASCII, zero free-text tenant identifiers.",
+  "type": "object",
+  "required": ["schema", "profileId", "stances"],
+  "additionalProperties": false,
+  "$defs": {
+    "scopeId": {
+      "type": "string",
+      "pattern": "^(est|sub|hp)-[0-9a-z]{4,12}$"
+    },
+    "claimRef": {
+      "type": "string",
+      "pattern": "^(ref:[a-z0-9-]+#[a-z0-9-]+|obs:[a-z0-9-]+|gap:[a-z0-9-]+)$"
+    },
+    "declaredSubstitute": {
+      "type": "object",
+      "description": "External tool replacing a native AVD control check (4-state N/A taxonomy per ADR 0061).",
+      "required": ["controlId", "substituteTool"],
+      "additionalProperties": false,
+      "properties": {
+        "controlId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+        },
+        "substituteTool": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
+          "description": "Neutral category slug naming the substituting capability class."
+        },
+        "scopeId": {
+          "$ref": "#/$defs/scopeId"
+        },
+        "corroboratedBy": {
+          "enum": [
+            "diagnostic-export",
+            "event-hub",
+            "log-analytics",
+            "mdm-policy",
+            "network-appliance",
+            "attested-only"
+          ]
+        },
+        "evidenceNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "claimRef": {
+          "$ref": "#/$defs/claimRef"
+        }
+      }
+    },
+    "complianceOverride": {
+      "type": "object",
+      "description": "Declared regulatory, sovereignty, or network-isolation justification for standing meters or overrides.",
+      "required": ["overrideId", "justification"],
+      "additionalProperties": false,
+      "properties": {
+        "overrideId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "reasonCode": {
+          "enum": [
+            "regulatory-boundary",
+            "sovereign-enclave",
+            "network-isolation",
+            "accepted-risk",
+            "transitional"
+          ]
+        },
+        "scopeId": {
+          "$ref": "#/$defs/scopeId"
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "claimRef": {
+          "$ref": "#/$defs/claimRef"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "schema": {
+      "const": "avd-design-philosophy/v1"
+    },
+    "profileId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "preset": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
+      "description": "Optional starter template label; open identifier, not a closed enum."
+    },
+    "stances": {
+      "type": "object",
+      "description": "Six orthogonal design stance dimensions declared over the Shared Non-Negotiable Floor.",
+      "required": [
+        "infraPosture",
+        "hostLifecycle",
+        "trustBoundary",
+        "identityModel",
+        "toolingStrategy",
+        "resiliencyStance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "infraPosture": {
+          "enum": ["consumption-first", "perimeter-enterprise", "sovereign-isolated"]
+        },
+        "hostLifecycle": {
+          "enum": ["ephemeral-cattle", "managed-rebuild", "persistent-pet"]
+        },
+        "trustBoundary": {
+          "enum": ["identity-and-endpoint", "network-perimeter", "hybrid-layered"]
+        },
+        "identityModel": {
+          "enum": ["cloud-native-entra", "hybrid-synced", "legacy-ad-ds"]
+        },
+        "toolingStrategy": {
+          "enum": ["floor-minimal", "platform-native-maximize", "best-of-breed-overlay"]
+        },
+        "resiliencyStance": {
+          "enum": ["rebuild-on-demand", "warm-standby", "active-active"]
+        }
+      }
+    },
+    "declaredSubstitutes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/declaredSubstitute"
+      }
+    },
+    "complianceOverrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/complianceOverride"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Open-ended hook for future dimensions backed by pinned ref/obs/gap rules without breaking prior profiles.",
+      "propertyNames": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{0,63}$"
+      }
+    }
+  }
+}

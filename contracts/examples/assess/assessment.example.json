@@ -9,8 +9,8 @@
     "intake": { "answeredOn": "2026-10-20", "sha256": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef" }
   },
   "results": [
-    { "check": "asm-personal-start-vm-on-connect", "plane": "azure", "outcome": "warn", "facts": ["c11.hostPool.type", "c11.hostPool.startVmOnConnect"], "subjects": [ { "id": "hp-4d5e6f70", "outcome": "warn" } ] },
-    { "check": "asm-profile-storage-private-endpoint", "plane": "azure", "outcome": "pass", "facts": ["c11.storage.privateEndpoint"], "subjects": [ { "id": "st-3c4d5e6f", "outcome": "pass" } ] }
+    { "check": "asm-personal-start-vm-on-connect", "plane": "azure", "outcome": "warn", "inputProvenance": "observed", "facts": ["c11.hostPool.type", "c11.hostPool.startVmOnConnect"], "subjects": [ { "id": "hp-4d5e6f70", "outcome": "warn" } ] },
+    { "check": "asm-profile-storage-private-endpoint", "plane": "azure", "outcome": "pass", "inputProvenance": "observed", "facts": ["c11.storage.privateEndpoint"], "subjects": [ { "id": "st-3c4d5e6f", "outcome": "pass" } ] }
   ],
   "pillars": [
     { "pillar": "cost", "checks": 1, "assessed": 1, "score": 0.5, "coverage": 1 },
@@ -34,5 +34,12 @@
     { "decision": "hostPool.hosts", "readiness": "needs-measurement", "status": "needs-measurement" },
     { "decision": "hostPool.power", "readiness": "decidable-with-intake", "status": "supported" },
     { "decision": "hostPool.profileQuotaGiB", "readiness": "needs-measurement", "status": "needs-measurement" }
-  ]
+  ],
+  "assessmentScopeDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "interrogation": {
+    "ruleSetSha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "designFingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "status": "aligned-with-blockers",
+    "costGuardOutcome": "non-positive"
+  }
 }

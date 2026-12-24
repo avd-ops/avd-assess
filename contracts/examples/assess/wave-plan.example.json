@@ -10,6 +10,15 @@
     "capacity": "enforce",
     "stampReady": "enforce"
   },
+  "waivers": [
+    {
+      "gateId": "gate-bandwidth-window",
+      "ownerRole": "cloud-platform-lead",
+      "reasonCode": "compensating-control",
+      "expiresOn": "2026-12-31",
+      "evidenceHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
   "waves": [
     {
       "id": "wave-00",

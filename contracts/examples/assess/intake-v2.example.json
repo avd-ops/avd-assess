@@ -15,7 +15,7 @@
   },
   "useCases": ["knowledge-worker", "regulated-data"],
   "sampleBand": "100+",
-  "suppressedSmallCohortCount": 1,
+  "hasSuppressedSmallCohorts": true,
   "isolationClass": "regulated-itar-cui",
   "availabilityClass": "standard-business",
   "legacyAuthRequired": "none",
@@ -53,7 +53,7 @@
   ],
   "interrogation": {
     "ruleSetSha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "trackFingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "designFingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "status": "aligned-with-blockers",
     "costGuardOutcome": "unknown"
   }
