@@ -8,7 +8,7 @@ subprocess imports. Reads local repository files or a release bundle verified vi
   python3 -I tools/assess_query.py --bundle <dir> verify
   python3 -I tools/assess_query.py route "rdp shortpath udp"
   python3 -I tools/assess_query.py search "kerberos" --cloud usgov --limit 5
-  python3 -I tools/assess_query.py claim ref:avd-sso#entra-sso
+  python3 -I tools/assess_query.py claim ref:avd-sso#kerberos-server-object
   python3 -I tools/assess_query.py dimension compute.vm-size
   python3 -I tools/assess_query.py endpoints --cloud azure-public --vantage browser
   python3 -I tools/assess_query.py observations --verdict disagrees
