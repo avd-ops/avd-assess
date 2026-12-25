@@ -21,6 +21,7 @@ CHECKS = [
     ["tests/check_use_cases.py"],
     ["tests/check_tracks.py"],
     ["tests/check_constraints.py"],
+    ["tests/check_migration_scenarios.py"],
     ["scripts/build_interrogation_pack.py", "--check"],
     ["tests/check_interrogation.py"],
     ["tests/check_interrogation_cli.py"],

@@ -25,3 +25,7 @@ claims:
   - id: eligible-windows-client-skus
     says: Eligible internal Windows 10 and 11 Enterprise AVD licenses are Microsoft 365 E3, E5, A3, A5, F3, Business Premium, Student Use Benefit, Windows Enterprise E3 or E5, Windows Education A3 or A5, and Windows VDA per user; Microsoft 365 F1 is not listed as eligible on its own.
     kind: published
+  # Claim read for migration scenarios (2026-12-24), same pin.
+  - id: mto-license-per-tenant
+    says: In a multitenant organization, AVD licenses assigned in one tenant do not confer AVD access rights in another tenant; each target tenant requires user licensing.
+    kind: published

@@ -23,7 +23,7 @@ CORPUS_EVIDENCE_ID = re.compile(
 )
 KINDS = {"published", "prior", "guidance"}
 AREAS = {"collection", "assessment", "benchmarks", "scoring"}
-METHODS = ["collection", "assessment", "remediation", "targets-benchmarks", "scoring", "sample-check", "baseline-profile", "tune-rightsize", "use-cases", "finops", "security", "remote-protocols", "diagnostics", "intune", "entra", "m365", "power-platform", "desktop-devops", "design-tracks"]
+METHODS = ["collection", "assessment", "remediation", "targets-benchmarks", "scoring", "sample-check", "baseline-profile", "tune-rightsize", "use-cases", "finops", "security", "remote-protocols", "diagnostics", "intune", "entra", "m365", "power-platform", "desktop-devops", "design-tracks", "migration"]
 STANDINGS = {"candidate", "gold", "baseline", "demoted"}
 CITE = re.compile(r"`((?:ref|obs|gap):[A-Za-z0-9._:#-]+)`")
 GUID = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")

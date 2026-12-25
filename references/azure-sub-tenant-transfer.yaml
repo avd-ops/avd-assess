@@ -1,0 +1,21 @@
+id: azure-sub-tenant-transfer
+title: Transfer an Azure subscription to a different Microsoft Entra directory
+url: https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription
+pin: "Learn git_commit_id d9cecb42b2ece3013e83d668c0de34bdaf1e245e, updated_at 2026-12-18"
+read: 2026-12-24
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [migration, governance, identity]
+claims:
+  - id: csp-unsupported
+    says: Transferring an Azure subscription to a different Microsoft Entra directory is not supported for Cloud Solution Provider (CSP) subscriptions.
+    kind: published
+  - id: rbac-and-mi-break
+    says: Transferring a subscription to another Entra directory permanently deletes all RBAC role assignments and custom roles and breaks system-assigned and user-assigned managed identities.
+    kind: published
+  - id: keyvault-and-files-impact
+    says: Directory transfer requires updating Key Vault tenant bindings (with unrecoverable risk for active CMK dependencies), recreating Azure Files ACLs, and disabling and re-enabling Entra Kerberos.
+    kind: published
+  - id: entra-ds-not-transferable
+    says: Microsoft Entra Domain Services managed domains cannot be transferred to a different Entra directory.
+    kind: published

@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-assess-migration-scenarios/v1.json",
+  "title": "avd-assess-migration-scenarios/v1: composable migration axes, deterministic rules, and curated archetypes",
+  "description": "Models combinatorial AVD migration scenarios using orthogonal axes, flat deterministic rules of arity 1..3, and expandable curated archetype slices. Optional extensions fail open.",
+  "type": "object",
+  "required": ["schema", "axes", "rules", "archetypes"],
+  "additionalProperties": false,
+  "$defs": {
+    "deprecated": {
+      "type": "object",
+      "required": ["since"],
+      "additionalProperties": false,
+      "properties": {
+        "since": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "replacedBy": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{1,63}$"
+    },
+    "cite": {
+      "type": "string",
+      "pattern": "^(ref|obs|gap):[A-Za-z0-9._:#-]+$"
+    },
+    "axisList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/slug"
+      }
+    },
+    "axisName": {
+      "enum": [
+        "sourcePlatform",
+        "targetPlatform",
+        "cloudBoundary",
+        "tenantBoundary",
+        "identityTransition",
+        "profileTransition",
+        "controlPlaneTransition",
+        "appDeliveryTransition",
+        "disposition"
+      ]
+    },
+    "predicate": {
+      "type": "object",
+      "required": ["field", "op", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/axisName"
+        },
+        "op": {
+          "enum": ["eq", "in", "ne"]
+        },
+        "value": {
+          "oneOf": [
+            { "$ref": "#/$defs/slug" },
+            { "$ref": "#/$defs/axisList" }
+          ]
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "id",
+        "when",
+        "kind",
+        "waivable",
+        "effect",
+        "claims",
+        "summary",
+        "positiveFixture",
+        "negativeFixture"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "deprecated": { "$ref": "#/$defs/deprecated" },
+        "when": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/predicate" }
+        },
+        "kind": {
+          "enum": [
+            "infeasible",
+            "ineligible",
+            "mandatory-requirement",
+            "disposition-force",
+            "profile-constraint"
+          ]
+        },
+        "waivable": { "type": "boolean" },
+        "effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "forcedDisposition": { "$ref": "#/$defs/slug" },
+            "blockedAction": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "requiredControls": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/cite" }
+        },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "positiveFixture": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/slug" }
+        },
+        "negativeFixture": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/slug" }
+        }
+      }
+    },
+    "archetype": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "maturity",
+        "coordinates",
+        "defaultDisposition",
+        "allowedProfilePaths",
+        "requiredDiscoveryInputs",
+        "cutoverAndPonrGates",
+        "matchingRuleIds",
+        "claims",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "deprecated": { "$ref": "#/$defs/deprecated" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "maturity": { "enum": ["seed", "validated", "empirical"] },
+        "coordinates": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "sourcePlatform": { "$ref": "#/$defs/axisList" },
+            "targetPlatform": { "$ref": "#/$defs/axisList" },
+            "cloudBoundary": { "$ref": "#/$defs/axisList" },
+            "tenantBoundary": { "$ref": "#/$defs/axisList" },
+            "identityTransition": { "$ref": "#/$defs/axisList" },
+            "profileTransition": { "$ref": "#/$defs/axisList" },
+            "controlPlaneTransition": { "$ref": "#/$defs/axisList" },
+            "appDeliveryTransition": { "$ref": "#/$defs/axisList" },
+            "disposition": { "$ref": "#/$defs/axisList" }
+          }
+        },
+        "defaultDisposition": { "$ref": "#/$defs/slug" },
+        "allowedProfilePaths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "requiredDiscoveryInputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3, "maxLength": 200 }
+        },
+        "cutoverAndPonrGates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3, "maxLength": 200 }
+        },
+        "matchingRuleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/cite" }
+        },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 400 }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": "avd-assess-migration-scenarios/v1" },
+    "description": { "type": "string" },
+    "axes": {
+      "type": "object",
+      "required": [
+        "sourcePlatform",
+        "targetPlatform",
+        "cloudBoundary",
+        "tenantBoundary",
+        "identityTransition",
+        "profileTransition",
+        "controlPlaneTransition",
+        "appDeliveryTransition",
+        "disposition"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sourcePlatform": { "$ref": "#/$defs/axisList" },
+        "targetPlatform": { "$ref": "#/$defs/axisList" },
+        "cloudBoundary": { "$ref": "#/$defs/axisList" },
+        "tenantBoundary": { "$ref": "#/$defs/axisList" },
+        "identityTransition": { "$ref": "#/$defs/axisList" },
+        "profileTransition": { "$ref": "#/$defs/axisList" },
+        "controlPlaneTransition": { "$ref": "#/$defs/axisList" },
+        "appDeliveryTransition": { "$ref": "#/$defs/axisList" },
+        "disposition": { "$ref": "#/$defs/axisList" }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "archetypes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/archetype" }
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

@@ -131,3 +131,9 @@ pillars:
     method: methods/intune.md
     checklist: [E01.03, E01.09, D01.03, D01.04]
     status: mapped
+  - id: migration
+    title: Migration scenarios and wave planning
+    scope: Composable source-to-target migration axes, deterministic feasibility and control rules, brownfield dispositions, profile transition Paths 1-5, pilot/bulk wave sharding, PONR fencing, and post-wave parity verification across physical endpoints, brokers, overlays, Windows 365, tenant-to-tenant, sovereign, and other-cloud VDI sources.
+    method: methods/migration.md
+    checklist: []
+    status: mapped

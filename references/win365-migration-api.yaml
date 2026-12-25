@@ -1,0 +1,18 @@
+id: win365-migration-api
+title: Migration to Windows 365 (Migration API)
+url: https://learn.microsoft.com/windows-365/enterprise/migration-to-windows365
+pin: "Learn git_commit_id f5d60b87978dc12f91b478c4c441f3f7670662cf, updated_at 2025-10-21"
+read: 2026-12-24
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [migration, intune]
+claims:
+  - id: vhd-snapshot-only-constraints
+    says: Windows 365 Migration API requires fixed-format VHD snapshots of deallocated Gen2 Azure VMs with OS disk only, healthy Azure VM agent, and all third-party agents uninstalled.
+    kind: published
+  - id: commercial-enterprise-no-cross-tenant
+    says: Windows 365 Migration API supports Enterprise Cloud PCs in Commercial cloud only initially, disallows cross-tenant storage access, and allows one imported VHD per user at a time.
+    kind: published
+  - id: graph-api-no-intune-ux
+    says: Snapshot-based provisioning is enforced through Microsoft Graph API with no Intune admin UI and requires partner or custom orchestration.
+    kind: published

@@ -76,6 +76,22 @@
         "methods/design-tracks.md",
         "tracks.yaml"
       ]
+    },
+    {
+      "query": "plan a citrix horizon or aws workspaces migration scenario and wave-plan to native avd",
+      "expected_route_id": "plan-migration-scenarios",
+      "must_include_files": [
+        "methods/migration.md",
+        "migration-scenarios.yaml"
+      ]
+    },
+    {
+      "query": "migrate avd tenant-to-tenant t2t or commercial to usgov cutover requirements",
+      "expected_route_id": "plan-migration-scenarios",
+      "must_include_files": [
+        "methods/migration.md",
+        "gaps/migration-scenarios.md"
+      ]
     }
   ]
 }

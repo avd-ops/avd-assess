@@ -27,6 +27,7 @@
 - [gold-standards.yaml](gold-standards.yaml): Reference metric standing registry
 - [endpoints.yaml](endpoints.yaml): Endpoint map source
 - [security-review.yaml](security-review.yaml): Security review map source
+- [migration-scenarios.yaml](migration-scenarios.yaml): Composable migration scenario axes, deterministic rules, and starter archetypes
 - [benchmarks/profiles.yaml](benchmarks/profiles.yaml): Synthetic and observational benchmark profiles
 
 ## Methods
@@ -52,6 +53,7 @@
 - [Diagnostics](methods/diagnostics.md): Symptom-to-SOT triage and error-code map
 - [Network](methods/network.md): Azure-side and client-side network assessment
 - [Reliability](methods/reliability.md): Zones, backup, continuity, and disaster recovery
+- [Migration scenarios](methods/migration.md): Composable axes, deterministic rules, profile Paths 1-5, and wave planning ([migration-scenarios.yaml](migration-scenarios.yaml))
 
 ## Evidence and Gaps
 

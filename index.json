@@ -1219,6 +1219,33 @@
       ]
     },
     {
+      "id": "avd-app-attach-partners",
+      "title": "Deliver applications from partner solutions to Azure Virtual Desktop with App Attach",
+      "url": "https://learn.microsoft.com/azure/virtual-desktop/app-attach-partner-solutions",
+      "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
+      "read": "2026-12-24",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "migration",
+        "app-delivery"
+      ],
+      "claims": [
+        {
+          "id": "approved-app-attach-partners",
+          "says": "Liquidware FlexApp, Numecent Cloudpager, and Omnissa App Volumes are approved partner application delivery solutions integrated with AVD App Attach.",
+          "kind": "published"
+        },
+        {
+          "id": "control-plane-and-named-pipe-integration",
+          "says": "Partner App Attach integrations require Desktop Virtualization App Attach Contributor RBAC for proxy objects and a host agent receiving signed CMS entitlements over a named pipe from RDAgentBootLoader.exe.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "avd-authentication",
       "title": "Supported identities and authentication methods for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/authentication",
@@ -1281,6 +1308,11 @@
         {
           "id": "in-session-passwordless",
           "says": "In-session passwordless sign-in redirects WebAuthn requests to the local device on supported builds and is turned off with the WebAuthn redirection RDP property.",
+          "kind": "published"
+        },
+        {
+          "id": "no-cross-cloud-b2b",
+          "says": "External identity access to AVD does not support cross-cloud invites; invited Entra users must reside in the same Azure cloud.",
           "kind": "published"
         }
       ]
@@ -2447,6 +2479,11 @@
           "id": "eligible-windows-client-skus",
           "says": "Eligible internal Windows 10 and 11 Enterprise AVD licenses are Microsoft 365 E3, E5, A3, A5, F3, Business Premium, Student Use Benefit, Windows Enterprise E3 or E5, Windows Education A3 or A5, and Windows VDA per user; Microsoft 365 F1 is not listed as eligible on its own.",
           "kind": "published"
+        },
+        {
+          "id": "mto-license-per-tenant",
+          "says": "In a multitenant organization, AVD licenses assigned in one tenant do not confer AVD access rights in another tenant; each target tenant requires user licensing.",
+          "kind": "published"
         }
       ]
     },
@@ -2564,6 +2601,38 @@
         {
           "id": "all-apps-conflicts",
           "says": "Policies on all cloud apps also hit AVD; check them for device compliance (which Entra joined hosts may not meet), location rules (the IP differs between the two apps) and blocks on the Windows 365 app that Windows App also signs in to.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "avd-move-resources",
+      "title": "Move Azure Virtual Desktop resources between regions",
+      "url": "https://learn.microsoft.com/azure/virtual-desktop/move-resources",
+      "pin": "Learn git_commit_id ec0c680142f45947b0691d842131822e8708beac, updated_at 2025-06-25",
+      "read": "2026-12-24",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "migration",
+        "reliability"
+      ],
+      "claims": [
+        {
+          "id": "no-arm-resource-move",
+          "says": "Moving AVD resources between regions does not perform an ARM resource move; operators export a template, delete originals, and redeploy.",
+          "kind": "published"
+        },
+        {
+          "id": "session-hosts-must-recreate",
+          "says": "Existing session hosts attached to a moved host pool stop working and must be recreated in the target region.",
+          "kind": "published"
+        },
+        {
+          "id": "move-as-a-set",
+          "says": "A host pool, its application groups, workspaces, and assigned scaling plans must move together and remain in the same region.",
           "kind": "published"
         }
       ]
@@ -4021,6 +4090,44 @@
         {
           "id": "msrc-stop-and-report",
           "says": "Discovering a vulnerability in Microsoft online services requires stopping post-exploit activity immediately and reporting through MSRC.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "azure-sub-tenant-transfer",
+      "title": "Transfer an Azure subscription to a different Microsoft Entra directory",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/transfer-subscription",
+      "pin": "Learn git_commit_id d9cecb42b2ece3013e83d668c0de34bdaf1e245e, updated_at 2026-12-18",
+      "read": "2026-12-24",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "migration",
+        "governance",
+        "identity"
+      ],
+      "claims": [
+        {
+          "id": "csp-unsupported",
+          "says": "Transferring an Azure subscription to a different Microsoft Entra directory is not supported for Cloud Solution Provider (CSP) subscriptions.",
+          "kind": "published"
+        },
+        {
+          "id": "rbac-and-mi-break",
+          "says": "Transferring a subscription to another Entra directory permanently deletes all RBAC role assignments and custom roles and breaks system-assigned and user-assigned managed identities.",
+          "kind": "published"
+        },
+        {
+          "id": "keyvault-and-files-impact",
+          "says": "Directory transfer requires updating Key Vault tenant bindings (with unrecoverable risk for active CMK dependencies), recreating Azure Files ACLs, and disabling and re-enabling Entra Kerberos.",
+          "kind": "published"
+        },
+        {
+          "id": "entra-ds-not-transferable",
+          "says": "Microsoft Entra Domain Services managed domains cannot be transferred to a different Entra directory.",
           "kind": "published"
         }
       ]
@@ -6230,6 +6337,16 @@
           "id": "host-settings",
           "says": "Each host needs cloud Kerberos ticket retrieval turned on and credential keys loaded from the profile, set in the image, Intune or Group Policy.",
           "kind": "published"
+        },
+        {
+          "id": "kerberos-rc4-to-aes-sha1",
+          "says": "Starting with the April 2026 Windows Server update, default Kerberos encryption changes from RC4 to AES-SHA1, requiring SMB profile shares to upgrade to AES-SHA1.",
+          "kind": "published"
+        },
+        {
+          "id": "cloud-only-commercial-only",
+          "says": "Azure Files Entra Kerberos supports hybrid identities in Commercial, US Government, and 21Vianet, but cloud-only and external identities are supported in Commercial cloud only.",
+          "kind": "published"
         }
       ]
     },
@@ -6813,6 +6930,11 @@
         {
           "id": "personal-cleanup-rules",
           "says": "Deleting a personal VM leaves its Intune device record, which the tenant's device cleanup rules remove.",
+          "kind": "published"
+        },
+        {
+          "id": "no-cloning-enrolled-devices",
+          "says": "Intune does not support cloning already-enrolled physical or virtual devices because replicated enrollment and identity tokens break sync.",
           "kind": "published"
         }
       ]
@@ -10553,6 +10675,38 @@
       ]
     },
     {
+      "id": "win365-migration-api",
+      "title": "Migration to Windows 365 (Migration API)",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/migration-to-windows365",
+      "pin": "Learn git_commit_id f5d60b87978dc12f91b478c4c441f3f7670662cf, updated_at 2025-10-21",
+      "read": "2026-12-24",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "migration",
+        "intune"
+      ],
+      "claims": [
+        {
+          "id": "vhd-snapshot-only-constraints",
+          "says": "Windows 365 Migration API requires fixed-format VHD snapshots of deallocated Gen2 Azure VMs with OS disk only, healthy Azure VM agent, and all third-party agents uninstalled.",
+          "kind": "published"
+        },
+        {
+          "id": "commercial-enterprise-no-cross-tenant",
+          "says": "Windows 365 Migration API supports Enterprise Cloud PCs in Commercial cloud only initially, disallows cross-tenant storage access, and allows one imported VHD per user at a time.",
+          "kind": "published"
+        },
+        {
+          "id": "graph-api-no-intune-ux",
+          "says": "Snapshot-based provisioning is enforced through Microsoft Graph API with no Intune admin UI and requires partner or custom orchestration.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "win365-operations-guide",
       "title": "Windows 365 operations guide (daily ownership, cadences, runbook templates)",
       "url": "https://learn.microsoft.com/windows-365/enterprise/windows-365-operations-guide",
@@ -10897,6 +11051,16 @@
         {
           "id": "fslogix-preinstalled",
           "says": "FSLogix comes preinstalled on the multi-session marketplace images, and FSLogix profile containers are recommended for non-persistent hosts.",
+          "kind": "published"
+        },
+        {
+          "id": "approved-providers-only",
+          "says": "Production use of Windows Enterprise multi-session is permitted only through Microsoft AVD or Approved Providers Citrix and Omnissa.",
+          "kind": "published"
+        },
+        {
+          "id": "no-inplace-sku-upgrade",
+          "says": "Existing Windows Pro or Enterprise VMs cannot be upgraded in place to Windows Enterprise multi-session.",
           "kind": "published"
         }
       ]
@@ -11958,6 +12122,10 @@
     {
       "id": "migration-readiness",
       "title": "migration readiness and profile transition paths"
+    },
+    {
+      "id": "migration-scenarios",
+      "title": "composable migration scenarios across platforms, clouds, and control planes"
     },
     {
       "id": "monitoring-scope",

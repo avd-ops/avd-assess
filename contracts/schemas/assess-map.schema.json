@@ -262,6 +262,56 @@
           }
         }
       }
+    },
+    "migrationScenarios": {
+      "type": "object",
+      "description": "Composable migration scenario axes, deterministic rules, and curated starter archetypes generated from migration-scenarios.yaml (methods/migration.md, gap:migration-scenarios). Optional and additive.",
+      "properties": {
+        "description": {"type": "string"},
+        "axes": {"type": "object"},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "when", "kind", "waivable", "effect", "claims", "summary", "positiveFixture", "negativeFixture"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "when": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "object"}},
+              "kind": {"enum": ["infeasible", "ineligible", "mandatory-requirement", "disposition-force", "profile-constraint"]},
+              "waivable": {"type": "boolean"},
+              "effect": {"type": "object"},
+              "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cite"}},
+              "summary": {"type": "string"},
+              "positiveFixture": {"type": "object"},
+              "negativeFixture": {"type": "object"}
+            }
+          }
+        },
+        "archetypes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "maturity", "coordinates", "defaultDisposition", "allowedProfilePaths", "requiredDiscoveryInputs", "cutoverAndPonrGates", "matchingRuleIds", "claims", "summary"],
+            "properties": {
+              "id": {"$ref": "#/$defs/slug"},
+              "deprecated": {"$ref": "#/$defs/deprecated"},
+              "title": {"type": "string"},
+              "maturity": {"enum": ["seed", "validated", "empirical"]},
+              "coordinates": {"type": "object"},
+              "defaultDisposition": {"$ref": "#/$defs/slug"},
+              "allowedProfilePaths": {"type": "array", "items": {"$ref": "#/$defs/slug"}},
+              "requiredDiscoveryInputs": {"type": "array", "items": {"type": "string"}},
+              "cutoverAndPonrGates": {"type": "array", "items": {"type": "string"}},
+              "matchingRuleIds": {"type": "array", "items": {"$ref": "#/$defs/slug"}},
+              "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cite"}},
+              "summary": {"type": "string"},
+              "notes": {"type": "string"}
+            }
+          }
+        },
+        "extensions": {"type": "object"}
+      }
     }
   }
 }

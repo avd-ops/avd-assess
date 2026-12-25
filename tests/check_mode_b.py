@@ -80,6 +80,53 @@ check(mod.classify_gate2_disposition(c28_ex["sourcePools"][0]) == "side-by-side-
 check(mod.classify_gate3_profile_path(entra_pool, profile_size_gib=0.5) == "path-1-fresh-kfm", "Gate 3 fresh KFM failed")
 check(mod.classify_gate3_profile_path(entra_pool, profile_size_gib=30.0) == "path-2-azcopy-sid-guard", "Gate 3 azcopy failed")
 check(mod.classify_gate3_profile_path(c28_ex["sourcePools"][0]) == "path-3-profile-transform", "Gate 3 transform failed")
+check(
+    mod.classify_gate3_profile_path({**entra_pool, "platform": "aws-workspaces", "profileFormat": "aws-fsx-smb"})
+    == "path-4-cross-cloud-smb-sync",
+    "Gate 3 path-4 cross-cloud SMB sync failed",
+)
+check(
+    mod.classify_gate3_profile_path({**entra_pool, "platform": "windows-365", "profileFormat": "cloudpc-local"})
+    == "path-5-cloudpc-intune-reset",
+    "Gate 3 path-5 cloudpc-local failed",
+)
+check(
+    mod.classify_gate3_profile_path({**entra_pool, "shiftBasedFrontline": True})
+    == "path-5-cloudpc-intune-reset",
+    "Gate 3 path-5 shiftBasedFrontline failed",
+)
+
+# 2b. Expanded C28 platforms and optional fields validate and compile into schema-valid C29
+for plat, pfmt in (
+    ("physical-pc", "local-only"),
+    ("aws-workspaces", "aws-fsx-smb"),
+    ("windows-365", "cloudpc-local"),
+    ("avd-managed", "fslogix-vhdx"),
+    ("avd-brokered", "vdi-container"),
+):
+    ext_inv = {
+        "schema": "avd-source-inventory/v1",
+        "estate": "est-3fa2c1d0",
+        "generatedUtc": "2026-12-24T12:00:00Z",
+        "producer": {"name": "test", "version": "1.0.0"},
+        "sourcePools": [
+            {
+                **entra_pool,
+                "platform": plat,
+                "profileFormat": pfmt,
+                "compatibleWithLandingZoneInPlace": False,
+                "sourceCloud": "other-cloud" if plat == "aws-workspaces" else "commercial",
+                "sourceControlPlane": "third-party-broker" if plat == "avd-brokered" else "management-overlay" if plat == "avd-managed" else "native-avd",
+                "onPremDataSovereigntyRequired": False,
+                "localHardwareLatencyMsP95": 18.5,
+                "shiftBasedFrontline": plat == "windows-365",
+                "requiresAdDs": False,
+            }
+        ],
+    }
+    check(c28_val.is_valid(ext_inv), f"expanded C28 invalid for {plat}: {[e.message for e in c28_val.iter_errors(ext_inv)]}")
+    ext_plan = mod.compile_wave_plan(ext_inv, "eng-2026-12-a1b2", "2026-12-24T12:00:00Z")
+    check(c29_val.is_valid(ext_plan), f"compiled C29 invalid for {plat}: {[e.message for e in c29_val.iter_errors(ext_plan)]}")
 
 # Pooled KFM warning emitted when path-1 selected on pooled pool
 kfm_inv = {
