@@ -5,6 +5,7 @@ pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2
 read: 2026-12-21
 license: Microsoft Learn content (link only)
 areas: [assessment, collection]
+clouds: [commercial, usgov]
 notes: "The lists themselves stay on Learn: cite the claim and read the page at the pin, never copy the tables."
 claims:
   - id: blocking-unsupported

@@ -6,6 +6,7 @@ read: 2026-12-21
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [governance, security-posture, networking-azure, capacity]
+clouds: [usgov]
 notes: Microsoft's overview and requirements for deploying Azure Virtual Desktop in Azure US Government (AzureUSGovernment) and Microsoft 365 GCC High.
 claims:
   - id: usgov-regions

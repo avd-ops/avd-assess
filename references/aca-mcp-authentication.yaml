@@ -6,11 +6,11 @@ read: 2026-12-23
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [monitoring, diagnostics, security-posture]
-notes: "Built-in Azure Container Apps authentication (authConfigs@2024-03-01) validating Microsoft Entra ID v2 Bearer tokens in front of a hosted Streamable HTTP MCP server, plus separation of delegated scopes between interactive harnesses and human Workbench callers."
+notes: "Authentication models for MCP servers hosted on Azure Container Apps, distinguishing standalone container apps using Microsoft Entra ID Bearer tokens from dynamic sessions using API key headers. For the authConfigs@2024-03-01 schema properties and forwarded identity headers, see ref:aca-auth-configs#easy-auth-return401-tokenstore and ref:aca-authentication#client-principal-headers."
 claims:
   - id: easy-auth-bearer-return401
-    says: "Built-in ACA authentication (`authConfigs@2024-03-01`) with `unauthenticatedClientAction: Return401`, Entra ID `openIdIssuer` v2.0, `allowedAudiences`, and `tokenStore.enabled: false` validates Entra v2 Bearer JWTs without client secrets or federated credentials and injects verified claims into `X-MS-CLIENT-PRINCIPAL`."
+    says: "Standalone Container Apps MCP servers use built-in Microsoft Entra ID authentication to validate Bearer tokens at the platform edge, distinct from the x-ms-apikey header used by dynamic sessions MCP servers."
     kind: published
   - id: entra-v2-delegated-scopes
-    says: "Interactive MCP harness clients should receive least-privilege delegated scopes (`Mcp.Tools.Harness.Read`, `Mcp.Tools.Harness.Propose`) strictly separated from human read/write scopes (`Mcp.Tools.ReadWrite`)."
+    says: "Automated MCP harness clients should receive least-privilege read/propose delegated scopes strictly separated from human read/write scopes."
     kind: guidance

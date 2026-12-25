@@ -34,7 +34,7 @@ PROFILE = "avd-assess-bundle/v1"
 # What goes in the bundle (section 4.1), as patterns over the commit's tracked paths. '*' stays within
 # a folder; '**' crosses folders.
 INCLUDE = [
-    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json", "routing.json",
+    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json", "endpoints-usgov.json", "routing.json",
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
@@ -44,6 +44,7 @@ INCLUDE = [
     "methods/*.md", "gaps/*.md", "recipes/*.md", "docs/math-spec.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
     "tools/ingest_pin_status.py", "tools/c36_validators.py", "tools/verify_sot_claims.py", "tools/verify_math.py",
+    "tools/assess_query.py",
     "interrogation-pack.json", "interrogation-pack.sha256",
     "tests/fixtures/math/golden-vectors.json",
     "tests/fixtures/interrogation/interrogation-jcs-vectors.json",
@@ -70,6 +71,7 @@ DOCUMENTS = {
     "security-review.json": ("security-review", ["/areas/*/id", "/areas/*/claims/*/id", "/operator/*/id",
                                                  "/checklist/*/id", "/gaps/*/id"]),
     "endpoints.json": ("endpoints", ["/lists/*/id", "/endpoints/*/id"]),
+    "endpoints-usgov.json": ("endpoints-usgov", ["/lists/*/id", "/endpoints/*/id"]),
     "routing.json": ("routing", ["/routes/*/id"]),
     "contracts/fact-register.json": ("fact-register", ["/facts/*/id", "/decisions/*/id"]),
     "contracts/run-use-cases.json": ("run-use-cases", ["/useCases/*/id"]),

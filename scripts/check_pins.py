@@ -520,6 +520,55 @@ def bounded_archive_sweep(
     return rows, failed, stats
 
 
+def filter_report_results(refs, head_results):
+    """Split head pin-check results for human drift reports, skipping deprecated refs from alerts and errors.
+
+    Deprecated refs remain tracked in avd-assess-pin-status/v1 via build_pin_status(); this helper only
+    keeps deleted/deprecated sources out of active drift alerts and the Could not check section.
+    """
+    learn, gh, ref_failures = [], [], []
+    deprecated_skipped = 0
+    for r in refs:
+        if not is_eligible_pinned_ref(r):
+            continue
+        if r.get("deprecated"):
+            deprecated_skipped += 1
+            continue
+        res = head_results.get(r["id"], {})
+        status = res.get("status")
+        kind = _pin_kind(r)
+        if status == "drifted":
+            if kind == "learn":
+                learn.append(res["row"])
+            elif kind == "github":
+                gh.append(res["row"])
+        elif status == "unavailable":
+            ref_failures.append(
+                {
+                    "id": r["id"],
+                    "category": res.get("failureCategory") or "unavailable_source",
+                    "detail": res.get("error", f"{r['id']}: unavailable"),
+                }
+            )
+    return learn, gh, ref_failures, deprecated_skipped
+
+
+def collapse_archive_failures(arch_failed, archive_stats):
+    """Collapse repeated Wayback failures into one summary line when the circuit breaker trips."""
+    if not arch_failed:
+        return []
+    if archive_stats.get("stopReason") == "consecutive_failures":
+        last_detail = arch_failed[-1]
+        if len(last_detail) > 160:
+            last_detail = last_detail[:157] + "..."
+        summary = (
+            f"archive sweep stopped on consecutive failures ({len(arch_failed)} total failure(s), "
+            f"{archive_stats.get('skipped', 0)} deferred; last: {last_detail})"
+        )
+        return [summary]
+    return list(arch_failed)
+
+
 def run(fn, refs):
     rows, failed = [], []
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -602,17 +651,7 @@ def main():
     out = ["# Pin drift report", ""]
     items = 0
 
-    learn = [head_results[r["id"]]["row"] for r in refs if _pin_kind(r) == "learn" and head_results.get(r["id"], {}).get("status") == "drifted"]
-    gh = [head_results[r["id"]]["row"] for r in refs if _pin_kind(r) == "github" and head_results.get(r["id"], {}).get("status") == "drifted"]
-    ref_failures = [
-        {
-            "id": r["id"],
-            "category": head_results[r["id"]]["failureCategory"] or "unavailable_source",
-            "detail": head_results[r["id"]]["error"],
-        }
-        for r in refs
-        if is_eligible_pinned_ref(r) and head_results.get(r["id"], {}).get("status") == "unavailable"
-    ]
+    learn, gh, ref_failures, deprecated_skipped = filter_report_results(refs, head_results)
 
     out += [f"## Learn pages whose commit moved ({len(learn)})", ""]
     out += (["| Reference | Pinned | Live | Claims to re-read | Page |", "|---|---|---|---|---|"] + learn) if learn else ["None."]
@@ -621,6 +660,13 @@ def main():
     out += [f"## GitHub sources whose pinned path is gone at the default branch ({len(gh)})", ""]
     out += (["| Reference | Path | Repo |", "|---|---|---|"] + gh) if gh else ["None."]
     out.append("")
+
+    if deprecated_skipped:
+        note = (
+            f"Note: skipped {deprecated_skipped} deprecated reference(s) from active drift alerts "
+            "and Could not check errors (still tracked in pin-status)."
+        )
+        out += [note, ""]
 
     lz_payload = {"commit": "", "url": "", "newParams": [], "removedParams": []}
     try:
@@ -671,7 +717,7 @@ def main():
             budget_seconds=arch_budget,
             max_consecutive_failures=arch_max_fail,
         )
-        aux_failures += arch_failed
+        aux_failures += collapse_archive_failures(arch_failed, archive_stats)
         if archive_stats["skipped"] > 0:
             out.append(
                 f"Checked {archive_stats['checked']} of {archive_stats['totalUnarchived']} "
@@ -724,6 +770,7 @@ def main():
             "auxFailures": aux_failures,
             "sweepStats": sweep_stats,
             "archiveSweep": archive_stats,
+            "deprecatedSkippedCount": deprecated_skipped,
             "failures": failures,
         }
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(

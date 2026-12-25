@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [intune, networking-azure]
+clouds: [usgov]
 notes: Microsoft Intune GCC High and DoD portal (intune.microsoft.us) and Microsoft Graph US Government endpoint (graph.microsoft.us) requirements for managing AVD session hosts and Cloud PCs.
 claims:
   - id: graph-usgov-endpoint

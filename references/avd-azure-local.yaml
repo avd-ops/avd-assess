@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [hybrid, networking-azure]
+clouds: [commercial, usgov]
 notes: "Covers AVD on Azure Local host pool separation, supported operating systems, Connected Machine agent requirement, three-part billing, and profile storage."
 claims:
   - id: no-mixed-pools

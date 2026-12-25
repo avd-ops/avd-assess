@@ -135,7 +135,7 @@ syn_cb = {
         },
         "usgov": {
             "win365RequiresAnc": ["ref:pub-ref#c-pub"],
-            "win365Frontline": ["ref:pub-ref#c-pub"],
+            "multimediaRedirection": ["ref:pub-ref#c-pub"],
         },
     },
 }
@@ -289,8 +289,8 @@ expect(v_neg_bad["verdict"] == "unchecked" and "negative-claim-unverified" in v_
 v_neg_ok = vsc.verify_claim(
     {
         "claim_type": "negative_claim", "consequence": "advisory",
-        "sot_citations": ["c26:usgov.win365Frontline", "obs:obs-disagrees-usgov"],
-        "c26_assertion": {"cloud": "usgov", "capability": "win365Frontline", "asserted_bool": False},
+        "sot_citations": ["c26:usgov.multimediaRedirection", "obs:obs-disagrees-usgov"],
+        "c26_assertion": {"cloud": "usgov", "capability": "multimediaRedirection", "asserted_bool": False},
     },
     "usgov", syn_index, syn_ce, syn_cb, fresh_status=fresh_ok,
 )

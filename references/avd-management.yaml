@@ -6,6 +6,7 @@ read: 2026-10-21
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [governance, intune]
+clouds: [commercial, usgov]
 claims:
   - id: intune-recommended
     says: Microsoft recommends Intune to manage AVD session hosts; it manages Entra joined and hybrid joined hosts, device and user configuration on multi-session included.
