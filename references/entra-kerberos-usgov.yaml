@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [identity, profiles]
+clouds: [usgov]
 notes: Entra Kerberos configuration and sovereign endpoints (login.microsoftonline.us, graph.microsoft.us) for Azure Files profile containers in Azure US Government. This pinned URL covers AD DS enablement (noting AzureUSGovernment sign-in); see ref:files-entra-kerberos for Entra Kerberos setup (cloud-only identities remain public cloud only).
 claims:
   - id: usgov-kerberos-endpoints

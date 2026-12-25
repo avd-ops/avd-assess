@@ -1,0 +1,13 @@
+id: aca-auth-configs
+title: Microsoft.App/containerApps/authConfigs (2024-03-01) template reference
+url: https://learn.microsoft.com/en-us/azure/templates/microsoft.app/2024-03-01/containerapps/authconfigs
+pin: "Learn git_commit_id 34186641da814105fd2729b572f9fe866f2cc961, updated_at 2026-10-20"
+read: 2026-12-25
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [monitoring, diagnostics, security-posture]
+notes: "ARM/Bicep/Terraform schema for Azure Container Apps built-in authentication (authConfigs@2024-03-01). Companion to ref:aca-authentication#client-principal-headers and ref:aca-mcp-authentication#easy-auth-bearer-return401."
+claims:
+  - id: easy-auth-return401-tokenstore
+    says: "Microsoft.App/containerApps/authConfigs@2024-03-01 defines globalValidation.unauthenticatedClientAction (including Return401), identityProviders.azureActiveDirectory.validation (including openIdIssuer and allowedAudiences), and login.tokenStore.enabled."
+    kind: published

@@ -116,7 +116,8 @@
     },
     "cloud": {
       "enum": [
-        "azure-public"
+        "azure-public",
+        "azure-usgov"
       ],
       "description": "One map per cloud; other clouds are an extension point."
     },

@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [governance, networking-azure]
+clouds: [usgov]
 notes: Sovereign BAP and Dataverse endpoints (gov.api.bap.microsoft.us, high.api.bap.microsoft.us, *.crm9.dynamics.com) and connector availability in US Government clouds.
 claims:
   - id: usgov-bap-dataverse-endpoints

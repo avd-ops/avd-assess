@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [governance, security-posture]
+clouds: [usgov]
 notes: Verified live 2026-12-22 for ADR 0061 sovereign-enclave environment gate; AVD is GA in Azure Government Secret (DoD IL6), an air-gapped cloud outside public portal reach.
 claims:
   - id: avd-ga-gov-and-secret

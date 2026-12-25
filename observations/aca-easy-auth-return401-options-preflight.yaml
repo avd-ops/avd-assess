@@ -1,5 +1,5 @@
 id: aca-easy-auth-return401-options-preflight
-claim: ref:aca-mcp-authentication#easy-auth-bearer-return401
+claim: ref:aca-auth-configs#easy-auth-return401-tokenstore
 verdict: extends
 evidenceKind: operational
 replication: single

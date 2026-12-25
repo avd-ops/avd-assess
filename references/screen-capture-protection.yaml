@@ -5,6 +5,7 @@ pin: "Learn git_commit_id bad64e5f793350a66f4b99c18ea0f7c0968cbc70, updated_at 2
 read: 2026-10-20
 license: Microsoft Learn content (link only)
 areas: [assessment]
+clouds: [commercial, usgov]
 notes: The setting lives on the session host (Intune or Group Policy), with Intune MAM and Conditional Access for mobile and web clients. It isn't visible from the control plane.
 claims:
   - id: host-policy
