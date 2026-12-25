@@ -1,8 +1,8 @@
 id: rdp-printer-redirection
 title: Configure printer redirection over the Remote Desktop Protocol
 url: https://learn.microsoft.com/azure/virtual-desktop/redirection-configure-printers
-pin: "Learn git_commit_id bd89aaafddced43fb195f25fc927a1eecaa75ec2, updated_at 2026-12-18"
-read: 2026-12-22
+pin: "Learn git_commit_id a8ba69719e43e1fa71868ed458352bb79eb39753, updated_at 2026-12-22"
+read: 2026-12-25
 license: Microsoft Learn content (link only)
 areas: [assessment]
 pillars: [endpoints]
@@ -14,7 +14,7 @@ claims:
     says: Redirection uses the Remote Desktop Easy Print driver, so no printer drivers go on session hosts; the driver must be on the local device.
     kind: published
   - id: enable-on-hosts-control-on-pool
-    says: Enable printer redirection on session hosts through Intune or Group Policy, then control it with the host pool RDP properties.
+    says: Enable printer redirection on session hosts through Intune or Group Policy, then control it with the host pool Direct Stream (RDP) properties.
     kind: guidance
   - id: universal-print-alternative
     says: Universal Print is the documented alternative to redirecting local printers.

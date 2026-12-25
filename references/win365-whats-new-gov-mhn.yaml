@@ -1,0 +1,14 @@
+id: win365-whats-new-gov-mhn
+title: What is new in Windows 365 Enterprise and Windows 365 Flex
+url: https://learn.microsoft.com/windows-365/enterprise/whats-new
+pin: "Learn git_commit_id a8ba69719e43e1fa71868ed458352bb79eb39753, updated_at 2026-12-22"
+read: 2026-12-25
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [intune, networking-azure, capacity]
+clouds: [usgov]
+notes: Release notes documenting Windows 365 Government Microsoft Hosted Network (MHN) multi-region selection and US Gov Texas availability for GCC and GCC High.
+claims:
+  - id: gcch-mhn-multi-region
+    says: As of March 2026, Windows 365 Government supports Microsoft Hosted Network (MHN) with multi-region selection for both GCC and GCC High alongside US Gov Texas region availability.
+    kind: published

@@ -1,0 +1,23 @@
+id: win365-gov-requirements
+title: Requirements for Windows 365 (including Windows 365 Government)
+url: https://learn.microsoft.com/windows-365/enterprise/requirements
+pin: "Learn git_commit_id 86ad7dff1efc212b09e59e501b123c85dc17b3f6, updated_at 2026-10-15"
+read: 2026-12-25
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [intune, networking-azure, capacity]
+clouds: [commercial, usgov]
+notes: Azure subscription requirements, Microsoft Hosted Network behavior, and supported Azure regions for Windows 365 Enterprise, Flex (formerly Frontline), and Government.
+claims:
+  - id: mhn-no-azure-sub-required
+    clouds: [commercial, usgov]
+    says: Microsoft Entra joined Cloud PCs on a Microsoft Hosted Network require no Azure subscription; Windows 365 Government applies Enterprise requirements and requires an Azure Government subscription only for hybrid join, customer-provided networks (ANC), or custom images.
+    kind: published
+  - id: gcc-gcch-regions-enterprise-flex-dedicated
+    clouds: [usgov]
+    says: For GCC and GCC High, Windows 365 Enterprise and Windows 365 Flex in Dedicated mode support provisioning in Azure Government regions US Gov Arizona, US Gov Virginia, and US Gov Texas.
+    kind: published
+  - id: flex-shared-single-region
+    clouds: [commercial]
+    says: Windows 365 Flex in Shared mode requires selecting one Azure region rather than multi-region selection and is not listed in the Windows 365 Government GCC or GCC High region table.
+    kind: published
