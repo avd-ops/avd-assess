@@ -10752,7 +10752,7 @@
           "says": "Superseded inaccurate claim that Windows 365 Government required an Azure Network Connection (ANC) and lacked Microsoft Hosted Network (MHN) and Frontline/Flex support; see win365-gov-requirements and win365-whats-new-gov-mhn for current GCC High parity.",
           "kind": "published",
           "deprecated": {
-            "since": "5.4.0",
+            "since": "5.5.0",
             "replacedBy": "ref:win365-gov-requirements#mhn-no-azure-sub-required"
           }
         },

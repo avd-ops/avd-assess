@@ -10,7 +10,7 @@ clouds: [usgov]
 notes: GCC tenant mapping guidance for optional custom images and Azure Network Connections (ANC); explicitly does not apply to GCC High. See win365-gov-overview, win365-gov-requirements, and win365-whats-new-gov-mhn for current GCC High MHN and Flex parity.
 claims:
   - id: anc-required-no-mhn
-    deprecated: {since: "5.4.0", replacedBy: "ref:win365-gov-requirements#mhn-no-azure-sub-required"}
+    deprecated: {since: "5.5.0", replacedBy: "ref:win365-gov-requirements#mhn-no-azure-sub-required"}
     says: Superseded inaccurate claim that Windows 365 Government required an Azure Network Connection (ANC) and lacked Microsoft Hosted Network (MHN) and Frontline/Flex support; see win365-gov-requirements and win365-whats-new-gov-mhn for current GCC High parity.
     kind: published
   - id: gcc-mhn-default-optional-anc
