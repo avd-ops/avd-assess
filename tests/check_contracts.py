@@ -26,6 +26,7 @@ EXAMPLES = {
     "examples/assess/map.example.json": "assess-map.schema.json",
     "examples/assess/predicates.example.json": "assess-predicates.schema.json",
     "examples/assess/endpoints.example.json": "assess-endpoints.schema.json",
+    "examples/assess/routing.example.json": "assess-routing.schema.json",
     "examples/assess/intake.example.json": "intake.schema.json",
     "examples/assess/intake-v2.example.json": "intake-v2.schema.json",
     "examples/assess/design-philosophy.example.json": "design-philosophy.schema.json",

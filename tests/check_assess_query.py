@@ -201,8 +201,11 @@ class TestAssessQueryRoutingAndCli(unittest.TestCase):
         for ep in edata["endpoints"]:
             self.assertIn("browser", ep.get("probeFrom") or [])
 
-        r = _run_cli("endpoints", "--cloud", "azure-usgov")
-        self.assertEqual(r.returncode, 1)
+        r = _run_cli("--json", "endpoints", "--cloud", "azure-usgov")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ugdata = json.loads(r.stdout)
+        self.assertEqual(ugdata["cloud"], "azure-usgov")
+        self.assertGreaterEqual(ugdata["count"], 1)
 
         r = _run_cli("--json", "observations", "--verdict", "extends")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -252,9 +255,11 @@ class TestAssessQueryRoutingAndCli(unittest.TestCase):
                 r = _run_cli("--bundle", str(bundle), *sub_args, isolated=True)
                 self.assertEqual(r.returncode, 0, f"{sub_args}: {r.stderr}")
 
-            # routing.yaml is not bundled, so route fails cleanly on bundle.
-            r = _run_cli("--bundle", str(bundle), "route", "rdp shortpath", isolated=True)
-            self.assertEqual(r.returncode, 1)
+            # routing.json is bundled, so route succeeds cleanly on bundle.
+            r = _run_cli("--bundle", str(bundle), "--json", "route", "rdp shortpath", isolated=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            route_data = json.loads(r.stdout)
+            self.assertEqual(route_data["route"]["id"], "network-and-rdp-shortpath")
 
             # Tamper one byte in endpoints.json and confirm fail-closed for verify, query, and MCP.
             ep_path = bundle / "endpoints.json"
@@ -283,7 +288,7 @@ class TestAssessQueryRoutingAndCli(unittest.TestCase):
             self.assertEqual(mcp_tampered.stdout, b"")
             self.assertIn(b"RESULT FAIL", mcp_tampered.stderr)
 
-            # Restore clean bundle and verify MCP resources/read on missing routing returns -32002.
+            # Restore clean bundle and verify MCP resources/read on bundled routing succeeds.
             raw[idx] = ord(" ")
             ep_path.write_bytes(bytes(raw))
             req = json.dumps({
@@ -301,7 +306,11 @@ class TestAssessQueryRoutingAndCli(unittest.TestCase):
             )
             self.assertEqual(mcp_clean.returncode, 0, mcp_clean.stderr)
             resp = json.loads(mcp_clean.stdout.decode("utf-8").strip())
-            self.assertEqual(resp["error"]["code"], -32002)
+            self.assertIn("result", resp)
+            contents = resp["result"]["contents"]
+            self.assertEqual(contents[0]["uri"], "avd-assess://routing")
+            routing_doc = json.loads(contents[0]["text"])
+            self.assertEqual(routing_doc["schema"], "avd-assess-routing/v1")
 
 
 class TestAssessQueryMcp(unittest.TestCase):

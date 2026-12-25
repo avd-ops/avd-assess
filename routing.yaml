@@ -310,3 +310,493 @@ routes:
       - tests/check_migration_scenarios.py
       - tests/check_mode_b.py
       - scripts/check_routing.py
+
+  - id: fslogix-profiles-and-storage
+    intent: Configure FSLogix profile containers, Azure Files, Azure NetApp Files, SMB security, and storage redundancy
+    keywords: [fslogix, profile container, profile containers, azure files, netapp, anf, smb, multichannel, vhd, vhdx, cloud cache, storage redundancy]
+    position_files:
+      - methods/reliability.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:fslogix-prerequisites
+      - ref:fslogix-settings-reference
+      - ref:fslogix-azure-files
+      - ref:fslogix-storage-options
+      - ref:fslogix-container-types
+      - ref:anf-fslogix
+      - ref:azure-files-smb
+      - ref:files-redundancy
+      - obs:fslogix-av-exclusions-applied
+      - obs:smb-channel-aes128-gcm-needed
+      - gap:triage-profile-failed
+    method_checks:
+      - asm-files-smb-gcm
+      - asm-files-smb-multichannel
+      - asm-files-private-endpoint
+      - asm-files-zone-redundant
+      - asm-files-backup-protected
+    recipes:
+      - recipes/triage-symptom-to-sot.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: gpu-and-graphics-workloads
+    intent: Size and validate GPU-accelerated session hosts, graphics encoding, Chroma 4:4:4, and retired GPU SKU gates
+    keywords: [gpu, graphics, nvads, ncad, nvidia, encoding, chroma, "4:4:4", grid, cad, gis, acceleration, gpu driver, retired gpu]
+    position_files:
+      - methods/remote-protocols.md
+      - methods/targets-benchmarks.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/gpu-skus.json
+      - use-cases.yaml
+    sot_references:
+      - ref:avd-gpu-acceleration
+      - ref:avd-gis-workload-example
+      - ref:graphics-encoding
+      - ref:graphics-chroma-444
+      - gap:workload-benchmark
+    method_checks:
+      - asm-gpu-driver-extension
+      - asm-gpu-graphics-diagnostics
+      - asm-gpu-grid-session-cap
+      - asm-gpu-no-compute-skus
+      - asm-gpu-no-retired-skus
+    recipes:
+      - recipes/rightsize-host-pool.md
+    gateway_checks:
+      - tests/check_use_cases.py
+      - scripts/check_routing.py
+
+  - id: azure-local-and-hybrid-avd
+    intent: Assess Azure Local, hybrid deployments, Arc-enabled servers, and disconnected edge AVD topologies
+    keywords: [azure local, azure-local, hybrid, arc, disconnected, edge, on-premises, on-prem, stack hci, local workload, hybrid deploy]
+    position_files:
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/cloud-environments.json
+    sot_references:
+      - ref:avd-azure-local
+      - ref:avd-azure-local-workload
+      - ref:azure-local-disconnected
+      - ref:avd-hybrid-overview
+      - ref:avd-hybrid-deploy
+      - ref:arc-servers-overview
+      - ref:arc-servers-run-command
+      - gap:hybrid-scope
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+      - asm-pooled-host-redundancy
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: app-attach-and-msix
+    intent: Evaluate app attach, MSIX packaging, RemoteApp publishing, and third-party application delivery integration
+    keywords: [app attach, app-attach, msix, remoteapp, app layering, application delivery, msix image, app attach partners, streaming]
+    position_files:
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:app-attach
+      - ref:app-attach-setup
+      - ref:app-attach-msix-image
+      - ref:avd-app-attach-partners
+      - ref:remoteapp-publish
+      - gap:app-delivery-scope
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+      - asm-image-replicated
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: image-management-and-updates
+    intent: Manage golden images, Azure Compute Gallery replication, custom image templates, session host updates, WDOT, and Autopatch
+    keywords: [golden image, custom image, compute gallery, image replication, image template, wdot, autopatch, session host update, patchmode, image management, language pack]
+    position_files:
+      - dimensions.yaml
+      - methods/reliability.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:avd-golden-image
+      - ref:avd-custom-image-templates
+      - ref:compute-gallery
+      - ref:avd-session-host-update
+      - ref:avd-update-methods
+      - ref:autopatch-avd
+      - ref:wdot
+      - ref:vdi-optimization-guide
+      - ref:avd-language-packs
+      - ref:avd-office-image
+      - obs:wdot-pin-on-image-version
+      - obs:w32time-protected-from-wdot
+      - obs:win11-patchmode-automatic-by-os
+    method_checks:
+      - asm-image-replicated
+      - asm-hostpool-scheduled-agent-updates
+      - asm-hosts-premium-os-disk
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: rdp-properties-and-redirections
+    intent: Harden RDP properties, device and drive redirections, clipboard direction, watermarking, and screen capture protection
+    keywords: [rdp properties, redirection, redirections, clipboard, watermark, watermarking, screen capture, usb redirection, printer redirection, multimedia redirection, drive redirection, context-based]
+    position_files:
+      - methods/remote-protocols.md
+      - methods/security.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:rdp-properties
+      - ref:rdp-redirection
+      - ref:avd-clipboard-direction
+      - ref:rdp-printer-redirection
+      - ref:avd-multimedia-redirection
+      - ref:multimedia-redirection
+      - ref:screen-capture-protection
+      - ref:watermarking
+      - ref:context-based-redirections
+      - ref:windows-app-redirection-intune
+      - obs:avd-screen-capture-not-in-builtin-settings-catalog
+      - obs:redirection-kept-for-usability
+      - gap:remote-protocols-scope
+    method_checks:
+      - asm-drive-usb-redirection-off
+      - asm-gov-itar-redirection-lockdown
+    recipes:
+      - recipes/review-security-posture.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: teams-vdi-and-m365-apps
+    intent: Optimize Microsoft Teams on VDI, OneDrive Known Folder Move, shared computer activation, and M365 Copilot DLP
+    keywords: [teams vdi, teams optimization, onedrive kfm, known folder move, shared computer activation, m365 apps, copilot dlp, slimcore, office image, teams-vdi]
+    position_files:
+      - methods/m365.md
+      - methods/desktop-devops.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:teams-on-avd
+      - ref:teams-vdi-gov
+      - ref:onedrive-vdi
+      - ref:avd-office-image
+      - ref:m365-copilot-edp
+      - ref:purview-m365-copilot-dlp
+      - ref:purview-edge-inline-dlp
+      - obs:trv2-settings-catalog-required-children
+      - gap:m365-scope
+    method_checks:
+      - asm-m365-onedrive-kfm
+      - asm-m365-shared-computer-activation
+      - asm-m365-teams-vdi-optimization
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: monitoring-insights-and-kql
+    intent: Configure AVD Insights, Log Analytics diagnostics, AMBA alerts, KQL WVD tables, and connection quality telemetry
+    keywords: [monitoring, insights, kql, log analytics, amba, alert, alerts, wvdconnections, wvderrors, wvdcheckpoints, wvdagenthealthstatus, diagnostics, telemetry, workbook, perfmon]
+    position_files:
+      - methods/diagnostics.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:avd-insights
+      - ref:avd-insights-workbooks
+      - ref:avd-insights-glossary
+      - ref:avd-diagnostics
+      - ref:diagnostics-log-analytics
+      - ref:amba-avd
+      - ref:avd-service-alerts
+      - ref:service-alerts
+      - ref:log-retention
+      - ref:wvdconnections-table
+      - ref:wvderrors-table
+      - ref:wvdcheckpoints-table
+      - ref:wvdagenthealthstatus-table
+      - obs:landing-zone-alerts-read-the-wvd-tables
+      - obs:alerts-silent-without-receivers
+      - gap:monitoring-scope
+      - gap:insights-facts
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+      - asm-hosts-insights-agent
+      - asm-insights-connection-reliability
+      - asm-insights-rtt-target
+      - asm-insights-input-delay-target
+      - asm-insights-time-to-connect
+    recipes:
+      - recipes/triage-symptom-to-sot.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: autoscale-and-capacity-plans
+    intent: Configure pooled host pool autoscale plans, personal start VM on connect, load balancing, and capacity reservations
+    keywords: [autoscale, scaling plan, scaling plans, start vm on connect, start-vm-on-connect, capacity reservation, load balancing, deallocation, breadth-first, depth-first, session host health]
+    position_files:
+      - methods/finops.md
+      - methods/reliability.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:avd-autoscale
+      - ref:autoscale-plan
+      - ref:autoscale-faq
+      - ref:autoscale-diagnostics
+      - ref:autoscale-insights
+      - ref:start-vm-on-connect
+      - ref:start-vm-on-connect-faq
+      - ref:avd-load-balancing
+      - ref:capacity-reservation
+      - obs:scaling-and-start-on-connect-by-default
+    method_checks:
+      - asm-pooled-autoscale-attached
+      - asm-personal-start-vm-on-connect
+      - asm-personal-deallocation
+    recipes:
+      - recipes/rightsize-host-pool.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: finops-budgets-and-commitments
+    intent: Model AVD costs with retail pricing, budgets, action groups, tags, Advisor rightsizing, reservations, and savings plans
+    keywords: [budgets, budget action, reservations, savings plan, savings plans, commitment, commitment floor, retail prices, focus, allocation tags, unattached disks, advisor rightsize]
+    position_files:
+      - methods/finops.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:finops-framework
+      - ref:finops-toolkit
+      - ref:finops-workload-optimization
+      - ref:cost-management-budgets
+      - ref:cost-management-data
+      - ref:cost-tag-inheritance
+      - ref:reservations
+      - ref:savings-plans
+      - ref:commitment-choice
+      - ref:retail-prices-api
+      - ref:advisor-cost
+      - ref:advisor-vm-rightsize
+      - ref:focus
+      - obs:budget-alert-needs-a-lock
+      - obs:estimate-before-deploy
+      - obs:retail-price-lookalike-meters
+      - gap:finops-scope
+      - gap:commitment-floor
+    method_checks:
+      - asm-cost-advisor-rightsize-reviewed
+      - asm-cost-allocation-tags
+      - asm-cost-budget-action-group
+      - asm-cost-commitment-floor-reviewed
+      - asm-cost-no-unattached-disks
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: bcdr-zones-and-backup
+    intent: Design multi-region BCDR, availability zones, zone spread, Azure Site Recovery, Recovery Vault immutability, and profile backups
+    keywords: [availability zone, availability zones, zone-redundant, zone spread, multiregion, site recovery, asr, recovery vault, immutable vault, profile backup, offsite backup, continuous availability]
+    position_files:
+      - methods/reliability.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:waf-reliability-checklist
+      - ref:waf-disaster-recovery
+      - ref:avd-disaster-recovery
+      - ref:avd-multiregion-bcdr
+      - ref:avd-service-resilience
+      - ref:availability-zones
+      - ref:reliability-virtual-machines
+      - ref:asr-zone-to-zone
+      - ref:azure-files-backup
+      - ref:files-backup-support
+      - ref:fslogix-bcdr
+      - ref:anf-replication
+      - obs:zones-by-default
+      - obs:recovery-tiers-not-yet-tested
+      - gap:reliability-scope
+    method_checks:
+      - asm-hosts-zone-redundant
+      - asm-hosts-zone-spread
+      - asm-files-zone-redundant
+      - asm-files-backup-protected
+      - asm-personal-hosts-replicated
+      - asm-pooled-hosts-not-backed-up
+      - asm-profile-backup-offsite
+      - asm-profile-backup-ran
+      - asm-recovery-vault-immutable
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: sovereign-usgov-and-itar
+    intent: Verify Azure Government, sovereign cloud parity, ITAR redirection lockdowns, FIPS TLS baselines, and US Gov private link
+    keywords: [sovereign, usgov, azure government, gov cloud, itar, fips, tls baseline, usgov private link, intune usgov, entra kerberos usgov, power platform usgov, fedramp]
+    position_files:
+      - dimensions.yaml
+      - methods/security.md
+      - methods/entra.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/cloud-environments.json
+      - contracts/c26-bindings.json
+    sot_references:
+      - ref:azure-government-avd
+      - ref:azure-government-private-link
+      - ref:azure-government-roadmap
+      - ref:entra-kerberos-usgov
+      - ref:intune-usgov-endpoints
+      - ref:power-platform-usgov
+      - ref:teams-vdi-gov
+      - ref:win365-gov
+      - obs:usgov-capability-gaps-not-applicable
+      - obs:usgov-itar-redirection-default
+    method_checks:
+      - asm-gov-allowed-locations
+      - asm-gov-fips-tls-baseline
+      - asm-gov-itar-redirection-lockdown
+      - asm-gov-private-dns-zones
+    recipes:
+      - recipes/review-security-posture.md
+    gateway_checks:
+      - tests/check_contracts.py
+      - scripts/check_routing.py
+
+  - id: governance-and-azure-policy
+    intent: Enforce Azure Policy guardrails, built-in initiatives, allowed locations, naming conventions, tagging, and RBAC hygiene
+    keywords: [governance, azure policy, policy guardrails, policy assignment, built-in policy, naming, tagging, resource graph, caf governance, psrule, regulatory compliance, allowed locations]
+    position_files:
+      - dimensions.yaml
+      - methods/security.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:policy-assignment-structure
+      - ref:policy-built-ins
+      - ref:caf-avd-security-governance
+      - ref:caf-resource-abbreviations
+      - ref:avd-tagging
+      - ref:avd-rbac
+      - ref:psrule-azure
+      - ref:defender-regulatory-compliance
+      - ref:resource-graph-tables
+      - obs:power-role-at-resource-group-scope
+      - gap:governance-scope
+    method_checks:
+      - asm-policy-guardrails-assigned
+      - asm-policy-enforced
+      - asm-gov-allowed-locations
+      - asm-cost-allocation-tags
+      - asm-host-mi-no-broad-rbac
+      - asm-kv-tenant-root-sp-clean
+      - asm-automation-local-auth-off
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_dimensions.py
+      - scripts/check_routing.py
+
+  - id: intune-and-endpoint-management
+    intent: Manage AVD multisession and personal hosts with Intune Settings Catalog, compliance policies, assignment filters, and baselines
+    keywords: [settings catalog, compliance policy, assignment filter, assignment filters, intune baseline, security baselines, orphaned devices, mdm wins, group policy analytics, update rings, intune enrollment, intune multisession]
+    position_files:
+      - methods/intune.md
+      - dimensions.yaml
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/fact-register.json
+    sot_references:
+      - ref:intune-avd-multisession
+      - ref:intune-avd-personal
+      - ref:intune-compliance
+      - ref:intune-settings-catalog
+      - ref:intune-security-baselines
+      - ref:intune-group-policy-analytics
+      - ref:intune-update-rings
+      - ref:intune-device-actions
+      - ref:intune-reports
+      - ref:mdm-wins-over-gp
+      - obs:intune-enrolled-policies-left-to-owner
+      - obs:win11-multisession-pilot-intune-enrollment-and-sxs
+      - gap:intune-scope
+    method_checks:
+      - asm-intune-hosts-managed
+      - asm-intune-hosts-compliant
+      - asm-intune-fslogix-catalog-profile
+      - asm-intune-no-orphaned-devices
+      - asm-intune-assignment-filters-separate-platforms
+      - asm-intune-secure-by-default
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py
+
+  - id: windows-365-cloud-pc
+    intent: Plan and validate Windows 365 Cloud PC Azure Network Connections, compliance, restore points, SSO, and Intune management
+    keywords: [windows 365, cloud pc, anc, azure network connection, restore point, restore points, cloudpc, win365-anc, win365 planning, win365 operations, win365 migration, local admin]
+    position_files:
+      - methods/desktop-devops.md
+      - methods/intune.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/cloud-environments.json
+    sot_references:
+      - ref:win365-planning-guide
+      - ref:win365-operations-guide
+      - ref:win365-gov
+      - ref:win365-migration-api
+      - ref:windows-365-intune
+      - ref:fasttrack-win365-app-assure
+    method_checks:
+      - asm-win365-anc-healthy
+      - asm-win365-cloudpcs-compliant
+      - asm-win365-no-local-admin
+      - asm-win365-restore-points-configured
+      - asm-win365-sso-enabled
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_method.py
+      - scripts/check_routing.py

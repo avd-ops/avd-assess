@@ -29,7 +29,7 @@ PROFILE = "avd-assess-bundle/v1"
 # name is here with another major is a FAIL; a name not here is a new document, which readers ignore.
 KNOWN = {
     "avd-assess-index": {1}, "avd-assess-method": {1}, "avd-assess-map": {1}, "avd-assess-predicates": {1},
-    "avd-assess-security-review": {1}, "avd-assess-endpoints": {1}, "avd-assess-evidence": {1},
+    "avd-assess-security-review": {1}, "avd-assess-endpoints": {1}, "avd-assess-routing": {1}, "avd-assess-evidence": {1},
     "avd-fact-register": {1}, "avd-run-use-cases": {1}, "avd-current-state-facts": {1},
     "avd-intake": {1, 2}, "avd-assessment": {1, 2}, "avd-assessment-review": {1},
     "avd-interrogation-bundle": {1, 2}, "avd-interrogation-pack": {1}, "avd-interrogation-questions": {1},

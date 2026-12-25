@@ -1,0 +1,77 @@
+{
+  "schema": "avd-assess-routing/v1",
+  "version": 1,
+  "scope": "avd-assess-community-sot-map",
+  "description": "Public community organizational second brain routing index mapping AVD and Desktop DevOps intents to pinned Source-of-Truth (SOT) references, methods, recipes, and checks.",
+  "routes": [
+    {
+      "id": "assess-estate-readiness",
+      "intent": "Assess an AVD estate from collected facts through scoring and an ordered remediation plan",
+      "keywords": [
+        "assess",
+        "readiness",
+        "scoring",
+        "remediation"
+      ],
+      "position_files": [
+        "methods/collection.md",
+        "methods/assessment.md",
+        "methods/scoring.md"
+      ],
+      "taxonomy_files": [
+        "pillars.yaml",
+        "contracts/fact-register.json"
+      ],
+      "sot_references": [
+        "ref:review-checklists-avd",
+        "ref:waf-review-assessment",
+        "gap:collection-map"
+      ],
+      "method_checks": [
+        "asm-hostpool-diagnostics-enabled",
+        "asm-pooled-host-redundancy"
+      ],
+      "recipes": [
+        "recipes/assess-estate-readiness.md"
+      ],
+      "gateway_checks": [
+        "tests/check_method.py",
+        "scripts/check_routing.py"
+      ]
+    },
+    {
+      "id": "fslogix-profiles-and-storage",
+      "intent": "Configure FSLogix profile containers, Azure Files, Azure NetApp Files, SMB security, and storage redundancy",
+      "keywords": [
+        "fslogix",
+        "profile container",
+        "azure files",
+        "smb"
+      ],
+      "position_files": [
+        "methods/reliability.md",
+        "dimensions.yaml"
+      ],
+      "taxonomy_files": [
+        "pillars.yaml",
+        "contracts/fact-register.json"
+      ],
+      "sot_references": [
+        "ref:fslogix-prerequisites",
+        "ref:azure-files-smb",
+        "obs:smb-channel-aes128-gcm-needed"
+      ],
+      "method_checks": [
+        "asm-files-smb-gcm",
+        "asm-files-zone-redundant"
+      ],
+      "recipes": [
+        "recipes/triage-symptom-to-sot.md"
+      ],
+      "gateway_checks": [
+        "tests/check_method.py",
+        "scripts/check_routing.py"
+      ]
+    }
+  ]
+}

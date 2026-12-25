@@ -206,6 +206,22 @@ def validate_routing(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
                     f"missing={missing_files}"
                 )
 
+    # Compiled routing.json schema validation (when schema is present in root)
+    routing_json_path = root / "routing.json"
+    routing_schema_path = root / "contracts" / "schemas" / "assess-routing.schema.json"
+    if routing_schema_path.is_file():
+        if not routing_json_path.is_file():
+            errors.append("missing routing.json (run scripts/build_index.py)")
+        else:
+            from jsonschema import Draft202012Validator
+
+            schema_doc = json.loads(routing_schema_path.read_text(encoding="utf-8"))
+            routing_doc = json.loads(routing_json_path.read_text(encoding="utf-8"))
+            validator = Draft202012Validator(schema_doc)
+            for err_item in sorted(validator.iter_errors(routing_doc), key=lambda e: list(e.path))[:5]:
+                where = "/".join(map(str, err_item.path))
+                errors.append(f"routing.json /{where}: {err_item.message[:160]}")
+
     # llms.txt validation
     if not llms_path.is_file():
         errors.append("missing llms.txt")
