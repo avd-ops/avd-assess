@@ -390,8 +390,52 @@ ar_rows, ar_fail, ar_stats = check_pins.bounded_archive_sweep(
 if ar_rows != ["ok1"] or ar_fail != ["f0", "f2", "f3"] or ar_stats != {"totalUnarchived": 5, "checked": 4, "skipped": 1, "stopReason": "consecutive_failures"}:
     errors.append(f"bounded_archive_sweep circuit-breaker unexpected: rows={ar_rows}, fail={ar_fail}, stats={ar_stats}")
 
+# Report hygiene: deprecated refs are skipped from active drift alerts and Could not check errors,
+# while remaining eligible in pin-status; circuit-breaker archive failures collapse to one summary line.
+dep_gh_ref = {
+    "id": "dep-gh",
+    "url": "https://github.com/a/b/blob/main/gone.md",
+    "pin": "https://github.com/a/b/blob/" + ("e" * 40) + "/gone.md",
+    "deprecated": {"since": "2.2.0", "replacedBy": None},
+}
+active_learn_ref = {
+    "id": "act-learn",
+    "url": "https://learn.microsoft.com/azure/virtual-desktop/active",
+    "pin": "Learn git_commit_id " + ("f" * 40) + ", updated_at 2026-10-20",
+}
+active_gh_fail = {
+    "id": "act-gh-fail",
+    "url": "https://github.com/a/b/blob/main/flaky.md",
+    "pin": "https://github.com/a/b/blob/" + ("1" * 40) + "/flaky.md",
+}
+mixed_results = {
+    "dep-learn": {"status": "drifted", "row": "| `dep-learn` | ... |", "error": "", "failureCategory": None},
+    "dep-gh": {"status": "unavailable", "row": "", "error": "dep-gh: 404", "failureCategory": "unavailable_source"},
+    "act-learn": {"status": "drifted", "row": "| `act-learn` | ... |", "error": "", "failureCategory": None},
+    "act-gh-fail": {"status": "unavailable", "row": "", "error": "act-gh-fail: 503", "failureCategory": "unavailable_source"},
+}
+f_learn, f_gh, f_fail, f_dep_skip = check_pins.filter_report_results(
+    [dep_ref, dep_gh_ref, active_learn_ref, active_gh_fail], mixed_results
+)
+if f_learn != ["| `act-learn` | ... |"] or f_gh != [] or [x["id"] for x in f_fail] != ["act-gh-fail"] or f_dep_skip != 2:
+    errors.append(f"filter_report_results unexpected: learn={f_learn}, gh={f_gh}, fail={f_fail}, skipped={f_dep_skip}")
+
+collapsed = check_pins.collapse_archive_failures(
+    [f"archive r{i}: HTTP Error 503: Service Unavailable" for i in range(5)],
+    {"stopReason": "consecutive_failures", "skipped": 12},
+)
+if len(collapsed) != 1 or "5 total failure(s)" not in collapsed[0] or "12 deferred" not in collapsed[0] or "503" not in collapsed[0]:
+    errors.append(f"collapse_archive_failures consecutive_failures unexpected: {collapsed}")
+
+uncollapsed = check_pins.collapse_archive_failures(
+    ["archive r0: HTTP Error 503", "archive r1: timeout"],
+    {"stopReason": "complete", "skipped": 0},
+)
+if len(uncollapsed) != 2:
+    errors.append(f"collapse_archive_failures complete should preserve failures, got: {uncollapsed}")
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
     sys.exit(1)
-print("RESULT PASS (pin check retries, failures, deprecated-ref, dedup, pruning, bounded history, bounded archive, trusted store passed)")
+print("RESULT PASS (pin check retries, failures, deprecated-ref, dedup, pruning, bounded history, bounded archive, report hygiene, trusted store passed)")

@@ -8130,8 +8130,8 @@
       "id": "rdp-printer-redirection",
       "title": "Configure printer redirection over the Remote Desktop Protocol",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/redirection-configure-printers",
-      "pin": "Learn git_commit_id bd89aaafddced43fb195f25fc927a1eecaa75ec2, updated_at 2026-12-18",
-      "read": "2026-12-22",
+      "pin": "Learn git_commit_id a8ba69719e43e1fa71868ed458352bb79eb39753, updated_at 2026-12-22",
+      "read": "2026-12-25",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -8152,7 +8152,7 @@
         },
         {
           "id": "enable-on-hosts-control-on-pool",
-          "says": "Enable printer redirection on session hosts through Intune or Group Policy, then control it with the host pool RDP properties.",
+          "says": "Enable printer redirection on session hosts through Intune or Group Policy, then control it with the host pool Direct Stream (RDP) properties.",
           "kind": "guidance"
         },
         {
@@ -10645,11 +10645,11 @@
       ]
     },
     {
-      "id": "win365-gov",
-      "title": "Windows 365 Government overview and networking requirements",
-      "url": "https://learn.microsoft.com/windows-365/enterprise/set-up-tenants-windows-365-gcc",
-      "pin": "Learn git_commit_id 4c7b203f6d6a8a7b51a186cfc079da1c62d93adf, updated_at 2025-01-17",
-      "read": "2026-12-21",
+      "id": "win365-gov-overview",
+      "title": "What is Windows 365 Government",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/introduction-windows-365-government",
+      "pin": "Learn git_commit_id c50abd7897178d991555572bbd3143bf77ac8094, updated_at 2026-08-26",
+      "read": "2026-12-25",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -10660,17 +10660,115 @@
         "networking-azure",
         "capacity"
       ],
-      "notes": "Windows 365 Government architecture, Azure Network Connection (ANC) requirement, and capability differences compared to commercial Windows 365 Enterprise.",
+      "clouds": [
+        "usgov"
+      ],
+      "notes": "Windows 365 Government offerings matrix mapping GCC and GCC High tenants to infrastructure, FedRAMP High authorization, and DoD Impact Levels.",
+      "claims": [
+        {
+          "id": "gcch-offerings-il4",
+          "says": "Windows 365 Government for GCCH and Windows 365 Flex for GCCH run on Azure Government infrastructure with a GCC High tenant, FedRAMP High authorization, and Impact Level 4.",
+          "kind": "published"
+        },
+        {
+          "id": "gcc-offerings-il2",
+          "says": "Windows 365 Enterprise for FedRAMP, Windows 365 Flex for FedRAMP, and Windows 365 Government for GCC target GCC tenants with FedRAMP High authorization and Impact Level 2.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "win365-gov-requirements",
+      "title": "Requirements for Windows 365 (including Windows 365 Government)",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/requirements",
+      "pin": "Learn git_commit_id 86ad7dff1efc212b09e59e501b123c85dc17b3f6, updated_at 2026-10-15",
+      "read": "2026-12-25",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "intune",
+        "networking-azure",
+        "capacity"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "notes": "Azure subscription requirements, Microsoft Hosted Network behavior, and supported Azure regions for Windows 365 Enterprise, Flex (formerly Frontline), and Government.",
+      "claims": [
+        {
+          "id": "mhn-no-azure-sub-required",
+          "says": "Microsoft Entra joined Cloud PCs on a Microsoft Hosted Network require no Azure subscription; Windows 365 Government applies Enterprise requirements and requires an Azure Government subscription only for hybrid join, customer-provided networks (ANC), or custom images.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
+        },
+        {
+          "id": "gcc-gcch-regions-enterprise-flex-dedicated",
+          "says": "For GCC and GCC High, Windows 365 Enterprise and Windows 365 Flex in Dedicated mode support provisioning in Azure Government regions US Gov Arizona, US Gov Virginia, and US Gov Texas.",
+          "kind": "published",
+          "clouds": [
+            "usgov"
+          ]
+        },
+        {
+          "id": "flex-shared-single-region",
+          "says": "Windows 365 Flex in Shared mode requires selecting one Azure region rather than multi-region selection and is not listed in the Windows 365 Government GCC or GCC High region table.",
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "win365-gov",
+      "title": "Windows 365 Government overview and networking requirements",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/set-up-tenants-windows-365-gcc",
+      "pin": "Learn git_commit_id 4c7b203f6d6a8a7b51a186cfc079da1c62d93adf, updated_at 2025-01-17",
+      "read": "2026-12-25",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "intune",
+        "networking-azure",
+        "capacity"
+      ],
+      "clouds": [
+        "usgov"
+      ],
+      "notes": "GCC tenant mapping guidance for optional custom images and Azure Network Connections (ANC); explicitly does not apply to GCC High. See win365-gov-overview, win365-gov-requirements, and win365-whats-new-gov-mhn for current GCC High MHN and Flex parity.",
       "claims": [
         {
           "id": "anc-required-no-mhn",
-          "says": "Windows 365 Government requires an Azure Network Connection (ANC) into an Azure subscription virtual network and does not support Microsoft Hosted Network (MHN) or Windows 365 Frontline shared/shift Cloud PCs.",
+          "says": "Superseded inaccurate claim that Windows 365 Government required an Azure Network Connection (ANC) and lacked Microsoft Hosted Network (MHN) and Frontline/Flex support; see win365-gov-requirements and win365-whats-new-gov-mhn for current GCC High parity.",
+          "kind": "published",
+          "deprecated": {
+            "since": "5.4.0",
+            "replacedBy": "ref:win365-gov-requirements#mhn-no-azure-sub-required"
+          }
+        },
+        {
+          "id": "gcc-mhn-default-optional-anc",
+          "says": "For Microsoft Entra joined Cloud PCs using gallery images, Microsoft Hosted Network is supported without an Azure Government subscription; custom images and Azure Network Connections are optional and require GCC tenant mapping.",
           "kind": "published"
         },
         {
           "id": "cross-cloud-anc",
-          "says": "Windows 365 Government supports deploying Cloud PCs into Azure Commercial or Azure US Government virtual networks through an Azure Network Connection depending on tenant configuration.",
-          "kind": "published"
+          "says": "Windows 365 Government GCC tenants can map a Commercial tenant to an Azure Government subscription to deploy Cloud PCs into Azure Government virtual networks via an Azure Network Connection; those GCC setup instructions do not apply to GCC High.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ]
         }
       ]
     },
@@ -10754,6 +10852,34 @@
           "id": "early-helpdesk-involvement",
           "says": "Engage tiered help-desk and support teams early with scenario-based training and a shared issue-tracking workflow before production rollout begins.",
           "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "win365-whats-new-gov-mhn",
+      "title": "What is new in Windows 365 Enterprise and Windows 365 Flex",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/whats-new",
+      "pin": "Learn git_commit_id a8ba69719e43e1fa71868ed458352bb79eb39753, updated_at 2026-12-22",
+      "read": "2026-12-25",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "intune",
+        "networking-azure",
+        "capacity"
+      ],
+      "clouds": [
+        "usgov"
+      ],
+      "notes": "Release notes documenting Windows 365 Government Microsoft Hosted Network (MHN) multi-region selection and US Gov Texas availability for GCC and GCC High.",
+      "claims": [
+        {
+          "id": "gcch-mhn-multi-region",
+          "says": "As of March 2026, Windows 365 Government supports Microsoft Hosted Network (MHN) with multi-region selection for both GCC and GCC High alongside US Gov Texas region availability.",
+          "kind": "published"
         }
       ]
     },
@@ -11888,15 +12014,18 @@
     },
     {
       "id": "usgov-capability-gaps-not-applicable",
-      "claim": "ref:win365-gov#anc-required-no-mhn",
+      "claim": "ref:win365-gov-requirements#gcc-gcch-regions-enterprise-flex-dedicated",
       "verdict": "extends",
       "evidenceKind": "design",
       "replication": "none",
-      "observed": "When assessing an Azure US Government (usgov) estate, checks for features that are unavailable in Azure Government (such as Multimedia Redirection, Windows 365 Microsoft Hosted Network, Windows 365 Frontline and Bastion Developer SKU) evaluate to not-applicable with reason unsupported-in-cloud so sovereign estates are not penalized in pillar or plane scores.",
+      "clouds": [
+        "usgov"
+      ],
+      "observed": "When assessing an Azure US Government (usgov, GCC High) estate, checks for features that are unavailable in Azure Government (such as Multimedia Redirection, Bastion Developer SKU, Confidential VMs, and Windows 365 Flex Shared mode where not listed for GCC/GCCH) evaluate to not-applicable with reason unsupported-in-cloud so sovereign estates are not penalized in pillar or plane scores. Windows 365 Enterprise, Flex Dedicated mode, and Microsoft Hosted Network (MHN) are supported in GCC High and are evaluated normally.",
       "evidence": [
         "https://github.com/avd-ops/avd-ops/blob/c40b00afcc3c7cd03d24d4c60b15b9f90eaee5fd/docs/govcloud-support-spec.md"
       ],
-      "date": "2026-11-09"
+      "date": "2026-12-25"
     },
     {
       "id": "usgov-itar-redirection-default",

@@ -2,15 +2,21 @@ id: win365-gov
 title: Windows 365 Government overview and networking requirements
 url: https://learn.microsoft.com/windows-365/enterprise/set-up-tenants-windows-365-gcc
 pin: "Learn git_commit_id 4c7b203f6d6a8a7b51a186cfc079da1c62d93adf, updated_at 2025-01-17"
-read: 2026-12-21
+read: 2026-12-25
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [intune, networking-azure, capacity]
-notes: Windows 365 Government architecture, Azure Network Connection (ANC) requirement, and capability differences compared to commercial Windows 365 Enterprise.
+clouds: [usgov]
+notes: GCC tenant mapping guidance for optional custom images and Azure Network Connections (ANC); explicitly does not apply to GCC High. See win365-gov-overview, win365-gov-requirements, and win365-whats-new-gov-mhn for current GCC High MHN and Flex parity.
 claims:
   - id: anc-required-no-mhn
-    says: Windows 365 Government requires an Azure Network Connection (ANC) into an Azure subscription virtual network and does not support Microsoft Hosted Network (MHN) or Windows 365 Frontline shared/shift Cloud PCs.
+    deprecated: {since: "5.4.0", replacedBy: "ref:win365-gov-requirements#mhn-no-azure-sub-required"}
+    says: Superseded inaccurate claim that Windows 365 Government required an Azure Network Connection (ANC) and lacked Microsoft Hosted Network (MHN) and Frontline/Flex support; see win365-gov-requirements and win365-whats-new-gov-mhn for current GCC High parity.
+    kind: published
+  - id: gcc-mhn-default-optional-anc
+    says: For Microsoft Entra joined Cloud PCs using gallery images, Microsoft Hosted Network is supported without an Azure Government subscription; custom images and Azure Network Connections are optional and require GCC tenant mapping.
     kind: published
   - id: cross-cloud-anc
-    says: Windows 365 Government supports deploying Cloud PCs into Azure Commercial or Azure US Government virtual networks through an Azure Network Connection depending on tenant configuration.
+    clouds: [commercial, usgov]
+    says: Windows 365 Government GCC tenants can map a Commercial tenant to an Azure Government subscription to deploy Cloud PCs into Azure Government virtual networks via an Azure Network Connection; those GCC setup instructions do not apply to GCC High.
     kind: published

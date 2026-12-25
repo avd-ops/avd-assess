@@ -9906,7 +9906,7 @@
         ],
         "requiredDiscoveryInputs": [
           "Pooled multi-session and RemoteApp workloads requiring refactor to 1:1 Cloud PCs",
-          "Windows 365 license SKU sizing and ANC vs MHN requirements (Gov requires ANC)",
+          "Windows 365 SKU sizing (Enterprise or Flex Dedicated; Shared not listed for GCC/GCCH) and ANC vs MHN (Gov needs ANC only for hybrid, custom images, or customer VNet)",
           "Personal VM eligibility for fixed Gen2 VHD snapshot API (if stateful migration needed)"
         ],
         "cutoverAndPonrGates": [
@@ -9919,7 +9919,9 @@
         ],
         "claims": [
           "ref:win365-migration-api#vhd-snapshot-only-constraints",
-          "ref:win365-gov#anc-required-no-mhn",
+          "ref:win365-gov-requirements#mhn-no-azure-sub-required",
+          "ref:win365-gov-requirements#gcc-gcch-regions-enterprise-flex-dedicated",
+          "ref:win365-whats-new-gov-mhn#gcch-mhn-multi-region",
           "gap:desktop-devops-scope",
           "gap:migration-scenarios"
         ],

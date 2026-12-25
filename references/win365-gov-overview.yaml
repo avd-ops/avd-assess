@@ -1,0 +1,17 @@
+id: win365-gov-overview
+title: What is Windows 365 Government
+url: https://learn.microsoft.com/windows-365/enterprise/introduction-windows-365-government
+pin: "Learn git_commit_id c50abd7897178d991555572bbd3143bf77ac8094, updated_at 2026-08-26"
+read: 2026-12-25
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [intune, networking-azure, capacity]
+clouds: [usgov]
+notes: Windows 365 Government offerings matrix mapping GCC and GCC High tenants to infrastructure, FedRAMP High authorization, and DoD Impact Levels.
+claims:
+  - id: gcch-offerings-il4
+    says: Windows 365 Government for GCCH and Windows 365 Flex for GCCH run on Azure Government infrastructure with a GCC High tenant, FedRAMP High authorization, and Impact Level 4.
+    kind: published
+  - id: gcc-offerings-il2
+    says: Windows 365 Enterprise for FedRAMP, Windows 365 Flex for FedRAMP, and Windows 365 Government for GCC target GCC tenants with FedRAMP High authorization and Impact Level 2.
+    kind: published
