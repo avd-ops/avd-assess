@@ -92,6 +92,246 @@
         "methods/migration.md",
         "gaps/migration-scenarios.md"
       ]
+    },
+    {
+      "query": "configure fslogix profile containers on azure files with smb multichannel and storage redundancy",
+      "expected_route_id": "fslogix-profiles-and-storage",
+      "must_include_files": [
+        "methods/reliability.md",
+        "recipes/triage-symptom-to-sot.md"
+      ]
+    },
+    {
+      "query": "compare azure netapp files anf fslogix cloud cache vhdx profile container sizing",
+      "expected_route_id": "fslogix-profiles-and-storage",
+      "must_include_files": [
+        "dimensions.yaml",
+        "contracts/fact-register.json"
+      ]
+    },
+    {
+      "query": "size gpu-accelerated session hosts with nvidia graphics encoding and chroma 4:4:4",
+      "expected_route_id": "gpu-and-graphics-workloads",
+      "must_include_files": [
+        "contracts/gpu-skus.json",
+        "methods/remote-protocols.md"
+      ]
+    },
+    {
+      "query": "check gpu driver extension grid session cap and retired gpu sku gates for cad gis",
+      "expected_route_id": "gpu-and-graphics-workloads",
+      "must_include_files": [
+        "contracts/gpu-skus.json",
+        "recipes/rightsize-host-pool.md"
+      ]
+    },
+    {
+      "query": "deploy azure local hybrid avd with arc-enabled servers and disconnected edge topology",
+      "expected_route_id": "azure-local-and-hybrid-avd",
+      "must_include_files": [
+        "dimensions.yaml",
+        "contracts/cloud-environments.json"
+      ]
+    },
+    {
+      "query": "assess on-premises stack hci local workload hybrid deploy prerequisites",
+      "expected_route_id": "azure-local-and-hybrid-avd",
+      "must_include_files": [
+        "dimensions.yaml",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "package msix image for app attach and remoteapp publishing delivery",
+      "expected_route_id": "app-attach-and-msix",
+      "must_include_files": [
+        "dimensions.yaml",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "evaluate app attach partners and application delivery streaming options",
+      "expected_route_id": "app-attach-and-msix",
+      "must_include_files": [
+        "dimensions.yaml",
+        "contracts/fact-register.json"
+      ]
+    },
+    {
+      "query": "build golden image with custom image templates azure compute gallery replication and wdot",
+      "expected_route_id": "image-management-and-updates",
+      "must_include_files": [
+        "dimensions.yaml",
+        "methods/reliability.md"
+      ]
+    },
+    {
+      "query": "configure autopatch session host update patchmode and language pack image management",
+      "expected_route_id": "image-management-and-updates",
+      "must_include_files": [
+        "dimensions.yaml",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "harden rdp properties usb redirection printer redirection and clipboard direction",
+      "expected_route_id": "rdp-properties-and-redirections",
+      "must_include_files": [
+        "methods/remote-protocols.md",
+        "methods/security.md"
+      ]
+    },
+    {
+      "query": "enable watermarking screen capture protection and multimedia redirection policies",
+      "expected_route_id": "rdp-properties-and-redirections",
+      "must_include_files": [
+        "methods/remote-protocols.md",
+        "recipes/review-security-posture.md"
+      ]
+    },
+    {
+      "query": "optimize teams vdi slimcore onedrive kfm known folder move and shared computer activation",
+      "expected_route_id": "teams-vdi-and-m365-apps",
+      "must_include_files": [
+        "methods/m365.md",
+        "methods/desktop-devops.md"
+      ]
+    },
+    {
+      "query": "configure m365 apps office image and copilot dlp for teams optimization",
+      "expected_route_id": "teams-vdi-and-m365-apps",
+      "must_include_files": [
+        "methods/m365.md",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "query avd insights kql wvdconnections wvderrors and log analytics diagnostics",
+      "expected_route_id": "monitoring-insights-and-kql",
+      "must_include_files": [
+        "methods/diagnostics.md",
+        "recipes/triage-symptom-to-sot.md"
+      ]
+    },
+    {
+      "query": "deploy amba alerts workbook telemetry and wvdagenthealthstatus monitoring",
+      "expected_route_id": "monitoring-insights-and-kql",
+      "must_include_files": [
+        "methods/diagnostics.md",
+        "dimensions.yaml"
+      ]
+    },
+    {
+      "query": "configure pooled host pool autoscale scaling plans with depth-first load balancing",
+      "expected_route_id": "autoscale-and-capacity-plans",
+      "must_include_files": [
+        "methods/finops.md",
+        "recipes/rightsize-host-pool.md"
+      ]
+    },
+    {
+      "query": "enable personal start vm on connect deallocation and capacity reservation",
+      "expected_route_id": "autoscale-and-capacity-plans",
+      "must_include_files": [
+        "methods/reliability.md",
+        "dimensions.yaml"
+      ]
+    },
+    {
+      "query": "model finops budgets action groups allocation tags and advisor rightsize recommendations",
+      "expected_route_id": "finops-budgets-and-commitments",
+      "must_include_files": [
+        "methods/finops.md",
+        "dimensions.yaml"
+      ]
+    },
+    {
+      "query": "compare reservations savings plans commitment floor and retail prices api meters",
+      "expected_route_id": "finops-budgets-and-commitments",
+      "must_include_files": [
+        "methods/finops.md",
+        "contracts/fact-register.json"
+      ]
+    },
+    {
+      "query": "design multiregion bcdr availability zones zone spread and azure site recovery asr",
+      "expected_route_id": "bcdr-zones-and-backup",
+      "must_include_files": [
+        "methods/reliability.md",
+        "dimensions.yaml"
+      ]
+    },
+    {
+      "query": "verify recovery vault immutable backup and offsite profile backup continuous availability",
+      "expected_route_id": "bcdr-zones-and-backup",
+      "must_include_files": [
+        "methods/reliability.md",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "validate azure government sovereign usgov private link and fedramp roadmap parity",
+      "expected_route_id": "sovereign-usgov-and-itar",
+      "must_include_files": [
+        "contracts/cloud-environments.json",
+        "contracts/c26-bindings.json"
+      ]
+    },
+    {
+      "query": "enforce itar redirection lockdown fips tls baseline and entra kerberos usgov",
+      "expected_route_id": "sovereign-usgov-and-itar",
+      "must_include_files": [
+        "methods/security.md",
+        "recipes/review-security-posture.md"
+      ]
+    },
+    {
+      "query": "assign azure policy guardrails built-in policy allowed locations and caf governance",
+      "expected_route_id": "governance-and-azure-policy",
+      "must_include_files": [
+        "dimensions.yaml",
+        "methods/security.md"
+      ]
+    },
+    {
+      "query": "audit resource graph naming conventions tagging psrule and regulatory compliance",
+      "expected_route_id": "governance-and-azure-policy",
+      "must_include_files": [
+        "dimensions.yaml",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "configure intune settings catalog assignment filters compliance policy and security baselines",
+      "expected_route_id": "intune-and-endpoint-management",
+      "must_include_files": [
+        "methods/intune.md",
+        "dimensions.yaml"
+      ]
+    },
+    {
+      "query": "run group policy analytics mdm wins update rings and remove orphaned devices",
+      "expected_route_id": "intune-and-endpoint-management",
+      "must_include_files": [
+        "methods/intune.md",
+        "recipes/assess-estate-readiness.md"
+      ]
+    },
+    {
+      "query": "validate windows 365 cloud pc anc azure network connection healthy and restore points compliance",
+      "expected_route_id": "windows-365-cloud-pc",
+      "must_include_files": [
+        "methods/desktop-devops.md",
+        "methods/intune.md"
+      ]
+    },
+    {
+      "query": "review win365 planning guide win365 operations local admin and sso settings",
+      "expected_route_id": "windows-365-cloud-pc",
+      "must_include_files": [
+        "methods/desktop-devops.md",
+        "contracts/cloud-environments.json"
+      ]
     }
   ]
 }

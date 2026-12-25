@@ -34,7 +34,7 @@ PROFILE = "avd-assess-bundle/v1"
 # What goes in the bundle (section 4.1), as patterns over the commit's tracked paths. '*' stays within
 # a folder; '**' crosses folders.
 INCLUDE = [
-    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json",
+    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json", "routing.json",
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
@@ -70,6 +70,7 @@ DOCUMENTS = {
     "security-review.json": ("security-review", ["/areas/*/id", "/areas/*/claims/*/id", "/operator/*/id",
                                                  "/checklist/*/id", "/gaps/*/id"]),
     "endpoints.json": ("endpoints", ["/lists/*/id", "/endpoints/*/id"]),
+    "routing.json": ("routing", ["/routes/*/id"]),
     "contracts/fact-register.json": ("fact-register", ["/facts/*/id", "/decisions/*/id"]),
     "contracts/run-use-cases.json": ("run-use-cases", ["/useCases/*/id"]),
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),
