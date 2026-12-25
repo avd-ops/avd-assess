@@ -310,13 +310,12 @@ cb_doc = load(cb_path)
 if cb_doc is not None and "c26-bindings.schema.json" in schemas:
     report(cb_path, Draft202012Validator(schemas["c26-bindings.schema.json"]), cb_doc)
     idx_doc = load(ROOT / "index.json") or {}
-    known_ref_claims = {
-        f"ref:{r['id']}#{c['id']}"
-        for r in idx_doc.get("references", [])
-        if isinstance(r, dict) and r.get("id")
-        for c in r.get("claims", [])
-        if isinstance(c, dict) and c.get("id")
-    }
+    known_ref_claims = {}
+    for r in idx_doc.get("references", []):
+        if isinstance(r, dict) and r.get("id"):
+            for c in r.get("claims", []):
+                if isinstance(c, dict) and c.get("id"):
+                    known_ref_claims[f"ref:{r['id']}#{c['id']}"] = (r, c)
     for cloud_id in ("commercial", "usgov"):
         bound_map = (cb_doc.get("bindings", {}).get(cloud_id) or {})
         ce_caps = set(((ce_doc or {}).get("clouds", {}).get(cloud_id) or {}).get("capabilities", {}).keys())
@@ -326,6 +325,11 @@ if cb_doc is not None and "c26-bindings.schema.json" in schemas:
             for rid in ref_ids:
                 if rid not in known_ref_claims:
                     err(cb_path, f"{cloud_id}.{cap_name}: bound claim {rid!r} does not resolve in index.json")
+                else:
+                    ref_obj, claim_obj = known_ref_claims[rid]
+                    resolved = clouds_scope.resolve_claim_clouds(ref_obj, claim_obj)
+                    if cloud_id not in resolved:
+                        err(cb_path, f"{cloud_id}.{cap_name}: bound claim {rid!r} resolves to clouds {list(resolved)!r}, missing {cloud_id!r}")
 
 
 # Contract C36: estate-views.json passes its schema and includes enriched C21/v_findings_summary fields.
