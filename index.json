@@ -21,7 +21,7 @@
       "claims": [
         {
           "id": "easy-auth-return401-tokenstore",
-          "says": "Microsoft.App/containerApps/authConfigs@2024-03-01 defines globalValidation.unauthenticatedClientAction (including Return401), identityProviders.azureActiveDirectory.validation (including openIdIssuer and allowedAudiences), and login.tokenStore.enabled.",
+          "says": "Microsoft.App/containerApps/authConfigs@2024-03-01 defines globalValidation.unauthenticatedClientAction (including Return401), identityProviders.azureActiveDirectory.registration.openIdIssuer, identityProviders.azureActiveDirectory.validation.allowedAudiences, and login.tokenStore.enabled.",
           "kind": "published"
         }
       ]
@@ -5773,9 +5773,9 @@
     {
       "id": "entra-kerberos-usgov",
       "title": "Microsoft Entra Kerberos authentication for Azure Files in Azure Government",
-      "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-ad-ds-enable",
+      "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable",
       "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
-      "read": "2026-12-22",
+      "read": "2026-12-25",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -5788,11 +5788,11 @@
       "clouds": [
         "usgov"
       ],
-      "notes": "Entra Kerberos configuration and sovereign endpoints (login.microsoftonline.us, graph.microsoft.us) for Azure Files profile containers in Azure US Government. This pinned URL covers AD DS enablement (noting AzureUSGovernment sign-in); see ref:files-entra-kerberos for Entra Kerberos setup (cloud-only identities remain public cloud only).",
+      "notes": "Microsoft Entra Kerberos for Azure Files in Azure US Government (hybrid identities; cloud-only identities remain public cloud only per ref:files-entra-kerberos#cloud-only-and-hybrid). Sovereign Entra/Graph endpoints are pinned in ref:azure-government-avd#usgov-portal-and-arm and ref:intune-usgov-endpoints#graph-usgov-endpoint.",
       "claims": [
         {
           "id": "usgov-kerberos-endpoints",
-          "says": "Entra Kerberos for Azure Files in Azure US Government authenticates against login.microsoftonline.us and graph.microsoft.us and requires the storage account service principal to be excluded from MFA Conditional Access policies targeting all cloud apps.",
+          "says": "Microsoft Entra Kerberos for Azure Files supports hybrid identities in Azure US Government and requires excluding the storage account's Microsoft Entra app from MFA Conditional Access policies.",
           "kind": "published"
         }
       ]
@@ -10806,9 +10806,6 @@
         "networking-azure",
         "capacity"
       ],
-      "clouds": [
-        "usgov"
-      ],
       "notes": "Windows 365 Government architecture, Azure Network Connection (ANC) requirement, and capability differences compared to commercial Windows 365 Enterprise.",
       "claims": [
         {
@@ -10819,11 +10816,7 @@
         {
           "id": "cross-cloud-anc",
           "says": "Windows 365 Government supports deploying Cloud PCs into Azure Commercial or Azure US Government virtual networks through an Azure Network Connection depending on tenant configuration.",
-          "kind": "published",
-          "clouds": [
-            "commercial",
-            "usgov"
-          ]
+          "kind": "published"
         }
       ]
     },
@@ -12045,9 +12038,6 @@
       "verdict": "extends",
       "evidenceKind": "design",
       "replication": "none",
-      "clouds": [
-        "usgov"
-      ],
       "observed": "When assessing an Azure US Government (usgov) estate, checks for features that are unavailable in Azure Government (such as Multimedia Redirection, Windows 365 Microsoft Hosted Network, Windows 365 Frontline and Bastion Developer SKU) evaluate to not-applicable with reason unsupported-in-cloud so sovereign estates are not penalized in pillar or plane scores.",
       "evidence": [
         "https://github.com/avd-ops/avd-ops/blob/c40b00afcc3c7cd03d24d4c60b15b9f90eaee5fd/docs/govcloud-support-spec.md"

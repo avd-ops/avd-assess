@@ -9,5 +9,5 @@ pillars: [monitoring, diagnostics, security-posture]
 notes: "ARM/Bicep/Terraform schema for Azure Container Apps built-in authentication (authConfigs@2024-03-01). Companion to ref:aca-authentication#client-principal-headers and ref:aca-mcp-authentication#easy-auth-bearer-return401."
 claims:
   - id: easy-auth-return401-tokenstore
-    says: "Microsoft.App/containerApps/authConfigs@2024-03-01 defines globalValidation.unauthenticatedClientAction (including Return401), identityProviders.azureActiveDirectory.validation (including openIdIssuer and allowedAudiences), and login.tokenStore.enabled."
+    says: "Microsoft.App/containerApps/authConfigs@2024-03-01 defines globalValidation.unauthenticatedClientAction (including Return401), identityProviders.azureActiveDirectory.registration.openIdIssuer, identityProviders.azureActiveDirectory.validation.allowedAudiences, and login.tokenStore.enabled."
     kind: published

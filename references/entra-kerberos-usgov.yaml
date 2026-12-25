@@ -1,14 +1,14 @@
 id: entra-kerberos-usgov
 title: Microsoft Entra Kerberos authentication for Azure Files in Azure Government
-url: https://learn.microsoft.com/azure/storage/files/storage-files-identity-ad-ds-enable
+url: https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable
 pin: "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26"
-read: 2026-12-22
+read: 2026-12-25
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [identity, profiles]
 clouds: [usgov]
-notes: Entra Kerberos configuration and sovereign endpoints (login.microsoftonline.us, graph.microsoft.us) for Azure Files profile containers in Azure US Government. This pinned URL covers AD DS enablement (noting AzureUSGovernment sign-in); see ref:files-entra-kerberos for Entra Kerberos setup (cloud-only identities remain public cloud only).
+notes: "Microsoft Entra Kerberos for Azure Files in Azure US Government (hybrid identities; cloud-only identities remain public cloud only per ref:files-entra-kerberos#cloud-only-and-hybrid). Sovereign Entra/Graph endpoints are pinned in ref:azure-government-avd#usgov-portal-and-arm and ref:intune-usgov-endpoints#graph-usgov-endpoint."
 claims:
   - id: usgov-kerberos-endpoints
-    says: Entra Kerberos for Azure Files in Azure US Government authenticates against login.microsoftonline.us and graph.microsoft.us and requires the storage account service principal to be excluded from MFA Conditional Access policies targeting all cloud apps.
+    says: "Microsoft Entra Kerberos for Azure Files supports hybrid identities in Azure US Government and requires excluding the storage account's Microsoft Entra app from MFA Conditional Access policies."
     kind: published
