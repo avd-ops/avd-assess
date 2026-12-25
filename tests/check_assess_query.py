@@ -201,8 +201,11 @@ class TestAssessQueryRoutingAndCli(unittest.TestCase):
         for ep in edata["endpoints"]:
             self.assertIn("browser", ep.get("probeFrom") or [])
 
-        r = _run_cli("endpoints", "--cloud", "azure-usgov")
-        self.assertEqual(r.returncode, 1)
+        r = _run_cli("--json", "endpoints", "--cloud", "azure-usgov")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ugdata = json.loads(r.stdout)
+        self.assertEqual(ugdata["cloud"], "azure-usgov")
+        self.assertGreaterEqual(ugdata["count"], 1)
 
         r = _run_cli("--json", "observations", "--verdict", "extends")
         self.assertEqual(r.returncode, 0, r.stderr)
