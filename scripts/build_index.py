@@ -21,6 +21,7 @@ MAP = ROOT / "map.json"
 PREDICATES = ROOT / "predicates.json"
 SECURITY = ROOT / "security-review.json"
 ENDPOINTS = ROOT / "endpoints.json"
+ENDPOINTS_USGOV = ROOT / "endpoints-usgov.json"
 # Where a probe can run, and the lists each vantage judges, in the order views are written.
 VANTAGES = {"browser": ["client"], "device": ["client"], "host": ["host", "platform"]}
 REF_KEYS = ["id", "title", "url", "pin", "archive", "read", "license", "areas", "pillars", "clouds", "notes", "deprecated", "claims"]
@@ -120,11 +121,11 @@ def build_predicates():
     return json.dumps(doc, indent=2, ensure_ascii=True, default=str) + "\n"
 
 
-def build_endpoints():
+def build_endpoints(source_name="endpoints.yaml"):
     """The endpoint map with each row's source URL and pin filled in from its reference, plus a view per
     vantage (the lists it judges, the rows it may probe, the rest of those lists as not tested), so a
     reader such as avd-linecheck's pack builder filters nothing itself."""
-    doc = yaml.safe_load((ROOT / "endpoints.yaml").read_text(encoding="utf-8")) or {}
+    doc = yaml.safe_load((ROOT / source_name).read_text(encoding="utf-8")) or {}
     refs = {}
     for path in (ROOT / "references").glob("*.yaml"):
         ref = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -181,7 +182,8 @@ def main():
         OUT: build(),
         MAP: build_map(),
         PREDICATES: build_predicates(),
-        ENDPOINTS: build_endpoints(),
+        ENDPOINTS: build_endpoints("endpoints.yaml"),
+        ENDPOINTS_USGOV: build_endpoints("endpoints-usgov.yaml"),
         SECURITY: build_security(),
     }
     if "--check" in sys.argv:
@@ -189,7 +191,7 @@ def main():
         if stale:
             print(f"RESULT FAIL {', '.join(stale)} stale; run python3 scripts/build_index.py")
             return 1
-        print("RESULT PASS index.json, map.json, predicates.json, endpoints.json and security-review.json are current")
+        print("RESULT PASS index.json, map.json, predicates.json, endpoints.json, endpoints-usgov.json and security-review.json are current")
         return 0
     for p, text in wanted.items():
         p.write_text(text, encoding="utf-8", newline="\n")

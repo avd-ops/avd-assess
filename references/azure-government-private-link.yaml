@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [networking-azure, security-posture]
+clouds: [usgov]
 notes: Private DNS zone names for Azure Private Link in Azure Government (AzureUSGovernment) across AVD, Azure Files, Blob Storage and Key Vault.
 claims:
   - id: usgov-private-dns-zones

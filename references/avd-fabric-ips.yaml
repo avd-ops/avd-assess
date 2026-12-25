@@ -5,6 +5,7 @@ pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2
 read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment]
+clouds: [commercial, usgov]
 claims:
   - id: two-platform-ips
     says: Session hosts need the instance metadata address and the platform (WireServer) address; losing either breaks provisioning, health reporting and connections.

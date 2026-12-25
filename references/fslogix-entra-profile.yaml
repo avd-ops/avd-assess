@@ -6,6 +6,7 @@ read: 2026-12-22
 license: Microsoft Learn content (link only)
 areas: [assessment, collection]
 pillars: [identity, profiles]
+clouds: [commercial, usgov]
 claims:
   - id: cloud-only-supported
     says: Profile containers on Azure Files with Entra Kerberos work for hybrid identities from Entra joined or hybrid joined hosts, and for cloud-only and external identities in the Azure public cloud.

@@ -2,6 +2,56 @@
   "schema": "avd-assess-index/v1",
   "references": [
     {
+      "id": "aca-auth-configs",
+      "title": "Microsoft.App/containerApps/authConfigs (2024-03-01) template reference",
+      "url": "https://learn.microsoft.com/en-us/azure/templates/microsoft.app/2024-03-01/containerapps/authconfigs",
+      "pin": "Learn git_commit_id 34186641da814105fd2729b572f9fe866f2cc961, updated_at 2026-10-20",
+      "read": "2026-12-25",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "monitoring",
+        "diagnostics",
+        "security-posture"
+      ],
+      "notes": "ARM/Bicep/Terraform schema for Azure Container Apps built-in authentication (authConfigs@2024-03-01). Companion to ref:aca-authentication#client-principal-headers and ref:aca-mcp-authentication#easy-auth-bearer-return401.",
+      "claims": [
+        {
+          "id": "easy-auth-return401-tokenstore",
+          "says": "Microsoft.App/containerApps/authConfigs@2024-03-01 defines globalValidation.unauthenticatedClientAction (including Return401), identityProviders.azureActiveDirectory.registration.openIdIssuer, identityProviders.azureActiveDirectory.validation.allowedAudiences, and login.tokenStore.enabled.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "aca-authentication",
+      "title": "Authentication and authorization in Azure Container Apps",
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/authentication",
+      "pin": "Learn git_commit_id 6158e16a3f9971ac62dab6d51ccc20794a1ca85a, updated_at 2026-12-01",
+      "read": "2026-12-25",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "monitoring",
+        "diagnostics",
+        "security-posture"
+      ],
+      "notes": "Platform-level built-in authentication architecture and forwarded identity headers for Azure Container Apps. Companion to ref:aca-auth-configs#easy-auth-return401-tokenstore and ref:aca-mcp-authentication#easy-auth-bearer-return401.",
+      "claims": [
+        {
+          "id": "client-principal-headers",
+          "says": "Azure Container Apps built-in authentication injects authenticated user identity headers (including X-MS-CLIENT-PRINCIPAL-NAME and X-MS-CLIENT-PRINCIPAL-ID) into requests forwarded to the container.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "aca-mcp-authentication",
       "title": "Azure Container Apps built-in authentication (Easy Auth) for hosted MCP servers",
       "url": "https://learn.microsoft.com/en-us/azure/container-apps/mcp-authentication",
@@ -17,16 +67,16 @@
         "diagnostics",
         "security-posture"
       ],
-      "notes": "Built-in Azure Container Apps authentication (authConfigs@2024-03-01) validating Microsoft Entra ID v2 Bearer tokens in front of a hosted Streamable HTTP MCP server, plus separation of delegated scopes between interactive harnesses and human Workbench callers.",
+      "notes": "Authentication models for MCP servers hosted on Azure Container Apps, distinguishing standalone container apps using Microsoft Entra ID Bearer tokens from dynamic sessions using API key headers. For the authConfigs@2024-03-01 schema properties and forwarded identity headers, see ref:aca-auth-configs#easy-auth-return401-tokenstore and ref:aca-authentication#client-principal-headers.",
       "claims": [
         {
           "id": "easy-auth-bearer-return401",
-          "says": "Built-in ACA authentication (`authConfigs@2024-03-01`) with `unauthenticatedClientAction: Return401`, Entra ID `openIdIssuer` v2.0, `allowedAudiences`, and `tokenStore.enabled: false` validates Entra v2 Bearer JWTs without client secrets or federated credentials and injects verified claims into `X-MS-CLIENT-PRINCIPAL`.",
+          "says": "Standalone Container Apps MCP servers use built-in Microsoft Entra ID authentication to validate Bearer tokens at the platform edge, distinct from the x-ms-apikey header used by dynamic sessions MCP servers.",
           "kind": "published"
         },
         {
           "id": "entra-v2-delegated-scopes",
-          "says": "Interactive MCP harness clients should receive least-privilege delegated scopes (`Mcp.Tools.Harness.Read`, `Mcp.Tools.Harness.Propose`) strictly separated from human read/write scopes (`Mcp.Tools.ReadWrite`).",
+          "says": "Automated MCP harness clients should receive least-privilege read/propose delegated scopes strictly separated from human read/write scopes.",
           "kind": "guidance"
         }
       ]
@@ -1423,6 +1473,10 @@
         "hybrid",
         "networking-azure"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "notes": "Covers AVD on Azure Local host pool separation, supported operating systems, Connected Machine agent requirement, three-part billing, and profile storage.",
       "claims": [
         {
@@ -1656,6 +1710,10 @@
       "areas": [
         "assessment"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "claims": [
         {
           "id": "premium-ssd-os-disk",
@@ -1847,6 +1905,10 @@
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
       ],
       "claims": [
         {
@@ -2529,6 +2591,10 @@
         "governance",
         "intune"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "claims": [
         {
           "id": "intune-recommended",
@@ -3154,6 +3220,10 @@
         "assessment",
         "collection"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "notes": "The lists themselves stay on Learn: cite the claim and read the page at the pin, never copy the tables.",
       "claims": [
         {
@@ -3268,6 +3338,10 @@
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
       ],
       "notes": "The AVD product team's own security page. The Well-Architected AVD security page resolves to the same article and commit. The review checklist's G items (ref:review-checklists-avd) link into its sections.",
       "claims": [
@@ -3712,6 +3786,10 @@
       "areas": [
         "collection"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "claims": [
         {
           "id": "run-on-host",
@@ -3918,6 +3996,9 @@
         "networking-azure",
         "capacity"
       ],
+      "clouds": [
+        "usgov"
+      ],
       "notes": "Microsoft's overview and requirements for deploying Azure Virtual Desktop in Azure US Government (AzureUSGovernment) and Microsoft 365 GCC High.",
       "claims": [
         {
@@ -3957,6 +4038,9 @@
         "networking-azure",
         "security-posture"
       ],
+      "clouds": [
+        "usgov"
+      ],
       "notes": "Private DNS zone names for Azure Private Link in Azure Government (AzureUSGovernment) across AVD, Azure Files, Blob Storage and Key Vault.",
       "claims": [
         {
@@ -3979,6 +4063,9 @@
       "pillars": [
         "governance",
         "security-posture"
+      ],
+      "clouds": [
+        "usgov"
       ],
       "notes": "Verified live 2026-12-22 for ADR 0061 sovereign-enclave environment gate; AVD is GA in Azure Government Secret (DoD IL6), an air-gapped cloud outside public portal reach.",
       "claims": [
@@ -4898,6 +4985,10 @@
         "collection",
         "assessment"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "notes": "The page's Log Analytics example reads WVDConnections.UdpUse; the table reference lists TransportType and no UdpUse (obs:transport-column-names-disagree).",
       "claims": [
         {
@@ -5682,9 +5773,9 @@
     {
       "id": "entra-kerberos-usgov",
       "title": "Microsoft Entra Kerberos authentication for Azure Files in Azure Government",
-      "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-ad-ds-enable",
+      "url": "https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable",
       "pin": "Learn git_commit_id a8cb63811efc91b0376718adcc72740c70cfc558, updated_at 2026-11-26",
-      "read": "2026-12-22",
+      "read": "2026-12-25",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -5694,11 +5785,14 @@
         "identity",
         "profiles"
       ],
-      "notes": "Entra Kerberos configuration and sovereign endpoints (login.microsoftonline.us, graph.microsoft.us) for Azure Files profile containers in Azure US Government. This pinned URL covers AD DS enablement (noting AzureUSGovernment sign-in); see ref:files-entra-kerberos for Entra Kerberos setup (cloud-only identities remain public cloud only).",
+      "clouds": [
+        "usgov"
+      ],
+      "notes": "Microsoft Entra Kerberos for Azure Files in Azure US Government (hybrid identities; cloud-only identities remain public cloud only per ref:files-entra-kerberos#cloud-only-and-hybrid). Sovereign Entra/Graph endpoints are pinned in ref:azure-government-avd#usgov-portal-and-arm and ref:intune-usgov-endpoints#graph-usgov-endpoint.",
       "claims": [
         {
           "id": "usgov-kerberos-endpoints",
-          "says": "Entra Kerberos for Azure Files in Azure US Government authenticates against login.microsoftonline.us and graph.microsoft.us and requires the storage account service principal to be excluded from MFA Conditional Access policies targeting all cloud apps.",
+          "says": "Microsoft Entra Kerberos for Azure Files supports hybrid identities in Azure US Government and requires excluding the storage account's Microsoft Entra app from MFA Conditional Access policies.",
           "kind": "published"
         }
       ]
@@ -5862,6 +5956,10 @@
       "pillars": [
         "identity",
         "profiles"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
       ],
       "notes": "The page the review checklist's D02.01 links to. The landing zone uses it for cloud-only users (obs:smb-channel-aes128-gcm-needed, obs:fslogix-cloud-only-users-work).",
       "claims": [
@@ -6326,6 +6424,10 @@
       "pillars": [
         "identity",
         "profiles"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
       ],
       "claims": [
         {
@@ -7137,6 +7239,9 @@
         "intune",
         "networking-azure"
       ],
+      "clouds": [
+        "usgov"
+      ],
       "notes": "Microsoft Intune GCC High and DoD portal (intune.microsoft.us) and Microsoft Graph US Government endpoint (graph.microsoft.us) requirements for managing AVD session hosts and Cloud PCs.",
       "claims": [
         {
@@ -7612,32 +7717,51 @@
         "assessment",
         "benchmarks"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "notes": "The page lists the calling and video sites known to work by default, among them several contact center platforms; we keep only the fact that such a list exists, not the names.",
       "claims": [
         {
           "id": "video-playback",
           "says": "Video playback redirection sends the video bitstream of supported web pages to the local device to decode and render; protected content isn't supported.",
-          "kind": "published"
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
         },
         {
           "id": "call-redirection",
           "says": "Call redirection offloads WebRTC-based calls in the browser from the remote session to the local device; once connected, call quality depends on the calling provider.",
-          "kind": "published"
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
         },
         {
           "id": "supported-sites",
           "says": "Redirection works by default only on a published list of sites; others are added to an allow list, which enables redirection but doesn't guarantee it works.",
-          "kind": "published"
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
         },
         {
           "id": "service-manual-update",
           "says": "The multimedia redirection service on the host doesn't update itself; the browser extension does.",
-          "kind": "published"
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
         },
         {
           "id": "local-device-requirements",
           "says": "The local Windows device must run a supported Windows client and meet the same hardware requirements as Teams on a Windows PC.",
-          "kind": "published"
+          "kind": "published",
+          "clouds": [
+            "commercial"
+          ]
         },
         {
           "id": "not-in-government",
@@ -7864,6 +7988,9 @@
       "pillars": [
         "governance",
         "networking-azure"
+      ],
+      "clouds": [
+        "usgov"
       ],
       "notes": "Sovereign BAP and Dataverse endpoints (gov.api.bap.microsoft.us, high.api.bap.microsoft.us, *.crm9.dynamics.com) and connector availability in US Government clouds.",
       "claims": [
@@ -8244,6 +8371,10 @@
       "areas": [
         "assessment"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "claims": [
         {
           "id": "udp-transport",
@@ -8383,6 +8514,10 @@
       ],
       "pillars": [
         "endpoints"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
       ],
       "claims": [
         {
@@ -9220,6 +9355,10 @@
       "areas": [
         "assessment"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "notes": "The setting lives on the session host (Intune or Group Policy), with Intune MAM and Conditional Access for mobile and web clients. It isn't visible from the control plane.",
       "claims": [
         {
@@ -9628,6 +9767,9 @@
       "pillars": [
         "protocol",
         "endpoints"
+      ],
+      "clouds": [
+        "usgov"
       ],
       "notes": "WebRTC Redirector and SlimCore VDI optimization availability and Multimedia Redirection (MMR) limitations in GCC High and DoD environments.",
       "claims": [
@@ -10601,6 +10743,10 @@
       "areas": [
         "assessment"
       ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
       "claims": [
         {
           "id": "needs-capture-protection",
@@ -11293,7 +11439,7 @@
   "observations": [
     {
       "id": "aca-easy-auth-return401-options-preflight",
-      "claim": "ref:aca-mcp-authentication#easy-auth-bearer-return401",
+      "claim": "ref:aca-auth-configs#easy-auth-return401-tokenstore",
       "verdict": "extends",
       "evidenceKind": "operational",
       "replication": "single",
@@ -11305,7 +11451,7 @@
     },
     {
       "id": "aca-ingress-cors-policy-options-preflight",
-      "claim": "ref:aca-mcp-authentication#easy-auth-bearer-return401",
+      "claim": "ref:aca-auth-configs#easy-auth-return401-tokenstore",
       "verdict": "extends",
       "evidenceKind": "operational",
       "replication": "single",
@@ -11904,6 +12050,9 @@
       "verdict": "extends",
       "evidenceKind": "design",
       "replication": "none",
+      "clouds": [
+        "usgov"
+      ],
       "observed": "While commercial estates keep clipboard, printer, smart card, WebAuthn and camera redirection enabled by default for usability and score them as warn, estates with complianceProfile set to itar-cui disable clipboard, drive, USB and printer redirection by default and evaluate enabled redirection as a high-severity gap.",
       "evidence": [
         "https://github.com/avd-ops/avd-ops/blob/c40b00afcc3c7cd03d24d4c60b15b9f90eaee5fd/docs/govcloud-support-spec.md"
