@@ -44,6 +44,7 @@ INCLUDE = [
     "methods/*.md", "gaps/*.md", "recipes/*.md", "docs/math-spec.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
     "tools/ingest_pin_status.py", "tools/c36_validators.py", "tools/verify_sot_claims.py", "tools/verify_math.py",
+    "tools/assess_query.py",
     "interrogation-pack.json", "interrogation-pack.sha256",
     "tests/fixtures/math/golden-vectors.json",
     "tests/fixtures/interrogation/interrogation-jcs-vectors.json",
