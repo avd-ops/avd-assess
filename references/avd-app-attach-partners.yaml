@@ -1,0 +1,15 @@
+id: avd-app-attach-partners
+title: Deliver applications from partner solutions to Azure Virtual Desktop with App Attach
+url: https://learn.microsoft.com/azure/virtual-desktop/app-attach-partner-solutions
+pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17"
+read: 2026-12-24
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [migration, app-delivery]
+claims:
+  - id: approved-app-attach-partners
+    says: Liquidware FlexApp, Numecent Cloudpager, and Omnissa App Volumes are approved partner application delivery solutions integrated with AVD App Attach.
+    kind: published
+  - id: control-plane-and-named-pipe-integration
+    says: Partner App Attach integrations require Desktop Virtualization App Attach Contributor RBAC for proxy objects and a host agent receiving signed CMS entitlements over a named pipe from RDAgentBootLoader.exe.
+    kind: published

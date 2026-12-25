@@ -13,3 +13,9 @@ claims:
   - id: host-settings
     says: Each host needs cloud Kerberos ticket retrieval turned on and credential keys loaded from the profile, set in the image, Intune or Group Policy.
     kind: published
+  - id: kerberos-rc4-to-aes-sha1
+    says: Starting with the April 2026 Windows Server update, default Kerberos encryption changes from RC4 to AES-SHA1, requiring SMB profile shares to upgrade to AES-SHA1.
+    kind: published
+  - id: cloud-only-commercial-only
+    says: Azure Files Entra Kerberos supports hybrid identities in Commercial, US Government, and 21Vianet, but cloud-only and external identities are supported in Commercial cloud only.
+    kind: published

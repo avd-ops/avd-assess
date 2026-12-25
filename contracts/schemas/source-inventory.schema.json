@@ -75,7 +75,22 @@
             "pattern": "^(hp|src)-[0-9a-f]{8}$"
           },
           "platform": {
-            "enum": ["avd", "rds", "third-party-vdi"]
+            "enum": [
+              "avd",
+              "avd-classic",
+              "avd-managed",
+              "avd-brokered",
+              "rds",
+              "third-party-vdi",
+              "windows-365",
+              "aws-workspaces",
+              "aws-appstream",
+              "gcp-vdi",
+              "vsphere-rvtools",
+              "hyper-v",
+              "physical-pc",
+              "multi-tenant-avd"
+            ]
           },
           "location": {
             "$ref": "#/$defs/region"
@@ -94,7 +109,18 @@
             "description": "Whether users have onPremisesSecurityIdentifier synced to Entra ID for Entra Kerberos SMB access"
           },
           "profileFormat": {
-            "enum": ["fslogix-vhdx", "rds-upd", "roaming", "vdi-container", "local-only"]
+            "enum": [
+              "fslogix-vhdx",
+              "rds-upd",
+              "roaming",
+              "vdi-container",
+              "local-only",
+              "aws-fsx-smb",
+              "aws-s3-appstream",
+              "gcp-filestore-smb",
+              "onprem-smb-share",
+              "cloudpc-local"
+            ]
           },
           "oneDriveKfmEnabled": {
             "type": "boolean"
@@ -114,6 +140,30 @@
           "compatibleWithLandingZoneInPlace": {
             "type": "boolean",
             "description": "True only when the pool is already an Entra-only avd-landing-zone deployment eligible for in-place parameter update and host rotation"
+          },
+          "sourceCloud": {
+            "enum": ["commercial", "usgov", "usgov-dod", "sovereign-enclave", "on-premises", "other-cloud"],
+            "description": "Cloud boundary where the source pool currently operates"
+          },
+          "sourceControlPlane": {
+            "enum": ["native-avd", "management-overlay", "third-party-broker", "windows-365", "rds", "other-cloud-vdi", "unmanaged-physical"],
+            "description": "Control plane currently managing the source pool or endpoints"
+          },
+          "onPremDataSovereigntyRequired": {
+            "type": "boolean",
+            "description": "True when data sovereignty or disconnected operations require on-premises execution on Azure Local"
+          },
+          "localHardwareLatencyMsP95": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Measured P95 latency in ms to required local hardware or SMB/SAN storage"
+          },
+          "shiftBasedFrontline": {
+            "type": "boolean",
+            "description": "True when users operate in non-overlapping shifts eligible for Windows 365 Frontline"
+          },
+          "requiresAdDs": {
+            "type": "boolean"
           }
         }
       }

@@ -3,7 +3,7 @@
 
 Authoritative ownership of avd-wave-plan/v1 lives in avd-ops/migration-factory (avdmf/core/waves.py).
 This module is retained strictly as a non-authoritative reference oracle and fixture generator for
-wave00_size and Gate 1-3 baselines (shared Path 1-3 / no-waiver subset). Pure Python 3 standard
+wave00_size and Gate 1-3 baselines (Path 1-5 classification / no-waiver subset). Pure Python 3 standard
 library only; makes zero network, Azure, or LLM calls.
 
 Reuses tools/interrogate.py for RFC 8785 (JCS) canonical JSON serialization, the exact
@@ -92,8 +92,12 @@ def classify_gate2_disposition(pool: Mapping[str, Any]) -> str:
 
 
 def classify_gate3_profile_path(pool: Mapping[str, Any], profile_size_gib: float = 30.0) -> str:
-    """Gate 3: select migration profile transition path."""
+    """Gate 3: select migration profile transition path (Paths 1-5)."""
     fmt = pool.get("profileFormat")
+    if fmt in {"aws-fsx-smb", "aws-s3-appstream", "gcp-filestore-smb", "onprem-smb-share"}:
+        return "path-4-cross-cloud-smb-sync"
+    if fmt == "cloudpc-local" or pool.get("shiftBasedFrontline") is True:
+        return "path-5-cloudpc-intune-reset"
     if fmt == "local-only" or (pool.get("oneDriveKfmEnabled") is True and profile_size_gib < 1.0):
         return "path-1-fresh-kfm"
     if fmt == "fslogix-vhdx" and pool.get("onPremisesSidSynced") is True:

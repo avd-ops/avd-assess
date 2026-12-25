@@ -1,0 +1,58 @@
+{
+  "schema": "avd-assess-migration-scenarios/v1",
+  "description": "Minimal valid example of avd-assess-migration-scenarios/v1.",
+  "axes": {
+    "sourcePlatform": ["avd-native", "physical-pc"],
+    "targetPlatform": ["avd-native"],
+    "cloudBoundary": ["onprem-to-commercial"],
+    "tenantBoundary": ["same-tenant"],
+    "identityTransition": ["stay-entra-only"],
+    "profileTransition": ["path-1-fresh-kfm"],
+    "controlPlaneTransition": ["platform-rebuild"],
+    "appDeliveryTransition": ["msix-app-attach"],
+    "disposition": ["side-by-side-migrate"]
+  },
+  "rules": [
+    {
+      "id": "physical-pc-no-clone",
+      "when": [
+        { "field": "sourcePlatform", "op": "eq", "value": "physical-pc" }
+      ],
+      "kind": "infeasible",
+      "waivable": false,
+      "effect": {
+        "blockedAction": "Clone Intune-enrolled physical PCs.",
+        "requiredControls": ["Build fresh golden images in Azure Compute Gallery."]
+      },
+      "claims": ["ref:intune-avd-personal#no-cloning-enrolled-devices"],
+      "summary": "Cloning Intune-enrolled physical devices breaks enrollment and sync.",
+      "positiveFixture": { "sourcePlatform": "physical-pc" },
+      "negativeFixture": { "sourcePlatform": "avd-native" }
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "physical-pc-to-avd-native",
+      "title": "Physical endpoints to native AVD",
+      "maturity": "seed",
+      "coordinates": {
+        "sourcePlatform": ["physical-pc"],
+        "targetPlatform": ["avd-native"],
+        "cloudBoundary": ["onprem-to-commercial"],
+        "tenantBoundary": ["same-tenant"],
+        "identityTransition": ["stay-entra-only"],
+        "profileTransition": ["path-1-fresh-kfm"],
+        "controlPlaneTransition": ["platform-rebuild"],
+        "appDeliveryTransition": ["msix-app-attach"],
+        "disposition": ["side-by-side-migrate"]
+      },
+      "defaultDisposition": "side-by-side-migrate",
+      "allowedProfilePaths": ["path-1-fresh-kfm"],
+      "requiredDiscoveryInputs": ["Endpoint telemetry and multi-session app inventory"],
+      "cutoverAndPonrGates": ["OneDrive KFM sync verified healthy"],
+      "matchingRuleIds": ["physical-pc-no-clone"],
+      "claims": ["gap:migration-scenarios"],
+      "summary": "Minimal physical-to-AVD starter archetype."
+    }
+  ]
+}

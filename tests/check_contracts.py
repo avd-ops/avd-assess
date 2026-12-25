@@ -44,6 +44,7 @@ EXAMPLES = {
     "examples/assess/security-posture.example.json": "security-posture.schema.json",
     "examples/assess/federalavd-handoff-local.example.json": "federalavd-handoff.schema.json",
     "examples/assess/federalavd-handoff-public.example.json": "federalavd-handoff.schema.json",
+    "examples/assess/migration-scenarios.example.json": "migration-scenarios.schema.json",
     "examples/estate-rag/estate-index.example.json": "estate-index.schema.json",
     "examples/estate-rag/estate-index-response.example.json": "estate-index-response.schema.json",
     "examples/estate-rag/estate-card.example.json": "estate-card.schema.json",

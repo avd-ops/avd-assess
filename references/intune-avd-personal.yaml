@@ -19,3 +19,6 @@ claims:
   - id: personal-cleanup-rules
     says: Deleting a personal VM leaves its Intune device record, which the tenant's device cleanup rules remove.
     kind: published
+  - id: no-cloning-enrolled-devices
+    says: Intune does not support cloning already-enrolled physical or virtual devices because replicated enrollment and identity tokens break sync.
+    kind: published

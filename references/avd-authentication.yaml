@@ -38,3 +38,6 @@ claims:
   - id: in-session-passwordless
     says: In-session passwordless sign-in redirects WebAuthn requests to the local device on supported builds and is turned off with the WebAuthn redirection RDP property.
     kind: published
+  - id: no-cross-cloud-b2b
+    says: External identity access to AVD does not support cross-cloud invites; invited Entra users must reside in the same Azure cloud.
+    kind: published

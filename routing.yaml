@@ -276,3 +276,37 @@ routes:
     gateway_checks:
       - tests/check_tracks.py
       - scripts/check_routing.py
+
+  - id: plan-migration-scenarios
+    intent: Classify AVD migration scenarios, evaluate deterministic blockers, select profile paths, and plan waves across physical, brokered, managed, Windows 365, tenant-to-tenant, sovereign, and other-cloud sources
+    keywords: [migration, migrate, scenario, scenarios, t2t, tenant-to-tenant, citrix, horizon, nerdio, workspaces, appstream, physical-pc, brokered, overlay, cutover, wave-plan, usgov-migration]
+    position_files:
+      - methods/migration.md
+      - migration-scenarios.yaml
+      - gaps/migration-scenarios.md
+      - gaps/migration-readiness.md
+      - gaps/migration-delivery.md
+    taxonomy_files:
+      - pillars.yaml
+      - contracts/schemas/migration-scenarios.schema.json
+      - contracts/schemas/source-inventory.schema.json
+      - contracts/schemas/wave-plan.schema.json
+    sot_references:
+      - ref:avd-move-resources
+      - ref:win365-migration-api
+      - ref:avd-app-attach-partners
+      - ref:azure-sub-tenant-transfer
+      - ref:caf-migration-roadmap
+      - ref:caf-migration-execution
+      - gap:migration-scenarios
+      - gap:migration-readiness
+      - gap:migration-delivery
+      - gap:scale-and-sharding
+    method_checks:
+      - asm-hostpool-diagnostics-enabled
+    recipes:
+      - recipes/assess-estate-readiness.md
+    gateway_checks:
+      - tests/check_migration_scenarios.py
+      - tests/check_mode_b.py
+      - scripts/check_routing.py

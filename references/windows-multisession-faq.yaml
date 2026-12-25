@@ -19,3 +19,9 @@ claims:
   - id: fslogix-preinstalled
     says: FSLogix comes preinstalled on the multi-session marketplace images, and FSLogix profile containers are recommended for non-persistent hosts.
     kind: published
+  - id: approved-providers-only
+    says: Production use of Windows Enterprise multi-session is permitted only through Microsoft AVD or Approved Providers Citrix and Omnissa.
+    kind: published
+  - id: no-inplace-sku-upgrade
+    says: Existing Windows Pro or Enterprise VMs cannot be upgraded in place to Windows Enterprise multi-session.
+    kind: published
