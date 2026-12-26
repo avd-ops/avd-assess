@@ -1,0 +1,11 @@
+id: federalavd-poc-repeatable-c21-parity
+claim: ref:azure-federalavd#poc-subscription-deploy
+verdict: agrees
+evidenceKind: operational
+replication: single
+clouds: [commercial]
+observed: "Three consecutive fresh deployments of pinned Azure/FederalAVD hostpoolPoc.json (1x Standard_D2as_v6, centralus, deployFSLogixStorage=false, enableMonitoring=true capped 0.05 GB/day) via avd-ops Invoke-FederalAvdDeploy.ps1 reached Available state in ~22-29 min each, refused all four negative guards, produced identical C21 (method v11 f6be422: cost 0.688 [6/9], operations 1.000 [2/11], performance 1.000 [2/11], reliability 0.667 [3/16], security 0.821 [12/27]; 17 pass / 5 warn / 3 gap / 45 unknown) and C34 (9 pass / 3 warn / 1 fail [sec-ctrl-defender-servers] / 7 unknown) scores via avd-current-state, and tore down to zero leftovers (Run 3 primary Step 7 exit 0, zero fallback)."
+evidence:
+  - https://github.com/avd-ops/avd-ops/blob/c3ae160fde839f31fb877da66aeae197153806e6/scripts/deploy/Invoke-FederalAvdDeploy.ps1
+  - https://github.com/avd-ops/avd-ops/blob/c3ae160fde839f31fb877da66aeae197153806e6/docs/knowledge/decisions/0064-federalavd-paste-back-deploy-stepper.md
+date: '2026-12-26'

@@ -36,6 +36,7 @@ ALLOWLISTED_GH_REPOS = frozenset({
     "avd-ops/avd-linecheck",
     "avd-ops/avd-ops",
     # Pinned upstream repositories.
+    "azure/federalavd",
     "azure/review-checklists",
     "azure/azure-proactive-resiliency-library-v2",
     "azure/well-architected-reliability-assessment",

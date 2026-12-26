@@ -1,0 +1,19 @@
+id: azure-federalavd
+title: Azure FederalAVD (AVD Landing Zone Accelerator reference templates)
+url: https://github.com/Azure/FederalAVD
+pin: https://github.com/Azure/FederalAVD/tree/83fd7b29e25311a0761f48c06b45209946de55cf/deployments
+read: 2026-12-26
+license: MIT
+areas: [assessment]
+clouds: [commercial, usgov]
+notes: Pinned upstream Azure/FederalAVD ARM and Bicep reference templates used for zero-coupling subscription-scoped AVD deployments (avd-ops ADRs 0051 and 0064).
+claims:
+  - id: poc-subscription-deploy
+    says: deployments/hostpoolPoc/hostpoolPoc.json deploys a standalone subscription-scoped AVD PoC host pool, virtual network, NAT gateway, session host, and optional Log Analytics workspace into a dedicated resource group.
+    kind: published
+  - id: monitoring-log-analytics-default
+    says: Enabling monitoring in hostpoolPoc.json provisions a Log Analytics workspace and diagnostic settings without applying a fractional lab daily ingestion cap.
+    kind: published
+  - id: automated-hsm-encryption
+    says: deployments/automatedHostPools/automatedHostPool.json defaults disk encryption to CustomerManagedHSM when disk encryption is enabled.
+    kind: published
