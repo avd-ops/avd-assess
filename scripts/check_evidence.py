@@ -42,8 +42,8 @@ IPV6 = re.compile(r"(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4}|::1", re.IGNORECASE)
 DOMAIN = re.compile(r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b", re.IGNORECASE)
 ALLOWED_DOMAINS = {"assess.avd-ops.dev"}
 QUANTILE_ORDER = ("min", "p10", "p25", "p50", "p75", "p90", "p95", "p99", "max")
-# Decision 0035 section 2: real-estate C25 records stay in offline maintainer quarantine until >= 5 unlinkable
-# distinct estates pass k>=3/l>=2 clearance and an attested clearance record flips this gate.
+# Decision 0035 section 2 / Decision 0059 (M5): real-estate C25 records stay in offline maintainer quarantine
+# by policy (banded sizes only; no vacuous k>=3/l>=2 claim at N=5) until an attested clearance record flips this gate.
 ESTATE_QUARANTINE_ACTIVE = True
 
 
@@ -210,7 +210,7 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
             problems.append("a fixture run (source: fixture) cannot be submitted to evidence or corpus")
         if doc["source"] == "estate":
             if ESTATE_QUARANTINE_ACTIVE:
-                problems.append("source 'estate' C25 submissions are quarantined offline (Decision 0035) until >= 5 unlinkable distinct estates clear k>=3/l>=2 validation")
+                problems.append("source 'estate' C25 submissions are quarantined offline by policy (Decision 0035 / Decision 0059 M5) until an attested maintainer clearance record flips this gate")
             if doc.get("consent") is not True:
                 problems.append("an estate submission needs consent: true (the owner agreed to share these aggregates)")
             env = doc.get("environment") or {}
