@@ -1,0 +1,23 @@
+id: euc-score
+title: EUC Score Freeware and Methodology (eucscore.com)
+url: https://eucscore.com/freeware/index.html
+pin: https://web.archive.org/web/20250618150305/https://eucscore.com/freeware/index.html
+archive: https://web.archive.org/web/20250618150305/https://eucscore.com/freeware/index.html
+read: 2026-12-26
+license: Freeware Community / Commercial Enterprise EULA (closed binaries, link-only)
+areas: [benchmarks]
+pillars: [ux-measurement, capacity]
+notes: No public GitHub repository or Microsoft Learn page exists; pinned via an immutable Wayback snapshot of eucscore.com/freeware/index.html. Closed executables are never bundled (ADR 0021).
+claims:
+  - id: simloads-and-data-miner
+    says: Distributes versioned freeware installer packages containing Primary Base Simloads, Personas, Score Simloads, an activity recorder, Simload Runner, and stand-alone Data Miner machine telemetry collection.
+    kind: guidance
+  - id: perceptual-ux-video-method
+    says: Combines simulated user workloads and system telemetry with endpoint screen-video capture to quantify perceived remote end-user experience across EUC platforms.
+    kind: guidance
+  - id: community-eligibility-and-sharing
+    says: Free Community subscription on eucscore.com requires public zero-cost result sharing and limits eligibility to organizations at or below 50 PCs or users and at or below 1M USD annual revenue; larger or commercial EUC use requires an Enterprise subscription.
+    kind: guidance
+  - id: closed-binary-exclusion
+    says: Closed-source vendor binaries and installers remain external operator-supplied prerequisites and are excluded from avd-assess release bundles.
+    kind: guidance

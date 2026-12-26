@@ -610,14 +610,14 @@
       "id": "aprl-desktop-virtualization",
       "title": "Azure Proactive Resiliency Library v2, Microsoft.DesktopVirtualization",
       "url": "https://github.com/Azure/Azure-Proactive-Resiliency-Library-v2",
-      "pin": "https://github.com/Azure/Azure-Proactive-Resiliency-Library-v2/tree/153914b153d9a6c67c4591055f3ebae433a0d175/azure-resources/DesktopVirtualization",
-      "read": "2026-10-20",
+      "pin": "https://github.com/Azure/Azure-Proactive-Resiliency-Library-v2/tree/78db959ac5d70f09953e7bd50e7261f0168fbece/azure-resources/DesktopVirtualization",
+      "read": "2026-12-26",
       "license": "MIT",
       "areas": [
         "collection",
         "assessment"
       ],
-      "notes": "Reliability only. Each recommendation has a Resource Graph query under kql/ named by its ID. WARA runs these (ref:wara). Claim IDs are APRL's own public IDs.",
+      "notes": "Reliability only. Each recommendation has a Resource Graph query under kql/ named by its ID. WARA runs these (ref:wara). Claim IDs are APRL's own public IDs. Upstream marks 38721758-2cc2-4d6b-b7b7-8b47dadbf7df (Azure Site Recovery) recommendationMetadataState Disabled; claim ID is kept here for index continuity.",
       "claims": [
         {
           "id": "499769ae-67c9-492e-9ca5-cfd4cece5209",
@@ -3859,6 +3859,41 @@
       ]
     },
     {
+      "id": "avdaccelerator",
+      "title": "Azure Virtual Desktop Landing Zone Accelerator (Azure/avdaccelerator)",
+      "url": "https://github.com/Azure/avdaccelerator",
+      "pin": "https://github.com/Azure/avdaccelerator/tree/9b253190637bb394e41a881f6d6b3ca4e7d3100f",
+      "read": "2026-12-26",
+      "license": "MIT (CLA required for contributions)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "governance",
+        "networking-azure",
+        "reliability"
+      ],
+      "notes": "Inspected at commit 9b253190 (maintained through Dec 2026); open issue 877 outlines freezing the v1 accelerator baseline and adopting FederalAVD's engine as the next major generation.",
+      "claims": [
+        {
+          "id": "caf-lza-baseline",
+          "says": "Implements the Cloud Adoption Framework Enterprise-Scale AVD baseline across ARM, Bicep, Terraform, and Portal UI for workspace, host pool, scaling plan, VNet, FSLogix storage, and Key Vault resources.",
+          "kind": "guidance"
+        },
+        {
+          "id": "brownfield-and-workbooks",
+          "says": "Includes modular brownfield templates (Start VM on Connect, scaling tool, session host add-ons), custom image build pipelines, and monitoring workbooks for error reporting and tracking.",
+          "kind": "guidance"
+        },
+        {
+          "id": "federalavd-migration-plan",
+          "says": "Maintainer roadmap (issue 877) freezes the legacy v1 implementation while transitioning the AVD Accelerator deployment engine to the FederalAVD architecture across Commercial, Government, Secret, and Top Secret clouds.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "azure-catalyst-overview",
       "title": "About Azure Catalyst (formerly Azure Migrate)",
       "url": "https://learn.microsoft.com/azure/migrate/migrate-services-overview?view=migrate",
@@ -3880,17 +3915,25 @@
       "id": "azure-federalavd",
       "title": "Azure FederalAVD (AVD Landing Zone Accelerator reference templates)",
       "url": "https://github.com/Azure/FederalAVD",
-      "pin": "https://github.com/Azure/FederalAVD/tree/83fd7b29e25311a0761f48c06b45209946de55cf/deployments",
+      "pin": "https://github.com/Azure/FederalAVD/tree/c14ad92291c83b05949767d5864adcf1eaf47ebc",
       "read": "2026-12-26",
-      "license": "MIT",
+      "license": "MIT (CLA required for contributions)",
       "areas": [
-        "assessment"
+        "collection",
+        "assessment",
+        "benchmarks"
+      ],
+      "pillars": [
+        "governance",
+        "security-posture",
+        "networking-azure",
+        "identity"
       ],
       "clouds": [
         "commercial",
         "usgov"
       ],
-      "notes": "Pinned upstream Azure/FederalAVD ARM and Bicep reference templates used for zero-coupling subscription-scoped AVD deployments (avd-ops ADRs 0051 and 0064).",
+      "notes": "Pinned upstream Azure/FederalAVD ARM and Bicep reference templates used for zero-coupling subscription-scoped AVD deployments (avd-ops ADRs 0051 and 0064). Inspected at commit c14ad922 across Commercial, Government, Secret, and Top Secret paths; community-maintained MIT automation, not a separately supported Microsoft product.",
       "claims": [
         {
           "id": "poc-subscription-deploy",
@@ -3905,6 +3948,26 @@
         {
           "id": "automated-hsm-encryption",
           "says": "deployments/automatedHostPools/automatedHostPool.json defaults disk encryption to CustomerManagedHSM when disk encryption is enabled.",
+          "kind": "published"
+        },
+        {
+          "id": "deployment-paths",
+          "says": "Provides modular poc, standard, and custom-image deployment paths via ARM, Bicep, PowerShell, and Azure Template Specs across four cloud boundaries, restricting automated host pools to Azure Commercial preview.",
+          "kind": "guidance"
+        },
+        {
+          "id": "airgap-and-freshness",
+          "says": "Supports disconnected cloud boundaries using locally published Template Specs and bundled artifacts backed by scheduled freshness CI (monitor-artifact-freshness.yml).",
+          "kind": "guidance"
+        },
+        {
+          "id": "secure-baseline-defaults",
+          "says": "Portal host pool forms default to Trusted Launch, Secure Boot, vTPM, encryption at host, AVD Insights, private endpoints, disabled PaaS public network access, and Key Vault purge protection.",
+          "kind": "guidance"
+        },
+        {
+          "id": "cla-contribution-gate",
+          "says": "MIT-licensed project requiring contributors to accept the Microsoft Contributor License Agreement (CLA) before merging pull requests.",
           "kind": "published"
         }
       ]
@@ -5886,6 +5949,45 @@
       ]
     },
     {
+      "id": "euc-score",
+      "title": "EUC Score Freeware and Methodology (eucscore.com)",
+      "url": "https://eucscore.com/freeware/index.html",
+      "pin": "https://web.archive.org/web/20250618150305/https://eucscore.com/freeware/index.html",
+      "archive": "https://web.archive.org/web/20250618150305/https://eucscore.com/freeware/index.html",
+      "read": "2026-12-26",
+      "license": "Freeware Community / Commercial Enterprise EULA (closed binaries, link-only)",
+      "areas": [
+        "benchmarks"
+      ],
+      "pillars": [
+        "ux-measurement",
+        "capacity"
+      ],
+      "notes": "No public GitHub repository or Microsoft Learn page exists; pinned via an immutable Wayback snapshot of eucscore.com/freeware/index.html. Closed executables are never bundled (ADR 0021).",
+      "claims": [
+        {
+          "id": "simloads-and-data-miner",
+          "says": "Distributes versioned freeware installer packages containing Primary Base Simloads, Personas, Score Simloads, an activity recorder, Simload Runner, and stand-alone Data Miner machine telemetry collection.",
+          "kind": "guidance"
+        },
+        {
+          "id": "perceptual-ux-video-method",
+          "says": "Combines simulated user workloads and system telemetry with endpoint screen-video capture to quantify perceived remote end-user experience across EUC platforms.",
+          "kind": "guidance"
+        },
+        {
+          "id": "community-eligibility-and-sharing",
+          "says": "Free Community subscription on eucscore.com requires public zero-cost result sharing and limits eligibility to organizations at or below 50 PCs or users and at or below 1M USD annual revenue; larger or commercial EUC use requires an Enterprise subscription.",
+          "kind": "guidance"
+        },
+        {
+          "id": "closed-binary-exclusion",
+          "says": "Closed-source vendor binaries and installers remain external operator-supplied prerequisites and are excluded from avd-assess release bundles.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
       "id": "fasttrack-win365-app-assure",
       "title": "Microsoft FastTrack, Windows 365 and App Assure scope",
       "url": "https://learn.microsoft.com/microsoft-365/fasttrack/windows-365-and-app-assure",
@@ -7822,6 +7924,44 @@
       ]
     },
     {
+      "id": "nvidia-noca",
+      "title": "NVIDIA-Labs Open Computer Agent (NVIDIA/NOCA)",
+      "url": "https://github.com/NVIDIA/NOCA",
+      "pin": "https://github.com/NVIDIA/NOCA/tree/0807956d52a0da2664259973ceb5d1e9122dd00f",
+      "read": "2026-12-26",
+      "license": "Apache-2.0",
+      "areas": [
+        "benchmarks"
+      ],
+      "pillars": [
+        "ux-measurement",
+        "security-posture"
+      ],
+      "notes": "Inspected at commit 0807956d (v0.0.2). Experimental AI computer-use agent toolkit; referenced strictly for Windows host-controller hardening patterns without adopting its Python/VLM runtime.",
+      "claims": [
+        {
+          "id": "not-vdi-capacity-benchmark",
+          "says": "Experimental computer-use agent research toolkit rather than a multi-session VDI capacity or remoting protocol benchmark; its controller patterns inform desktop safety boundaries without importing its runtime (ADR 0045).",
+          "kind": "guidance"
+        },
+        {
+          "id": "windows-hwnd-process-generation",
+          "says": "Binds Windows UIA and visual window locators to HWND plus PID and process_generation derived from GetProcessTimes creation FILETIME, preventing PID-reuse confusion across target resolution.",
+          "kind": "guidance"
+        },
+        {
+          "id": "desktop-and-input-cleanup",
+          "says": "Enforces Per-Monitor-V2 DPI awareness, checks visible window stations and OpenInputDesktop == Default before capture or SendInput, and tracks held buttons or keys in an owner-bound cleanup ledger.",
+          "kind": "guidance"
+        },
+        {
+          "id": "password-redaction-fail-closed",
+          "says": "Treats UIA IsPassword and unreadable protection state as fail-closed protected elements, redacting text/value fields and refusing value-mutation capabilities.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
       "id": "onedrive-vdi",
       "title": "Use the sync app on virtual desktops (OneDrive VDI support)",
       "url": "https://learn.microsoft.com/sharepoint/sync-vdi-support",
@@ -7877,6 +8017,39 @@
       ]
     },
     {
+      "id": "osworld-v2",
+      "title": "OSWorld-V2 Desktop Agent Benchmark (xlang-ai/OSWorld-V2)",
+      "url": "https://github.com/xlang-ai/OSWorld-V2",
+      "pin": "https://github.com/xlang-ai/OSWorld-V2/tree/d1f4b375a118065825e157b940282bcde0af6cd5",
+      "read": "2026-12-26",
+      "license": "Apache-2.0",
+      "areas": [
+        "benchmarks"
+      ],
+      "pillars": [
+        "ux-measurement",
+        "use-cases"
+      ],
+      "notes": "Inspected at commit d1f4b375 (osworld-v2.1 release). Referenced for declarative task manifests and execution-based evaluators; VLM agent inference loops are excluded from VDI UX timing.",
+      "claims": [
+        {
+          "id": "pinned-task-releases",
+          "says": "Separates code, versioned task JSON manifests, and gated asset bundles under immutable release tags (such as osworld-v2.1) with pinned VM image references for repeatable runs.",
+          "kind": "guidance"
+        },
+        {
+          "id": "local-mirrored-services",
+          "says": "Uses locally hosted website mirrors and deterministic environment setup scripts with execution-based post-task state evaluators instead of fragile text-only checks.",
+          "kind": "guidance"
+        },
+        {
+          "id": "vlm-timing-exclusion",
+          "says": "Vision-language model planning latency measures AI agent reasoning rather than remoting protocol responsiveness and must be excluded from VDI UX latency baselines (ADR 0041).",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
       "id": "perfmon-troubleshooting",
       "title": "Troubleshoot issues using Performance Monitor (Windows Server)",
       "url": "https://learn.microsoft.com/troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor",
@@ -7901,6 +8074,39 @@
         {
           "id": "patterns-over-days",
           "says": "Log counters over one or two working days, then look for patterns by day and hour rather than reacting to one reading.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "phoronix-test-suite",
+      "title": "Phoronix Test Suite (phoronix-test-suite/phoronix-test-suite)",
+      "url": "https://github.com/phoronix-test-suite/phoronix-test-suite",
+      "pin": "https://github.com/phoronix-test-suite/phoronix-test-suite/tree/30d8c85fe95db91ac830f4cfebf80e1716983578",
+      "read": "2026-12-26",
+      "license": "GPL-3.0",
+      "areas": [
+        "benchmarks"
+      ],
+      "pillars": [
+        "capacity",
+        "ux-measurement"
+      ],
+      "notes": "Inspected at commit 30d8c85f (10.8.6). Referenced as prior art for test-profile separation and raw distribution reporting; GPL-3.0 code is not copied.",
+      "claims": [
+        {
+          "id": "profile-and-cli-separation",
+          "says": "Separates declarative XML/script test profiles and suites from the local CLI execution engine and supports unattended batch-run benchmarking across OS platforms.",
+          "kind": "guidance"
+        },
+        {
+          "id": "distribution-result-storage",
+          "says": "Records raw per-run results and system hardware/software inventory for side-by-side distribution comparisons via OpenBenchmarking.org rather than collapsing runs into a single scalar.",
+          "kind": "guidance"
+        },
+        {
+          "id": "lacks-remote-protocol-timing",
+          "says": "Measures local compute and OS workload performance on the machine under test and lacks dual-ended client-to-host remote display protocol timing required for VDI UX (ADR 0011).",
           "kind": "guidance"
         }
       ]
@@ -8690,8 +8896,8 @@
       "id": "review-checklists-avd",
       "title": "Azure review checklists, Azure Virtual Desktop",
       "url": "https://github.com/Azure/review-checklists",
-      "pin": "https://github.com/Azure/review-checklists/blob/f131b93418892102b00c247fd9cf685e3d356522/checklists/avd_checklist.en.json",
-      "read": "2026-10-29",
+      "pin": "https://github.com/Azure/review-checklists/blob/e193027afbdd1d4adf19ad3f09e6e67057b13bfe/checklists/avd_checklist.en.json",
+      "read": "2026-12-26",
       "license": "MIT",
       "areas": [
         "assessment"

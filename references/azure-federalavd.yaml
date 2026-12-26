@@ -1,12 +1,13 @@
 id: azure-federalavd
 title: Azure FederalAVD (AVD Landing Zone Accelerator reference templates)
 url: https://github.com/Azure/FederalAVD
-pin: https://github.com/Azure/FederalAVD/tree/83fd7b29e25311a0761f48c06b45209946de55cf/deployments
+pin: https://github.com/Azure/FederalAVD/tree/c14ad92291c83b05949767d5864adcf1eaf47ebc
 read: 2026-12-26
-license: MIT
-areas: [assessment]
+license: MIT (CLA required for contributions)
+areas: [collection, assessment, benchmarks]
+pillars: [governance, security-posture, networking-azure, identity]
 clouds: [commercial, usgov]
-notes: Pinned upstream Azure/FederalAVD ARM and Bicep reference templates used for zero-coupling subscription-scoped AVD deployments (avd-ops ADRs 0051 and 0064).
+notes: Pinned upstream Azure/FederalAVD ARM and Bicep reference templates used for zero-coupling subscription-scoped AVD deployments (avd-ops ADRs 0051 and 0064). Inspected at commit c14ad922 across Commercial, Government, Secret, and Top Secret paths; community-maintained MIT automation, not a separately supported Microsoft product.
 claims:
   - id: poc-subscription-deploy
     says: deployments/hostpoolPoc/hostpoolPoc.json deploys a standalone subscription-scoped AVD PoC host pool, virtual network, NAT gateway, session host, and optional Log Analytics workspace into a dedicated resource group.
@@ -16,4 +17,16 @@ claims:
     kind: published
   - id: automated-hsm-encryption
     says: deployments/automatedHostPools/automatedHostPool.json defaults disk encryption to CustomerManagedHSM when disk encryption is enabled.
+    kind: published
+  - id: deployment-paths
+    says: Provides modular poc, standard, and custom-image deployment paths via ARM, Bicep, PowerShell, and Azure Template Specs across four cloud boundaries, restricting automated host pools to Azure Commercial preview.
+    kind: guidance
+  - id: airgap-and-freshness
+    says: Supports disconnected cloud boundaries using locally published Template Specs and bundled artifacts backed by scheduled freshness CI (monitor-artifact-freshness.yml).
+    kind: guidance
+  - id: secure-baseline-defaults
+    says: Portal host pool forms default to Trusted Launch, Secure Boot, vTPM, encryption at host, AVD Insights, private endpoints, disabled PaaS public network access, and Key Vault purge protection.
+    kind: guidance
+  - id: cla-contribution-gate
+    says: MIT-licensed project requiring contributors to accept the Microsoft Contributor License Agreement (CLA) before merging pull requests.
     kind: published

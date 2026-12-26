@@ -72,7 +72,7 @@ jobs:
           for v in $(python3 -c "import json; print(' '.join(json.load(open('history/dates.json'))))"); do
             echo "Downloading and attesting v$v ..."
             gh release download "v$v" -p "avd-assess-$v.zip" -D "history/zips"
-            gh attestation verify "history/zips/avd-assess-$v.zip" -R "$GH_REPO"
+            gh attestation verify "history/zips/avd-assess-$v.zip" -R "$GH_REPO" --signer-workflow "${GH_REPO}/.github/workflows/release.yml" --source-ref "refs/tags/v$v" --predicate-type "https://slsa.dev/provenance/v1"
             mkdir -p "history/$v" && (cd "history/$v" && unzip -q "../zips/avd-assess-$v.zip")
           done
       - name: Release PR declarations (BREAKING / NOT-BREAKING) and the tag message
@@ -105,7 +105,7 @@ jobs:
           {
             echo "avd-assess $version, built from \`$GITHUB_SHA\`. Personal project, not for production, as is; not affiliated with the author's employer or Microsoft."
             echo
-            echo "Check before use: \`gh attestation verify avd-assess-$version.zip -R $GH_REPO\`, then pin the SHA-256 of \`datapackage.json\` (docs/distribution-spec.md section 9)."
+            echo "Check before use: \`gh attestation verify avd-assess-$version.zip -R $GH_REPO --signer-workflow $GH_REPO/.github/workflows/release.yml --source-ref refs/tags/$TAG --predicate-type https://slsa.dev/provenance/v1\`, then pin the SHA-256 of \`datapackage.json\` (docs/distribution-spec.md section 9)."
             echo
           } > out/notes.md
           if [ -z "$prev" ]; then
@@ -192,8 +192,8 @@ jobs:
             v="${tag#v}"; d="rel/$v"; mkdir -p "$d"
             echo "Downloading $tag ..."
             gh release download "$tag" -p "avd-assess-$v.zip" -p datapackage.json -D "$d"
-            gh attestation verify "$d/avd-assess-$v.zip" -R "$GH_REPO"
-            gh attestation verify "$d/datapackage.json" -R "$GH_REPO"
+            gh attestation verify "$d/avd-assess-$v.zip" -R "$GH_REPO" --signer-workflow "${GH_REPO}/.github/workflows/release.yml" --source-ref "refs/tags/$tag" --predicate-type "https://slsa.dev/provenance/v1"
+            gh attestation verify "$d/datapackage.json" -R "$GH_REPO" --signer-workflow "${GH_REPO}/.github/workflows/release.yml" --source-ref "refs/tags/$tag" --predicate-type "https://slsa.dev/provenance/v1"
             gh release view "$tag" --json tagName,publishedAt,url,body > "$d/release.json"
           done
       - name: Build the site

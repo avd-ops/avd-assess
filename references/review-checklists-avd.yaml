@@ -1,8 +1,8 @@
 id: review-checklists-avd
 title: Azure review checklists, Azure Virtual Desktop
 url: https://github.com/Azure/review-checklists
-pin: https://github.com/Azure/review-checklists/blob/f131b93418892102b00c247fd9cf685e3d356522/checklists/avd_checklist.en.json
-read: 2026-10-29
+pin: https://github.com/Azure/review-checklists/blob/e193027afbdd1d4adf19ad3f09e6e67057b13bfe/checklists/avd_checklist.en.json
+read: 2026-12-26
 license: MIT
 areas: [assessment]
 notes: 130 items with short ID, category, WAF pillar, severity and Learn link. The AVD items have no Resource Graph query, so mapping evidence to them is ours (gap:checklist-mapping). Cite items by short ID, never by GUID.

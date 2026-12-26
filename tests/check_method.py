@@ -29,7 +29,7 @@ CITE = re.compile(r"`((?:ref|obs|gap):[A-Za-z0-9._:#-]+)`")
 GUID = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-PIN = re.compile(r"(/(?:blob|tree)/[0-9a-f]{40}(?:/|$)|^Learn git_commit_id [0-9a-f]{40}, updated_at \d{4}-\d{2}-\d{2}$)")
+PIN = re.compile(r"(/(?:blob|tree)/[0-9a-f]{40}(?:/|$)|^Learn git_commit_id [0-9a-f]{40}, updated_at \d{4}-\d{2}-\d{2}$|^https://web\.archive\.org/web/\d{14}/https://\S+$)")
 
 errors = []
 
@@ -58,7 +58,7 @@ for path in sorted((ROOT / "references").glob("*.yaml")):
         if not ref.get(key):
             err(path, f"missing {key}")
     if ref.get("pin") and not PIN.search(str(ref["pin"])):
-        err(path, "pin must be a GitHub blob or tree URL at a 40-character commit, or 'Learn git_commit_id <sha>, updated_at <date>'")
+        err(path, "pin must be a GitHub blob or tree URL at a 40-character commit, 'Learn git_commit_id <sha>, updated_at <date>', or a web.archive.org snapshot URL")
     for area in ref.get("areas") or []:
         if area not in AREAS:
             err(path, f"unknown area {area!r}")
