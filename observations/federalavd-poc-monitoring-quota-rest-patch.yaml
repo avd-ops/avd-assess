@@ -1,0 +1,11 @@
+id: federalavd-poc-monitoring-quota-rest-patch
+claim: ref:azure-federalavd#monitoring-log-analytics-default
+verdict: extends
+evidenceKind: operational
+replication: single
+clouds: [commercial]
+observed: "Across three live hostpoolPoc deployments with enableMonitoring=true, enforcing a 0.05 GB/day lab ingestion cap requires an ARM REST PATCH (api-version=2023-09-01) or Azure CLI --quota 0.05 because Az.OperationalInsights Set-AzOperationalInsightsWorkspace -DailyQuotaGb accepts Nullable<Int32> and rejects fractional caps below 1 GB/day. Permanent lab teardown also requires force-delete (-ForceDelete / force=true) to avoid 14-day soft-delete retention blocking repeat runs."
+evidence:
+  - https://github.com/avd-ops/avd-ops/blob/946b09f6cbdbcbe42d60117a30b495e8350ad0cf/scripts/deploy/FederalAvdDeploy.psm1
+  - https://github.com/avd-ops/avd-ops/blob/c3ae160fde839f31fb877da66aeae197153806e6/docs/knowledge/decisions/0064-federalavd-paste-back-deploy-stepper.md
+date: '2026-12-26'
