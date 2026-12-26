@@ -140,7 +140,20 @@ def main(argv=None):
 
     def verify(tag, version):
         asset = zips_dir / f"avd-assess-{version}.zip"
-        _run(["gh", "attestation", "verify", str(asset), "-R", args.repo])
+        _run([
+            "gh",
+            "attestation",
+            "verify",
+            str(asset),
+            "-R",
+            args.repo,
+            "--signer-workflow",
+            f"{args.repo}/.github/workflows/release.yml",
+            "--source-ref",
+            f"refs/tags/{tag}",
+            "--predicate-type",
+            "https://slsa.dev/provenance/v1",
+        ])
 
     def extract(tag, version):
         asset = zips_dir / f"avd-assess-{version}.zip"

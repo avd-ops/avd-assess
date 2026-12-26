@@ -1,0 +1,19 @@
+id: osworld-v2
+title: OSWorld-V2 Desktop Agent Benchmark (xlang-ai/OSWorld-V2)
+url: https://github.com/xlang-ai/OSWorld-V2
+pin: https://github.com/xlang-ai/OSWorld-V2/tree/d1f4b375a118065825e157b940282bcde0af6cd5
+read: 2026-12-26
+license: Apache-2.0
+areas: [benchmarks]
+pillars: [ux-measurement, use-cases]
+notes: Inspected at commit d1f4b375 (osworld-v2.1 release). Referenced for declarative task manifests and execution-based evaluators; VLM agent inference loops are excluded from VDI UX timing.
+claims:
+  - id: pinned-task-releases
+    says: Separates code, versioned task JSON manifests, and gated asset bundles under immutable release tags (such as osworld-v2.1) with pinned VM image references for repeatable runs.
+    kind: guidance
+  - id: local-mirrored-services
+    says: Uses locally hosted website mirrors and deterministic environment setup scripts with execution-based post-task state evaluators instead of fragile text-only checks.
+    kind: guidance
+  - id: vlm-timing-exclusion
+    says: Vision-language model planning latency measures AI agent reasoning rather than remoting protocol responsiveness and must be excluded from VDI UX latency baselines (ADR 0041).
+    kind: guidance

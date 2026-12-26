@@ -50,6 +50,7 @@ for ok_url, classes in (
     ("https://api.github.com/repos/Azure/review-checklists", ("github_pins_aux",)),
     ("https://raw.githubusercontent.com/Azure/review-checklists/main/checklists/avd_checklist.en.json", ("github_pins_aux",)),
     ("https://archive.org/wayback/available?url=https%3A%2F%2Flearn.microsoft.com%2Fazure%2Fvirtual-desktop%2Foverview", ("archive",)),
+    ("https://web.archive.org/web/20250618150305/https://eucscore.com/freeware/index.html", ("archive",)),
 ):
     try:
         http_policy.validate_url(ok_url, allowed_classes=classes)
@@ -72,6 +73,8 @@ for bad_url, classes in (
     ("https://api.github.com/repos/Azure/review-checklists/contents/README.md", ("github_pins_aux",)),
     (f"https://{ipv4(169, 254, 169, 254)}/latest/meta-data/", ("learn", "github_pinned", "archive")),
     ("https://archive.org/wayback/available?url=https%3A%2F%2Fevil.example%2Fx", ("archive",)),
+    ("https://web.archive.org/web/20250618150305/https://eucscore.com/freeware/index.html", ("learn", "github_pinned")),
+    ("https://web.archive.org/web/notatimestamp/https://eucscore.com/freeware/index.html", ("archive",)),
 ):
     expect_policy_error(f"bad URL {bad_url}", lambda u=bad_url, c=classes: http_policy.validate_url(u, allowed_classes=c))
 
@@ -92,6 +95,11 @@ for path in sorted((ROOT / "references").glob("*.yaml")):
             http_policy.validate_url(pin, allowed_classes=("github_pinned",))
         except http_policy.PolicyError as e:
             errors.append(f"corpus ref {path.stem} GitHub pin refused: {e}")
+    elif pin.startswith("https://web.archive.org/"):
+        try:
+            http_policy.validate_url(pin, allowed_classes=("archive",))
+        except http_policy.PolicyError as e:
+            errors.append(f"corpus ref {path.stem} Wayback pin refused: {e}")
 
 # 3. DNS/IP SSRF checks (dynamic IP strings).
 public_ip = ipv4(93, 184, 216, 34)

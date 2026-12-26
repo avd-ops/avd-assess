@@ -1,0 +1,19 @@
+id: avdaccelerator
+title: Azure Virtual Desktop Landing Zone Accelerator (Azure/avdaccelerator)
+url: https://github.com/Azure/avdaccelerator
+pin: https://github.com/Azure/avdaccelerator/tree/9b253190637bb394e41a881f6d6b3ca4e7d3100f
+read: 2026-12-26
+license: MIT (CLA required for contributions)
+areas: [collection, assessment]
+pillars: [governance, networking-azure, reliability]
+notes: Inspected at commit 9b253190 (maintained through Dec 2026); open issue 877 outlines freezing the v1 accelerator baseline and adopting FederalAVD's engine as the next major generation.
+claims:
+  - id: caf-lza-baseline
+    says: Implements the Cloud Adoption Framework Enterprise-Scale AVD baseline across ARM, Bicep, Terraform, and Portal UI for workspace, host pool, scaling plan, VNet, FSLogix storage, and Key Vault resources.
+    kind: guidance
+  - id: brownfield-and-workbooks
+    says: Includes modular brownfield templates (Start VM on Connect, scaling tool, session host add-ons), custom image build pipelines, and monitoring workbooks for error reporting and tracking.
+    kind: guidance
+  - id: federalavd-migration-plan
+    says: Maintainer roadmap (issue 877) freezes the legacy v1 implementation while transitioning the AVD Accelerator deployment engine to the FederalAVD architecture across Commercial, Government, Secret, and Top Secret clouds.
+    kind: published

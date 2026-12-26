@@ -104,8 +104,8 @@
           },
           "pin": {
             "type": "string",
-            "description": "A GitHub blob or tree URL at a 40-character commit, or a Learn page's own git_commit_id and updated_at when its source repo is private",
-            "pattern": "(^https://github\\.com/[^/]+/[^/]+/(blob|tree)/[0-9a-f]{40}(/|$)|^Learn git_commit_id [0-9a-f]{40}, updated_at [0-9]{4}-[0-9]{2}-[0-9]{2}$)"
+            "description": "A GitHub blob or tree URL at a 40-character commit, a Learn page's own git_commit_id and updated_at when its source repo is private, or an immutable Wayback Machine snapshot URL when no public GitHub or Learn source exists",
+            "pattern": "(^https://github\\.com/[^/]+/[^/]+/(blob|tree)/[0-9a-f]{40}(/|$)|^Learn git_commit_id [0-9a-f]{40}, updated_at [0-9]{4}-[0-9]{2}-[0-9]{2}$|^https://web\\.archive\\.org/web/[0-9]{14}/https://\\S+$)"
           },
           "read": {
             "$ref": "#/$defs/date"

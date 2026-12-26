@@ -36,6 +36,7 @@ ALLOWLISTED_GH_REPOS = frozenset({
     "avd-ops/avd-linecheck",
     "avd-ops/avd-ops",
     # Pinned upstream repositories.
+    "azure/avdaccelerator",
     "azure/federalavd",
     "azure/review-checklists",
     "azure/azure-proactive-resiliency-library-v2",
@@ -63,7 +64,10 @@ ALLOWLISTED_GH_REPOS = frozenset({
     "flaui/flaui",
     "mediar-ai/terminator",
     "microsoft/ufo",
+    "nvidia/noca",
     "openadaptai/openadapt",
+    "phoronix-test-suite/phoronix-test-suite",
+    "xlang-ai/osworld-v2",
 })
 
 LEARN_SECTIONS = (

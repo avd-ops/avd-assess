@@ -1,0 +1,19 @@
+id: phoronix-test-suite
+title: Phoronix Test Suite (phoronix-test-suite/phoronix-test-suite)
+url: https://github.com/phoronix-test-suite/phoronix-test-suite
+pin: https://github.com/phoronix-test-suite/phoronix-test-suite/tree/30d8c85fe95db91ac830f4cfebf80e1716983578
+read: 2026-12-26
+license: GPL-3.0
+areas: [benchmarks]
+pillars: [capacity, ux-measurement]
+notes: Inspected at commit 30d8c85f (10.8.6). Referenced as prior art for test-profile separation and raw distribution reporting; GPL-3.0 code is not copied.
+claims:
+  - id: profile-and-cli-separation
+    says: Separates declarative XML/script test profiles and suites from the local CLI execution engine and supports unattended batch-run benchmarking across OS platforms.
+    kind: guidance
+  - id: distribution-result-storage
+    says: Records raw per-run results and system hardware/software inventory for side-by-side distribution comparisons via OpenBenchmarking.org rather than collapsing runs into a single scalar.
+    kind: guidance
+  - id: lacks-remote-protocol-timing
+    says: Measures local compute and OS workload performance on the machine under test and lacks dual-ended client-to-host remote display protocol timing required for VDI UX (ADR 0011).
+    kind: guidance

@@ -1,0 +1,22 @@
+id: nvidia-noca
+title: NVIDIA-Labs Open Computer Agent (NVIDIA/NOCA)
+url: https://github.com/NVIDIA/NOCA
+pin: https://github.com/NVIDIA/NOCA/tree/0807956d52a0da2664259973ceb5d1e9122dd00f
+read: 2026-12-26
+license: Apache-2.0
+areas: [benchmarks]
+pillars: [ux-measurement, security-posture]
+notes: Inspected at commit 0807956d (v0.0.2). Experimental AI computer-use agent toolkit; referenced strictly for Windows host-controller hardening patterns without adopting its Python/VLM runtime.
+claims:
+  - id: not-vdi-capacity-benchmark
+    says: Experimental computer-use agent research toolkit rather than a multi-session VDI capacity or remoting protocol benchmark; its controller patterns inform desktop safety boundaries without importing its runtime (ADR 0045).
+    kind: guidance
+  - id: windows-hwnd-process-generation
+    says: Binds Windows UIA and visual window locators to HWND plus PID and process_generation derived from GetProcessTimes creation FILETIME, preventing PID-reuse confusion across target resolution.
+    kind: guidance
+  - id: desktop-and-input-cleanup
+    says: Enforces Per-Monitor-V2 DPI awareness, checks visible window stations and OpenInputDesktop == Default before capture or SendInput, and tracks held buttons or keys in an owner-bound cleanup ledger.
+    kind: guidance
+  - id: password-redaction-fail-closed
+    says: Treats UIA IsPassword and unreadable protection state as fail-closed protected elements, redacting text/value fields and refusing value-mutation capabilities.
+    kind: guidance

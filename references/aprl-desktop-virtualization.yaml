@@ -1,11 +1,11 @@
 id: aprl-desktop-virtualization
 title: Azure Proactive Resiliency Library v2, Microsoft.DesktopVirtualization
 url: https://github.com/Azure/Azure-Proactive-Resiliency-Library-v2
-pin: https://github.com/Azure/Azure-Proactive-Resiliency-Library-v2/tree/153914b153d9a6c67c4591055f3ebae433a0d175/azure-resources/DesktopVirtualization
-read: 2026-10-20
+pin: https://github.com/Azure/Azure-Proactive-Resiliency-Library-v2/tree/78db959ac5d70f09953e7bd50e7261f0168fbece/azure-resources/DesktopVirtualization
+read: 2026-12-26
 license: MIT
 areas: [collection, assessment]
-notes: Reliability only. Each recommendation has a Resource Graph query under kql/ named by its ID. WARA runs these (ref:wara). Claim IDs are APRL's own public IDs.
+notes: Reliability only. Each recommendation has a Resource Graph query under kql/ named by its ID. WARA runs these (ref:wara). Claim IDs are APRL's own public IDs. Upstream marks 38721758-2cc2-4d6b-b7b7-8b47dadbf7df (Azure Site Recovery) recommendationMetadataState Disabled; claim ID is kept here for index continuity.
 claims:
   - id: 499769ae-67c9-492e-9ca5-cfd4cece5209
     says: Create scaling plans per region (scaling plans, medium).
