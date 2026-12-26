@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-assess-pin-health-allowlist/v1.json",
+  "title": "avd-assess-pin-health-allowlist/v1: out-of-index allowlist for archived or acknowledged upstream repositories",
+  "description": "Reviewed allowlist of upstream GitHub repositories whose archived state or license change has been reviewed and acknowledged for pin-health reporting without altering index.json.",
+  "type": "object",
+  "required": [
+    "schema",
+    "repositories"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "licenseAck": {
+      "type": "object",
+      "required": [
+        "spdx",
+        "reviewed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "spdx": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]{1,64}$"
+        },
+        "reviewed": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "allowlistEntry": {
+      "type": "object",
+      "required": [
+        "repo",
+        "reason",
+        "reviewed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$"
+        },
+        "archivedOk": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        },
+        "reviewed": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "licenseAcknowledged": {
+          "$ref": "#/$defs/licenseAck"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "avd-assess-pin-health-allowlist/v1"
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/allowlistEntry"
+      }
+    }
+  }
+}

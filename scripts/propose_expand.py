@@ -20,35 +20,45 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKLIST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$")
-UUID_LIKE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
+CHECKLIST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,31}\Z")
+UUID_LIKE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z", re.IGNORECASE)
 DECL_LINE = re.compile(r"(?m)^\s*(BREAKING|NOT-BREAKING):")
 BOT_LOGINS = {"github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com"}
 ALLOWED_EXACT = {"dimensions.yaml", "index.json", "map.json"}
-FORBIDDEN_REF_DIFF = re.compile(r"^[+-]\s*(?:pin|read|archive|readAt)\s*:", re.M)
+FORBIDDEN_REF_DIFF = re.compile(r"^[+-]\s*(?:pin|read|archive|readAt)\s*:", re.MULTILINE)
 
 
 def validate_drift_doc(doc):
-    """Strict offline validation of check_pins.py --json output."""
+    """Strict offline validation of check_pins.py --json output (ignores githubRepoHealth)."""
     if not isinstance(doc, dict) or doc.get("schema") != "avd-assess-pin-drift/v1":
         raise ValueError("drift JSON must have schema 'avd-assess-pin-drift/v1'")
+    # Intentionally ignore githubRepoHealth and other non-checklist sections; expand consumes only checklistDrift.
     cl = doc.get("checklistDrift")
-    if not isinstance(cl, dict) or not isinstance(cl.get("unpinnedIds"), list):
+    unpinned = cl.get("unpinnedIds") if isinstance(cl, dict) else None
+    if unpinned is None or not isinstance(unpinned, list):
         raise ValueError("drift JSON must carry checklistDrift.unpinnedIds list")
-    for cid in cl["unpinnedIds"]:
+    for cid in unpinned:
         if not isinstance(cid, str) or not CHECKLIST_ID.fullmatch(cid) or UUID_LIKE.fullmatch(cid):
             raise ValueError(f"unsafe or invalid checklist ID in drift JSON: {cid!r}")
-    return cl["unpinnedIds"]
+    return unpinned
 
 
 def append_checklist_stubs(drift_doc, ref_path=None, max_items=10):
     """Appends up to max_items deterministic TODO stubs to review-checklists-avd.yaml without touching pin/read/archive."""
     ref_path = ref_path or (ROOT / "references" / "review-checklists-avd.yaml")
     unpinned = validate_drift_doc(drift_doc)
+    if max_items <= 0:
+        return []
     raw = ref_path.read_text(encoding="utf-8")
     doc = yaml.safe_load(raw) or {}
-    existing = {c.get("id") for c in (doc.get("claims") or []) if isinstance(c, dict)}
-    candidates = [cid for cid in unpinned if cid not in existing][:max_items]
+    seen = {c.get("id") for c in (doc.get("claims") or []) if isinstance(c, dict)}
+    candidates = []
+    for cid in unpinned:
+        if cid not in seen:
+            seen.add(cid)
+            candidates.append(cid)
+            if len(candidates) >= max_items:
+                break
     if not candidates:
         return []
     nl = "\r\n" if "\r\n" in raw else "\n"
@@ -72,9 +82,7 @@ def is_allowed_write_path(rel_path):
         return True
     if p.startswith("references/") and p.endswith(".yaml") and "/" not in p[len("references/"):]:
         return True
-    if p.startswith("gaps/") and p.endswith(".md") and "/" not in p[len("gaps/"):]:
-        return True
-    return False
+    return p.startswith("gaps/") and p.endswith(".md") and "/" not in p[len("gaps/"):]
 
 
 def verify_write_set(root=ROOT):
@@ -115,9 +123,7 @@ def has_human_activity(commits, reviews):
         email = (c.get("authorEmail") or "").strip()
         if login not in BOT_LOGINS and email not in BOT_LOGINS:
             return True
-    if reviews:
-        return True
-    return False
+    return bool(reviews)
 
 
 def _sanitize_quoted_line(line):
@@ -128,11 +134,16 @@ def _sanitize_quoted_line(line):
 
 
 def render_pr_body(drift_bytes, bump_doc, changed_files, checks_summary, run_url):
-    """Renders the Phase 1 PR body and fails closed if BREAKING:/NOT-BREAKING: appears at line start."""
+    """Renders the Phase 1 PR body and fails closed if BREAKING:/NOT-BREAKING: appears at line start.
+
+    Only hashes drift_bytes (SHA-256) and never parses, reads, formats, or embeds githubRepoHealth or
+    repo-health fields from drift.json.
+    """
     drift_sha = hashlib.sha256(drift_bytes).hexdigest()
-    bump_level = (bump_doc or {}).get("bump", "unknown")
-    findings = (bump_doc or {}).get("findings") or []
-    gate = (bump_doc or {}).get("gate") or []
+    bump_doc = bump_doc or {}
+    bump_level = bump_doc.get("bump", "unknown")
+    findings = bump_doc.get("findings") or []
+    gate = bump_doc.get("gate") or []
 
     lines = [
         "### Scope & Trigger",

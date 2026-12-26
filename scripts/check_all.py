@@ -34,8 +34,10 @@ CHECKS = [
     ["tests/check_evidence_fixtures.py"],
     ["tests/check_evidence_issue.py"],
     ["tests/check_pin_check.py"],
+    ["scripts/check_pin_health_allowlist.py"],
     ["tests/check_http_policy.py"],
     ["tests/check_phase1_maintain.py"],
+    ["tests/check_pins_workflow.py"],
     ["tests/check_endpoints.py"],
     ["tests/check_wording.py"],
     ["tests/check_security_review.py"],
@@ -49,7 +51,7 @@ CHECKS = [
 failed = []
 for args in CHECKS:
     print(f"== {' '.join(args)}", flush=True)
-    if subprocess.run([sys.executable, *args], cwd=ROOT).returncode:
+    if subprocess.run([sys.executable, *args], check=False, cwd=ROOT).returncode:
         failed.append(args[0])
 if failed:
     print(f"RESULT FAIL {', '.join(failed)}")

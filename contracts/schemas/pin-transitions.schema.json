@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-assess-pin-transitions/v1.json",
+  "title": "avd-assess-pin-transitions/v1: pin drift state transitions and watchdog summary",
+  "description": "Classified transition output comparing current pin-check and repository-health findings against the prior attested baseline.",
+  "type": "object",
+  "required": [
+    "schema",
+    "checkedAtUtc",
+    "sourceCommit",
+    "baselineStatus",
+    "baselineReason",
+    "securityAlert",
+    "substantiveCount",
+    "standingCount",
+    "resolvedCount",
+    "shouldComment",
+    "findingsSha256",
+    "watchdog",
+    "transitions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "baselineReason": {
+      "enum": [
+        "none",
+        "no_prior_run",
+        "missing_artifact",
+        "api_error",
+        "artifact_too_large",
+        "attestation_unavailable",
+        "attestation_failed",
+        "schema_invalid",
+        "clock_skew",
+        "gap_over_14d",
+        "stale_over_30d"
+      ]
+    },
+    "transitionItem": {
+      "type": "object",
+      "required": [
+        "kind",
+        "target",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "ref",
+            "repo",
+            "checklist",
+            "landing_zone"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "weeksOpen": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "transitionList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transitionItem"
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "avd-assess-pin-transitions/v1"
+    },
+    "checkedAtUtc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "baselineStatus": {
+      "enum": [
+        "ok",
+        "stale",
+        "missing",
+        "invalid"
+      ]
+    },
+    "baselineReason": {
+      "$ref": "#/$defs/baselineReason"
+    },
+    "securityAlert": {
+      "type": "boolean"
+    },
+    "substantiveCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "standingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "resolvedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shouldComment": {
+      "type": "boolean"
+    },
+    "findingsSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "watchdog": {
+      "type": "object",
+      "required": [
+        "alert",
+        "reason",
+        "maxAgeDays",
+        "priorCheckedAtUtc",
+        "priorSourceCommit",
+        "ageSeconds",
+        "ageDays",
+        "lowCoverageAlert",
+        "consecutiveLowCoverageRuns",
+        "coverageRatio"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alert": {
+          "type": "boolean"
+        },
+        "reason": {
+          "$ref": "#/$defs/baselineReason"
+        },
+        "maxAgeDays": {
+          "const": 14
+        },
+        "priorCheckedAtUtc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "priorSourceCommit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "ageSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "ageDays": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "lowCoverageAlert": {
+          "type": "boolean"
+        },
+        "consecutiveLowCoverageRuns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverageRatio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      }
+    },
+    "transitions": {
+      "type": "object",
+      "required": [
+        "newlyDrifted",
+        "driftedAgain",
+        "newlyGone",
+        "newlyUnavailable",
+        "newlyArchived",
+        "repoDisabled",
+        "repoGone",
+        "repoBlocked",
+        "repoRenamed",
+        "repoIdChanged",
+        "licenseChanged",
+        "newlyUnpinnedChecklistIds",
+        "landingZoneDriftChanged",
+        "standingResurface",
+        "standingDrifted",
+        "standingUnavailable",
+        "resolved",
+        "transientUnavailable",
+        "dormant",
+        "archivedAllowlisted",
+        "licenseNoAssertion",
+        "licenseAcknowledged"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "newlyDrifted": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "driftedAgain": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "newlyGone": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "newlyUnavailable": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "newlyArchived": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "repoDisabled": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "repoGone": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "repoBlocked": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "repoRenamed": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "repoIdChanged": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "licenseChanged": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "newlyUnpinnedChecklistIds": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "landingZoneDriftChanged": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "standingResurface": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "standingDrifted": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "standingUnavailable": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "resolved": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "transientUnavailable": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "dormant": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "archivedAllowlisted": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "licenseNoAssertion": {
+          "$ref": "#/$defs/transitionList"
+        },
+        "licenseAcknowledged": {
+          "$ref": "#/$defs/transitionList"
+        }
+      }
+    }
+  }
+}
