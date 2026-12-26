@@ -17,9 +17,9 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 | Eligible (v2 ExternalAttach) | 18 |
 | Eligible (Phase 5 BYO adapter) | 27 |
 | Out of scope (retired/dormant/adjacent) | 15 |
-| Benchmark adapter ready | 7 |
+| Benchmark adapter ready | 6 |
 | Eligible and untested | 39 |
-| Pilot / replicated runs recorded | 0 |
+| Pilot / replicated runs recorded | 1 |
 
 ## Solutions matrix
 
@@ -33,7 +33,7 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 | [Azure PowerShell (Az.DesktopVirtualization) and Azure CLI](https://learn.microsoft.com/powershell/module/az.desktopvirtualization/) | Microsoft native | Active (GA; SHC cmdlets preview) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | First-party CLI and scripting surface over native AVD ARM. |
 | [Azure Verified Modules (AVM - Bicep and Terraform)](https://azure.github.io/Azure-Verified-Modules/) | Microsoft native IaC | Active (GA) | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Standardized Well-Architected Bicep and Terraform resource and pattern modules. |
 | [Custom ARM, Bicep, Terraform, or OpenTofu (azurerm + azapi)](https://learn.microsoft.com/azure/virtual-desktop/overview) | Microsoft native IaC | Active | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Direct declarative templates over native AVD ARM with full customer ownership. |
-| [Azure/FederalAVD (planned AVD Accelerator v2 engine)](https://github.com/Azure/FederalAVD) | Open-source accelerator | Active (MIT; active daily/weekly commits) | Eligible (v2 ExternalAttach) | Adapter ready | `avd-external-attach` | Modular Commercial/Gov/Secret/Top Secret engine; planned migration into Azure/avdaccelerator per issue #877. |
+| [Azure/FederalAVD (planned AVD Accelerator v2 engine)](https://github.com/Azure/FederalAVD) | Open-source accelerator | Active (MIT; active daily/weekly commits) | Eligible (v2 ExternalAttach) | Pilot | `avd-external-attach` | Modular Commercial/Gov/Secret/Top Secret engine; planned migration into Azure/avdaccelerator per issue #877. |
 | [Azure/avdaccelerator (AVD Landing Zone Accelerator v1)](https://github.com/Azure/avdaccelerator/issues/877) | Open-source accelerator | Transitioning (freezing v1 to legacy per issue #877) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Legacy monolithic release being preserved as next-gen imports FederalAVD. |
 | [Azure/RDS-Templates](https://github.com/Azure/RDS-Templates) | Open-source accelerator | Maintenance / Legacy | Out of scope (retired/dormant) | N/A | `none` | Servicing PRs only; superseded by AVM and Accelerator for new builds. |
 | [avd-ops/avd-landing-zone](https://github.com/avd-ops/avd-landing-zone) | Open-source accelerator | Maintenance (core Bicep) / Active (planes overlays) | Eligible (v1 native) | Adapter ready | `avd-sandbox-batch` | Cloud-native Bicep in maintenance mode; portal and non-Azure control-plane overlays remain active. |
