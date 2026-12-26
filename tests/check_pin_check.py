@@ -315,7 +315,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ingest_pin_status.ingest_pin_status(ps_file, store_dir, c1, index_doc=sample_index, now_utc=now_dt, runner=_mock_runner("gh version 2.50.0", good_att))
     loaded, lerr = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=now_dt)
     if lerr is not None or loaded["eligibleRefCount"] != 2:
-        errors.append(f"load_trusted_pin_status failed on valid record: {lerr}")
+        errors.append("load_trusted_pin_status failed on valid record")
 
     # Wrong workflow refused
     bad_att = json.loads(json.dumps(good_att))
@@ -339,12 +339,12 @@ with tempfile.TemporaryDirectory() as tmp:
     # Expired (>14d) fails closed in offline loader
     _, exp_err = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=now_dt + timedelta(days=15))
     if not exp_err or "pin-status-unavailable" not in exp_err:
-        errors.append(f"expired pin-status should fail closed, got {exp_err!r}")
+        errors.append("expired pin-status should fail closed")
 
     # Future-skewed (>5m) fails closed
     _, skew_err = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=datetime(2026, 12, 22, 5, 50, 0, tzinfo=UTC))
     if not skew_err or "skewed" not in skew_err:
-        errors.append(f"future-skewed pin-status should fail closed, got {skew_err!r}")
+        errors.append("future-skewed pin-status should fail closed")
 
     # Missing deprecated ref key fails coverage
     ps_missing = json.loads(json.dumps(ps_good))
@@ -360,7 +360,7 @@ with tempfile.TemporaryDirectory() as tmp:
     rec_path.write_text(json.dumps(rec), encoding="utf-8")
     _, tam_err = ingest_pin_status.load_trusted_pin_status(store_dir, c1, sample_index, now_utc=now_dt)
     if not tam_err or "sha256 mismatch" not in tam_err:
-        errors.append(f"tampered store should fail closed, got {tam_err!r}")
+        errors.append("tampered store should fail closed")
 
 # Bounded Wayback archive sweep caps and circuit-breaker.
 arch_refs = [{"id": f"r{i}", "url": f"https://learn.microsoft.com/azure/r{i}"} for i in range(5)]
@@ -443,10 +443,18 @@ uncollapsed = check_pins.collapse_archive_failures(
 if len(uncollapsed) != 2:
     errors.append(f"collapse_archive_failures complete should preserve failures, got: {uncollapsed}")
 
+if errors:
+    print("\n".join(errors))
+    print(f"RESULT FAIL ({len(errors)} errors)")
+    sys.exit(1)
+
 # Phase 1B Section 7 falsifier tests (100% offline, deterministic).
+p1b_errors = []
+
+
 def _p1b_expect(cond, msg):
     if not cond:
-        errors.append(msg)
+        p1b_errors.append(msg)
 
 
 def _sha256_text(text):
@@ -601,7 +609,7 @@ try:
             check_pins.default_branch = lambda o, r: check_pins.RENAMED_SENTINEL
             try:
                 check_pins.landing_zone_drift()
-                errors.append("landing_zone_drift must raise RuntimeError when default_branch returns RENAMED_SENTINEL")
+                p1b_errors.append("landing_zone_drift must raise RuntimeError when default_branch returns RENAMED_SENTINEL")
             except RuntimeError:
                 pass
         finally:
@@ -669,7 +677,7 @@ with tempfile.TemporaryDirectory() as tmp:
         bp.write_text(json.dumps({"schema": "avd-assess-pin-health-allowlist/v1", "repositories": entries}), encoding="utf-8")
         try:
             check_pin_health_allowlist.load_allowlist(bp)
-            errors.append(f"allowlist accepted invalid {label}")
+            p1b_errors.append(f"allowlist accepted invalid {label}")
         except ValueError:
             pass
         _p1b_expect(check_pin_health_allowlist.main(["--allowlist", str(bp)]) == 1, f"allowlist CLI must exit 1 on {label}")
@@ -794,7 +802,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for zlabel, zp in (("wrong-sha", z_wrong_sha), ("oversized", z_big), ("symlink", z_sym), ("traversal", z_trav), ("multi", z_multi)):
         try:
             pin_baseline.safe_extract_single_commit_json(zp, tdir / f"ex-{zlabel}", c1)
-            errors.append(f"safe_extract_single_commit_json accepted {zlabel}")
+            p1b_errors.append(f"safe_extract_single_commit_json accepted {zlabel}")
         except ValueError:
             pass
 
@@ -1378,8 +1386,8 @@ _p1b_expect(
     f"compute_transitions must not apply licenseAcknowledged when outer reviewed is expired: {tr_exp_outer['transitions']}",
 )
 
-if errors:
-    print("\n".join(errors))
-    print(f"RESULT FAIL ({len(errors)} errors)")
+if p1b_errors:
+    print("\n".join(p1b_errors))
+    print(f"RESULT FAIL ({len(p1b_errors)} errors)")
     sys.exit(1)
 print("RESULT PASS (pin check retries, failures, deprecated-ref, dedup, pruning, bounded history, bounded archive, report hygiene, trusted store passed)")
