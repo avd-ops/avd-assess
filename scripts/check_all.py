@@ -37,6 +37,7 @@ CHECKS = [
     ["scripts/check_pin_health_allowlist.py"],
     ["tests/check_http_policy.py"],
     ["tests/check_phase1_maintain.py"],
+    ["tests/check_pins_workflow.py"],
     ["tests/check_endpoints.py"],
     ["tests/check_wording.py"],
     ["tests/check_security_review.py"],
