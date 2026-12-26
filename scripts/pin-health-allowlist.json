@@ -1,0 +1,5 @@
+{
+  "$schema": "https://assess.avd-ops.dev/schemas/avd-assess-pin-health-allowlist/v1.json",
+  "schema": "avd-assess-pin-health-allowlist/v1",
+  "repositories": []
+}

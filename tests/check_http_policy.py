@@ -181,6 +181,116 @@ try:
         "max_bytes exceeded",
         lambda: http_policy.safe_fetch("https://learn.microsoft.com/azure/virtual-desktop/overview", max_bytes=10),
     )
+
+    # 4b. safe_fetch_metadata non-following redirect, header multimap, byte-cap, and e.fp is None safety.
+    from email.message import Message
+
+    repo_api_url = "https://api.github.com/repos/Azure/review-checklists"
+
+    class _FakeMetaResp(io.BytesIO):
+        def __init__(self, body, headers, status=200):
+            super().__init__(body)
+            self.headers = headers
+            self.status = status
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    hdr_ok = Message()
+    hdr_ok["Content-Type"] = "application/json"
+    hdr_ok["X-RateLimit-Remaining"] = "59"
+    http_policy._open_once = lambda req, timeout: _FakeMetaResp(b'{"id": 1}', hdr_ok, status=200)
+    st, hmap, raw = http_policy.safe_fetch_metadata(repo_api_url)
+    expect(
+        st == 200 and hmap.get("x-ratelimit-remaining") == ["59"] and raw == b'{"id": 1}',
+        f"safe_fetch_metadata 200 unexpected: st={st}, hmap={hmap}, raw={raw!r}",
+    )
+
+    http_policy._open_once = lambda req, timeout: _FakeMetaResp(b"y" * 25, hdr_ok, status=200)
+    expect_policy_error(
+        "safe_fetch_metadata max_bytes exceeded",
+        lambda: http_policy.safe_fetch_metadata(repo_api_url, max_bytes=10),
+    )
+
+    for ok_code in (301, 308):
+        meta_calls = []
+
+        def _good_meta_redir(req, timeout, code=ok_code, calls=meta_calls):
+            calls.append(req.full_url)
+            hdr = Message()
+            hdr["Location"] = "https://api.github.com/repositories/123456"
+            raise urllib.error.HTTPError(req.full_url, code, "Moved", hdr, io.BytesIO(b"ignored"))
+
+        http_policy._open_once = _good_meta_redir
+        st, hmap, raw = http_policy.safe_fetch_metadata(repo_api_url)
+        expect(
+            st == ok_code
+            and len(meta_calls) == 1
+            and raw == b""
+            and hmap.get("location") == ["https://api.github.com/repositories/123456"],
+            f"safe_fetch_metadata {ok_code} should return non-following tuple, got st={st}, calls={meta_calls}, raw={raw!r}",
+        )
+
+    for bad_code in (302, 303, 307):
+        def _bad_code_redir(req, timeout, code=bad_code):
+            hdr = Message()
+            hdr["Location"] = "https://api.github.com/repositories/123456"
+            raise urllib.error.HTTPError(req.full_url, code, "Redirect", hdr, None)
+
+        http_policy._open_once = _bad_code_redir
+        expect_policy_error(
+            f"safe_fetch_metadata disallowed redirect {bad_code}",
+            lambda: http_policy.safe_fetch_metadata(repo_api_url),
+        )
+
+    dup_hdr = Message()
+    dup_hdr["Location"] = "https://api.github.com/repositories/1"
+    dup_hdr["Location"] = "https://api.github.com/repositories/2"
+    http_policy._open_once = lambda req, timeout: (_ for _ in ()).throw(
+        urllib.error.HTTPError(req.full_url, 301, "Moved", dup_hdr, None)
+    )
+    expect_policy_error(
+        "safe_fetch_metadata duplicate Location",
+        lambda: http_policy.safe_fetch_metadata(repo_api_url),
+    )
+
+    for bad_target in (
+        "https://api.github.com/repositories/123\n",
+        "/repositories/123",
+        "http://api.github.com/repositories/123",
+        "https://user" + "@" + "api.github.com/repositories/123",
+        "https://api.github.com/repositories/123?foo=1",
+        "https://api.github.com/repositories/123#frag",
+    ):
+        hdr_bad = Message()
+        hdr_bad["Location"] = bad_target
+        http_policy._open_once = lambda req, timeout, h=hdr_bad: (_ for _ in ()).throw(
+            urllib.error.HTTPError(req.full_url, 301, "Moved", h, None)
+        )
+        expect_policy_error(
+            f"safe_fetch_metadata bad Location {bad_target!r}",
+            lambda: http_policy.safe_fetch_metadata(repo_api_url),
+        )
+
+    hdr_404 = Message()
+    hdr_404["X-RateLimit-Remaining"] = "58"
+    http_policy._open_once = lambda req, timeout: (_ for _ in ()).throw(
+        urllib.error.HTTPError(req.full_url, 404, "Not Found", hdr_404, None)
+    )
+    st, hmap, raw = http_policy.safe_fetch_metadata(repo_api_url)
+    expect(
+        st == 404 and raw == b"" and hmap.get("x-ratelimit-remaining") == ["58"],
+        f"safe_fetch_metadata e.fp is None safety failed: st={st}, raw={raw!r}, hmap={hmap}",
+    )
+
+    for fhdr in ("Authorization", "Cookie", "Proxy-Authorization", "X-API-Key", "X-Auth-Token"):
+        expect_policy_error(
+            f"safe_fetch_metadata forbidden header {fhdr}",
+            lambda h=fhdr: http_policy.safe_fetch_metadata(repo_api_url, headers={h: "val"}),
+        )
 finally:
     http_policy._resolve_host, http_policy._open_once = orig_resolve, orig_open
 

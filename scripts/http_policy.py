@@ -83,6 +83,7 @@ GH_RAW_RE = re.compile(r"^/([^/]+)/([^/]+)/[A-Za-z0-9._-]+(?:/.*)?$")
 GH_API_REPO_RE = re.compile(r"^/repos/([^/]+)/([^/]+)$")
 WAYBACK_WEB_RE = re.compile(r"^/web/\d{14}/(https?://\S+)$")
 WAYBACK_SAVE_RE = re.compile(r"^/save/(https://\S+)$")
+GH_API_REDIRECT_TARGET_RE = re.compile(r"^https://api\.github\.com/repositories/[0-9]{1,20}\Z")
 ENCODED_SEP_RE = re.compile(r"%(?:2f|5c)", re.IGNORECASE)
 CONTROL_OR_SPACE_RE = re.compile(r"[\s\x00-\x1f\x7f]")
 
@@ -285,3 +286,50 @@ def safe_fetch(
                 continue
             raise
     raise PolicyError(f"exceeded max redirects ({MAX_REDIRECTS}) for {url!r}")
+
+
+def _headers_multimap(raw_headers) -> dict[str, list[str]]:
+    """Build a lowercased key -> list[str] header multimap preserving duplicate headers."""
+    out: dict[str, list[str]] = {}
+    if raw_headers is None:
+        return out
+    items = raw_headers.items() if hasattr(raw_headers, "items") else ()
+    for key, val in items:
+        out.setdefault(str(key).lower(), []).append(str(val))
+    return out
+
+
+def safe_fetch_metadata(
+    url: str,
+    allowed_classes: tuple[str, ...] = ("github_pins_aux",),
+    headers: dict[str, str] | None = None,
+    timeout: int = DEFAULT_TIMEOUT,
+    max_bytes: int = 256 * 1024,
+) -> tuple[int, dict[str, list[str]], bytes]:
+    """Fetch metadata without following redirects, validating 301/308 Location targets strictly."""
+    clean_headers = _check_headers(headers)
+    validate_url(url, allowed_classes=allowed_classes)
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    _resolve_host(host)
+    req = urllib.request.Request(url, headers=clean_headers, method="GET")
+    try:
+        with _open_once(req, timeout=timeout) as resp:
+            status = int(getattr(resp, "status", 200))
+            headers_map = _headers_multimap(getattr(resp, "headers", None))
+            raw = resp.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                raise PolicyError(f"response exceeded {max_bytes} byte cap for {url!r}")
+            return status, headers_map, raw
+    except urllib.error.HTTPError as e:
+        headers_map = _headers_multimap(e.headers)
+        if e.code in (302, 303, 307):
+            raise PolicyError(f"disallowed metadata redirect {e.code} for {url!r}") from e
+        if e.code in (301, 308):
+            locs = headers_map.get("location", [])
+            if len(locs) != 1 or not GH_API_REDIRECT_TARGET_RE.fullmatch(locs[0]):
+                raise PolicyError(f"disallowed metadata redirect target for {url!r}: {locs!r}") from e
+            return e.code, headers_map, b""
+        raw = b""
+        if e.fp is not None:
+            raw = e.fp.read(max_bytes)
+        return e.code, headers_map, raw

@@ -12,6 +12,7 @@ and unchecked= (fetches that failed) to $GITHUB_OUTPUT; the workflow closes its 
 
 Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
+import hashlib
 import json
 import os
 import re
@@ -23,7 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -41,7 +42,7 @@ WAYBACK_SNAP = re.compile(r"https?://web\.archive\.org/web/\d{14}/[^\s\"'<>]+")
 META = re.compile(r'<meta name="(git_commit_id|updated_at)" content="([^"]+)"')
 CHECKLIST = "https://raw.githubusercontent.com/Azure/review-checklists/main/checklists/avd_checklist.en.json"
 CHECKLIST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$")
-UUID_LIKE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
+UUID_LIKE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
 UA = {"User-Agent": "avd-assess pin check (https://github.com/avd-ops/avd-assess)"}
 TIMEOUT = 20
 WORKERS = 2
@@ -51,12 +52,90 @@ HOST_DELAYS = {
     "learn.microsoft.com": 0.4,
     "archive.org": 1.2,
     "web.archive.org": 1.2,
+    "api.github.com": 0.5,
 }
 FAILURE_CATEGORIES = ("timeout", "rate_limit", "unavailable_source", "invalid_response")
 PIN_STATUS_SCHEMA = "avd-assess-pin-status/v1"
+PIN_DRIFT_SCHEMA = "avd-assess-pin-drift/v1"
+PIN_DRIFT_STATE_SCHEMA = "avd-assess-pin-drift-state/v1"
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA64_RE = re.compile(r"^[0-9a-f]{64}\Z")
+GITHUB_FULL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\Z")
+DEFAULT_BRANCH_RE = re.compile(r"^[A-Za-z0-9._/+-]{1,100}\Z")
+SPDX_TOKEN_RE = re.compile(r"^[A-Za-z0-9.+-]{1,64}\Z")
+UTC_TS_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
+MAX_REPO_META_BYTES = 256 * 1024
+RENAMED_SENTINEL = object()
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+BIDI_OR_ZW_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
+CTRL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
 _HOST_LOCK = threading.Lock()
 _HOST_NEXT = {}
+_GH_META_LOCK = threading.Lock()
+_GH_META_CACHE = {}
+_GH_META_INFLIGHT = {}
+_GH_API_CIRCUIT_OPEN = False
+_GH_FALLBACK_LOCK = threading.Lock()
+_GH_FALLBACK_BRANCH_CACHE = {}
+_GH_FALLBACK_INFLIGHT = {}
+
+
+def sanitize_plain_text(val, max_len=200):
+    """Strip ANSI, control, BiDi, and non-ASCII chars and neutralize Markdown/GH-Actions triggers."""
+    if val is None:
+        return ""
+    s = str(val)
+    s = ANSI_ESCAPE_RE.sub("", s)
+    s = BIDI_OR_ZW_RE.sub("", s)
+    s = s.replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    s = CTRL_CHARS_RE.sub("", s)
+    s = "".join(ch for ch in s if 0x20 <= ord(ch) <= 0x7E)
+    s = s.replace("<!--", "< !--").replace("-->", "-- >")
+    s = re.sub(r":{2,}", ":", s)
+    s = s.replace("@", "(at)").replace("#", "(num)")
+    s = s.strip()
+    if max_len > 0 and len(s) > max_len:
+        if max_len >= 4:
+            return s[: max_len - 3] + "..."
+        return s[:max_len]
+    return s
+
+
+def _validate_default_branch(val):
+    if not isinstance(val, str) or not DEFAULT_BRANCH_RE.fullmatch(val):
+        return None
+    if ".." in val or "//" in val or val.startswith("/") or val.endswith("/"):
+        return None
+    low = val.lower()
+    if "%2f" in low or "%5c" in low:
+        return None
+    return val
+
+
+def _normalize_pushed_at(val):
+    if not isinstance(val, str) or not val:
+        return None
+    try:
+        iso = val[:-1] + "+00:00" if val.endswith("Z") else val
+        dt = datetime.fromisoformat(iso)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=UTC)
+        out = dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return out if UTC_TS_RE.fullmatch(out) else None
+    except ValueError:
+        return None
+
+
+def reset_github_meta_state():
+    """Clear single-flight metadata caches and reset the run-scoped GitHub API circuit breaker."""
+    global _GH_API_CIRCUIT_OPEN
+    with _GH_META_LOCK:
+        _GH_META_CACHE.clear()
+        _GH_META_INFLIGHT.clear()
+        _GH_API_CIRCUIT_OPEN = False
+    with _GH_FALLBACK_LOCK:
+        _GH_FALLBACK_BRANCH_CACHE.clear()
+        _GH_FALLBACK_INFLIGHT.clear()
 
 
 def classify_failure(error, missing_meta=False):
@@ -146,6 +225,8 @@ def exists(owner, repo, branch, path):
     github.com answers for files and folders; raw.githubusercontent.com only for files, but it is the
     one host some build containers can reach, so it is the fallback for files and, best effort, for a
     folder's README; a folder raw can't see stays unchecked rather than reported gone."""
+    if branch is RENAMED_SENTINEL or not branch:
+        return None
     for url, kinds in ((f"https://github.com/{owner}/{repo}/tree/{branch}/{path}".rstrip("/"), "any"),
                        (f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}".rstrip("/"), "file"),
                        (f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}/README.md".replace("//README", "/README"), "folder")):
@@ -156,20 +237,197 @@ def exists(owner, repo, branch, path):
             if e.code == 404 and kinds == "any":
                 return False
             continue  # raw can't say a folder is gone (it may just have no README); only github.com can
-        except Exception:
-            continue
+        except (http_policy.PolicyError, urllib.error.URLError, TimeoutError, ConnectionError, OSError) as err:
+            _ = err  # try next fallback URL if this vantage cannot reach github.com or raw
     return None
+
+
+def _empty_repo_meta(status="unavailable", failure_category="unavailable_source", redirect_detected=False):
+    return {
+        "status": status,
+        "failureCategory": failure_category,
+        "redirectDetected": redirect_detected,
+        "id": None,
+        "fullName": None,
+        "defaultBranch": None,
+        "archived": None,
+        "disabled": None,
+        "pushedAt": None,
+        "spdx": None,
+    }
+
+
+def _fetch_repo_meta_uncached(owner, repo, metadata_fetcher=None):
+    global _GH_API_CIRCUIT_OPEN
+    with _GH_META_LOCK:
+        if _GH_API_CIRCUIT_OPEN:
+            return _empty_repo_meta(status="unavailable", failure_category="rate_limit")
+
+    url = f"https://api.github.com/repos/{owner}/{repo}"
+    fetcher = metadata_fetcher or http_policy.safe_fetch_metadata
+    _pace(url)
+    try:
+        status_code, headers_map, raw_bytes = fetcher(
+            url,
+            allowed_classes=("github_pins_aux",),
+            headers=UA,
+            timeout=TIMEOUT,
+            max_bytes=MAX_REPO_META_BYTES,
+        )
+    except http_policy.PolicyError:
+        return _empty_repo_meta(status="unavailable", failure_category="invalid_response")
+    except TimeoutError:
+        return _empty_repo_meta(status="unavailable", failure_category="timeout")
+    except urllib.error.URLError as e:
+        cat = "timeout" if "timed out" in str(e).lower() else "unavailable_source"
+        return _empty_repo_meta(status="unavailable", failure_category=cat)
+    except (OSError, ConnectionError):
+        return _empty_repo_meta(status="unavailable", failure_category="unavailable_source")
+
+    if status_code == 429:
+        with _GH_META_LOCK:
+            _GH_API_CIRCUIT_OPEN = True
+        return _empty_repo_meta(status="unavailable", failure_category="rate_limit")
+
+    if status_code == 403:
+        rem = [v.strip() for v in headers_map.get("x-ratelimit-remaining", [])]
+        if "0" in rem or bool(headers_map.get("retry-after")):
+            with _GH_META_LOCK:
+                _GH_API_CIRCUIT_OPEN = True
+            return _empty_repo_meta(status="unavailable", failure_category="rate_limit")
+        return _empty_repo_meta(status="unavailable", failure_category="unavailable_source")
+
+    if status_code in (404, 410):
+        return _empty_repo_meta(status="gone", failure_category="unavailable_source")
+
+    if status_code == 451:
+        return _empty_repo_meta(status="blocked", failure_category="unavailable_source")
+
+    if status_code in (301, 308):
+        return _empty_repo_meta(status="renamed", failure_category="unavailable_source", redirect_detected=True)
+
+    if status_code != 200:
+        return _empty_repo_meta(status="unavailable", failure_category="unavailable_source")
+
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        return _empty_repo_meta(status="unavailable", failure_category="invalid_response")
+
+    if not isinstance(data, dict):
+        return _empty_repo_meta(status="unavailable", failure_category="invalid_response")
+
+    repo_id = data.get("id")
+    full_name = data.get("full_name")
+    branch = _validate_default_branch(data.get("default_branch"))
+    if (
+        not isinstance(repo_id, int)
+        or isinstance(repo_id, bool)
+        or repo_id < 1
+        or not isinstance(full_name, str)
+        or len(full_name) > 140
+        or not GITHUB_FULL_NAME_RE.fullmatch(full_name)
+        or branch is None
+    ):
+        return _empty_repo_meta(status="unavailable", failure_category="invalid_response")
+
+    archived = data["archived"] if isinstance(data.get("archived"), bool) else None
+    disabled = data["disabled"] if isinstance(data.get("disabled"), bool) else None
+    pushed_at = _normalize_pushed_at(data.get("pushed_at"))
+    spdx = None
+    lic = data.get("license")
+    if isinstance(lic, dict):
+        raw_spdx = lic.get("spdx_id")
+        if isinstance(raw_spdx, str) and SPDX_TOKEN_RE.fullmatch(raw_spdx):
+            spdx = raw_spdx
+
+    meta_status = "renamed" if full_name.lower() != f"{owner}/{repo}".lower() else "ok"
+    return {
+        "status": meta_status,
+        "failureCategory": None,
+        "redirectDetected": False,
+        "id": repo_id,
+        "fullName": full_name,
+        "defaultBranch": branch,
+        "archived": archived,
+        "disabled": disabled,
+        "pushedAt": pushed_at,
+        "spdx": spdx,
+    }
+
+
+def fetch_github_repo_meta(owner, repo, metadata_fetcher=None):
+    """Single-flight, negative-cached GitHub repository metadata lookup with run-scoped circuit breaker."""
+    key = (owner.lower(), repo.lower())
+    with _GH_META_LOCK:
+        if key in _GH_META_CACHE:
+            return dict(_GH_META_CACHE[key])
+        event = _GH_META_INFLIGHT.get(key)
+        if event is None:
+            event = threading.Event()
+            _GH_META_INFLIGHT[key] = event
+            is_leader = True
+        else:
+            is_leader = False
+    if not is_leader:
+        event.wait()
+        with _GH_META_LOCK:
+            return dict(_GH_META_CACHE[key])
+
+    result = None
+    try:
+        result = _fetch_repo_meta_uncached(owner, repo, metadata_fetcher=metadata_fetcher)
+    finally:
+        if result is None:
+            result = _empty_repo_meta(status="unavailable", failure_category="unavailable_source")
+        with _GH_META_LOCK:
+            _GH_META_CACHE[key] = result
+            _GH_META_INFLIGHT.pop(key, None)
+            event.set()
+    return dict(result)
+
+
+def _probe_fallback_branch(owner, repo):
+    key = (owner.lower(), repo.lower())
+    with _GH_FALLBACK_LOCK:
+        if key in _GH_FALLBACK_BRANCH_CACHE:
+            return _GH_FALLBACK_BRANCH_CACHE[key]
+        event = _GH_FALLBACK_INFLIGHT.get(key)
+        if event is None:
+            event = threading.Event()
+            _GH_FALLBACK_INFLIGHT[key] = event
+            is_leader = True
+        else:
+            is_leader = False
+    if not is_leader:
+        event.wait()
+        with _GH_FALLBACK_LOCK:
+            return _GH_FALLBACK_BRANCH_CACHE[key]
+
+    found_branch = None
+    try:
+        for branch in ("main", "master"):
+            if exists(owner, repo, branch, ""):
+                found_branch = branch
+                break
+    finally:
+        with _GH_FALLBACK_LOCK:
+            _GH_FALLBACK_BRANCH_CACHE[key] = found_branch
+            _GH_FALLBACK_INFLIGHT.pop(key, None)
+            event.set()
+    return found_branch
 
 
 def default_branch(owner, repo):
-    """The repo's default branch from the API, or the first of main and master whose root README answers."""
-    try:
-        return json.loads(fetch(f"https://api.github.com/repos/{owner}/{repo}"))["default_branch"]
-    except Exception:  # the API is rate-limited or blocked; probe the usual names instead
-        for branch in ("main", "master"):
-            if exists(owner, repo, branch, ""):
-                return branch
-    return None
+    """The repo's default branch from cached API metadata, RENAMED_SENTINEL on redirect, or fallback probe."""
+    meta = fetch_github_repo_meta(owner, repo)
+    if meta["redirectDetected"]:
+        return RENAMED_SENTINEL
+    if meta["status"] in ("gone", "blocked"):
+        return None
+    if meta["defaultBranch"]:
+        return meta["defaultBranch"]
+    return _probe_fallback_branch(owner, repo)
 
 
 def learn_one_detailed(ref):
@@ -180,13 +438,14 @@ def learn_one_detailed(ref):
     rid = ref["id"]
     try:
         meta = dict(META.findall(fetch(ref["url"])))
-    except Exception as e:
+    except (http_policy.PolicyError, urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError) as e:
         return {
             "id": rid,
             "status": "unavailable",
             "failureCategory": classify_failure(e),
             "row": "",
             "error": f"{rid}: {e}",
+            "liveDigest": None,
         }
     live_commit = meta.get("git_commit_id", "")
     if not re.fullmatch(r"[0-9a-f]{40}", live_commit):
@@ -196,7 +455,9 @@ def learn_one_detailed(ref):
             "failureCategory": classify_failure(None, missing_meta=True),
             "row": "",
             "error": f"{rid}: missing git_commit_id meta tag at {ref['url']}",
+            "liveDigest": None,
         }
+    live_digest = hashlib.sha256(f"learn:{live_commit}".encode("ascii")).hexdigest()
     if live_commit != m.group(1):
         return {
             "id": rid,
@@ -204,8 +465,9 @@ def learn_one_detailed(ref):
             "failureCategory": None,
             "row": f"| `{rid}` | {m.group(2)} | {meta.get('updated_at', '?')[:10]} | {len(ref.get('claims') or [])} | {ref['url']} |",
             "error": "",
+            "liveDigest": live_digest,
         }
-    return {"id": rid, "status": "ok", "failureCategory": None, "row": "", "error": ""}
+    return {"id": rid, "status": "ok", "failureCategory": None, "row": "", "error": "", "liveDigest": live_digest}
 
 
 def learn_one(ref):
@@ -226,14 +488,26 @@ def github_one_detailed(ref):
         return None
     rid = ref["id"]
     owner, repo, kind, path = m.groups()
+    meta = fetch_github_repo_meta(owner, repo)
     branch = default_branch(owner, repo)
-    if branch is None:
+    if branch is RENAMED_SENTINEL:
         return {
             "id": rid,
             "status": "unavailable",
             "failureCategory": "unavailable_source",
             "row": "",
+            "error": f"{rid}: repository {owner}/{repo} redirected (301/308); skipped path check",
+            "liveDigest": None,
+        }
+    if branch is None:
+        cat = meta.get("failureCategory") or "unavailable_source"
+        return {
+            "id": rid,
+            "status": "unavailable",
+            "failureCategory": cat,
+            "row": "",
             "error": f"{rid}: no default branch found for {owner}/{repo}",
+            "liveDigest": None,
         }
     found = exists(owner, repo, branch, path or "")
     if found is None:
@@ -243,6 +517,7 @@ def github_one_detailed(ref):
             "failureCategory": "unavailable_source",
             "row": "",
             "error": f"{rid}: {owner}/{repo} {kind} {path or '(root)'} at {branch} could not be checked from here",
+            "liveDigest": None,
         }
     if not found:
         return {
@@ -251,8 +526,16 @@ def github_one_detailed(ref):
             "failureCategory": None,
             "row": f"| `{rid}` | {path or '(repo root)'} | {owner}/{repo} |",
             "error": "",
+            "liveDigest": hashlib.sha256(f"github:drifted:{branch}".encode("ascii")).hexdigest(),
         }
-    return {"id": rid, "status": "ok", "failureCategory": None, "row": "", "error": ""}
+    return {
+        "id": rid,
+        "status": "ok",
+        "failureCategory": None,
+        "row": "",
+        "error": "",
+        "liveDigest": hashlib.sha256(f"github:ok:{branch}".encode("ascii")).hexdigest(),
+    }
 
 
 def github_one(ref):
@@ -290,7 +573,7 @@ def deduplicated_sweep(commit_refs_map, learn_fn=None, github_fn=None):
         kind = key[0]
         res = learn_checker(ref) if kind == "learn" else github_checker(ref)
         if res is None:
-            res = {"id": ref["id"], "status": "unavailable", "failureCategory": "invalid_response", "row": "", "error": f"{ref['id']}: unchecked"}
+            res = {"id": ref["id"], "status": "unavailable", "failureCategory": "invalid_response", "row": "", "error": f"{ref['id']}: unchecked", "liveDigest": None}
         return key, res
 
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -312,6 +595,7 @@ def deduplicated_sweep(commit_refs_map, learn_fn=None, github_fn=None):
                 "failureCategory": base.get("failureCategory"),
                 "row": base.get("row", ""),
                 "error": base.get("error", ""),
+                "liveDigest": base.get("liveDigest"),
             }
         per_commit[commit] = results
     stats = {"uniqueChecked": len(unique_items), "totalSlots": total_slots}
@@ -320,7 +604,7 @@ def deduplicated_sweep(commit_refs_map, learn_fn=None, github_fn=None):
 
 def build_pin_status(refs, ref_results, source_commit, checked_at_utc=None):
     """Build a complete avd-assess-pin-status/v1 document covering every eligible pinned ref."""
-    ts = checked_at_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = checked_at_utc or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     eligible = [r for r in refs if is_eligible_pinned_ref(r)]
     ref_map = {}
     for ref in sorted(eligible, key=lambda r: r["id"]):
@@ -354,7 +638,7 @@ def prune_pin_status_dir(dir_path, active_commits, now_utc=None, max_active=3, m
     root = Path(dir_path)
     if not root.is_dir():
         return []
-    now = now_utc or datetime.now(timezone.utc)
+    now = now_utc or datetime.now(UTC)
     active_list = list(active_commits)
     if len(active_list) > max_active:
         raise ValueError(f"active commit count {len(active_list)} exceeds max_active {max_active}")
@@ -373,11 +657,11 @@ def prune_pin_status_dir(dir_path, active_commits, now_utc=None, max_active=3, m
             doc = json.loads(path.read_text(encoding="utf-8"))
             ts_str = doc.get("checkedAtUtc")
             if isinstance(ts_str, str):
-                ts_dt = datetime.strptime(ts_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                ts_dt = datetime.strptime(ts_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
         except (OSError, ValueError):
             ts_dt = None
         if ts_dt is None:
-            ts_dt = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+            ts_dt = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
         if now - ts_dt > timedelta(days=max_age_days):
             path.unlink()
             removed.append(path.name)
@@ -463,7 +747,7 @@ def archive_one(ref, save=False):
     try:
         snap = wayback_save(ref["url"]) if save else wayback_available(ref["url"])
         return ("found", f"| `{ref['id']}` | `{snap or 'none-found'}` | {ref['url']} |")
-    except Exception as e:
+    except (http_policy.PolicyError, urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError) as e:
         return ("fail", f"archive {ref['id']}: {e}")
 
 
@@ -589,10 +873,10 @@ def landing_zone_drift():
     m = re.match(r"^https://github\.com/([^/]+)/([^/]+)/blob/[0-9a-f]{40}/(.+)$", lz["source"])
     owner, repo, path = m.groups()
     branch = default_branch(owner, repo)
-    if branch is None:
+    if branch is None or branch is RENAMED_SENTINEL:
         raise RuntimeError(f"no default branch found for {owner}/{repo}")
     url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{path}"
-    live = set(re.findall(r"^param ([A-Za-z0-9_]+)", fetch(url), re.M))
+    live = set(re.findall(r"^param ([A-Za-z0-9_]+)", fetch(url), re.MULTILINE))
     pinned = set(lz["parameters"])
     return sorted(live - pinned), sorted(pinned - live), lz["commit"], url
 
@@ -629,13 +913,159 @@ def _parse_gh_row(row):
     return {"id": parts[0].strip("`"), "path": parts[1], "repo": parts[2]}
 
 
+def collect_github_repo_health(refs, metadata_fetcher=None):
+    """Collect cached GitHub repository health across every GitHub-pinned reference."""
+    grouped = {}
+    for ref in refs:
+        if not isinstance(ref, dict):
+            continue
+        m = GITHUB_PIN.match(str(ref.get("pin", "")))
+        if not m:
+            continue
+        owner, repo, _, _ = m.groups()
+        key = f"{owner}/{repo}".lower()
+        if key not in grouped:
+            grouped[key] = {"owner": owner, "repo": repo, "refs": []}
+        grouped[key]["refs"].append(ref)
+
+    repositories = {}
+    checked_repos = 0
+    for key in sorted(grouped.keys()):
+        info = grouped[key]
+        meta = fetch_github_repo_meta(info["owner"], info["repo"], metadata_fetcher=metadata_fetcher)
+        repo_refs = info["refs"]
+        if meta["status"] != "unavailable":
+            checked_repos += 1
+        ref_licenses = sorted({str(r.get("license", ""))[:400] for r in repo_refs if r.get("license")})
+        ref_ids = sorted({str(r["id"]) for r in repo_refs if r.get("id")})
+        repositories[key] = {
+            "id": meta["id"],
+            "fullName": meta["fullName"],
+            "defaultBranch": meta["defaultBranch"],
+            "status": meta["status"],
+            "redirectDetected": bool(meta["redirectDetected"]),
+            "failureCategory": meta["failureCategory"],
+            "archived": meta["archived"],
+            "disabled": meta["disabled"],
+            "pushedAt": meta["pushedAt"],
+            "spdx": meta["spdx"],
+            "allRefsDeprecated": all(bool(r.get("deprecated")) for r in repo_refs),
+            "refLicenses": ref_licenses,
+            "refIds": ref_ids,
+        }
+
+    total_repos = len(repositories)
+    coverage_ratio = round(checked_repos / total_repos, 4) if total_repos else 1.0
+    with _GH_META_LOCK:
+        tripped = bool(_GH_API_CIRCUIT_OPEN)
+    return {
+        "totalReferencedRepos": total_repos,
+        "checkedRepos": checked_repos,
+        "coverageRatio": coverage_ratio,
+        "circuitBreakerTripped": tripped,
+        "repositories": repositories,
+    }
+
+
+def _landing_zone_params_digest(lz_payload):
+    canonical = json.dumps(
+        {
+            "newParams": sorted((lz_payload or {}).get("newParams") or []),
+            "removedParams": sorted((lz_payload or {}).get("removedParams") or []),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=True,
+    )
+    return hashlib.sha256(canonical.encode("ascii")).hexdigest()
+
+
+def build_pin_drift_state(
+    refs,
+    ref_results,
+    repo_health,
+    cl_payload,
+    lz_payload,
+    source_commit,
+    checked_at_utc=None,
+):
+    """Build raw avd-assess-pin-drift-state/v1 from current run results (pre-finalization)."""
+    ts = checked_at_utc or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    eligible = [r for r in refs if is_eligible_pinned_ref(r)]
+    ref_states = {}
+    for ref in sorted(eligible, key=lambda r: r["id"]):
+        rid = ref["id"]
+        res = ref_results.get(rid) or {}
+        status = res.get("status", "unavailable")
+        if status not in ("ok", "drifted", "unavailable"):
+            status = "unavailable"
+        if status == "unavailable":
+            cat = res.get("failureCategory") or "unavailable_source"
+            if cat not in FAILURE_CATEGORIES:
+                cat = "unavailable_source"
+            entry = {
+                "status": "unavailable",
+                "failureCategory": cat,
+                "lastKnownStatus": "ok",
+                "consecutiveUnavailableRuns": 1,
+            }
+        elif status == "drifted":
+            entry = {
+                "status": "drifted",
+                "lastKnownStatus": "drifted",
+                "firstDriftedUtc": ts,
+            }
+        else:
+            entry = {
+                "status": "ok",
+                "lastKnownStatus": "ok",
+            }
+        live_digest = res.get("liveDigest")
+        if isinstance(live_digest, str) and SHA64_RE.fullmatch(live_digest):
+            entry["liveDigest"] = live_digest
+        ref_states[rid] = entry
+
+    repo_states = {}
+    for key, entry in sorted((repo_health or {}).get("repositories", {}).items()):
+        repo_states[key] = {
+            "id": entry.get("id"),
+            "fullName": entry.get("fullName"),
+            "status": entry.get("status", "unavailable"),
+            "archived": entry.get("archived"),
+            "disabled": entry.get("disabled"),
+            "spdx": entry.get("spdx"),
+        }
+
+    raw_unpinned = (cl_payload or {}).get("unpinnedIds") or []
+    unpinned_ids = sorted({
+        cid for cid in raw_unpinned
+        if isinstance(cid, str) and CHECKLIST_ID.fullmatch(cid) and not UUID_LIKE.fullmatch(cid)
+    })[:500]
+    coverage_ratio = float((repo_health or {}).get("coverageRatio", 1.0))
+
+    return {
+        "$schema": "https://assess.avd-ops.dev/schemas/avd-assess-pin-drift-state/v1.json",
+        "schema": PIN_DRIFT_STATE_SCHEMA,
+        "checkedAtUtc": ts,
+        "sourceCommit": source_commit,
+        "references": ref_states,
+        "repositories": repo_states,
+        "unpinnedChecklistIds": unpinned_ids,
+        "landingZoneParamsDigest": _landing_zone_params_digest(lz_payload),
+        "repoHealthCoverageRatio": coverage_ratio,
+        "consecutiveLowCoverageRuns": 1 if coverage_ratio < 0.80 else 0,
+        "lastPostedFindingsSha256": None,
+    }
+
+
 def main():
     argv = sys.argv[1:]
     source_commit = _arg_value(argv, "--source-commit") or _resolve_head_commit()
     extra_commits = [c for c in _arg_values_after(argv, "--extra-commits") if SHA40_RE.fullmatch(c)][:2]
     rolling_dir = _arg_value(argv, "--rolling-dir")
     pin_status_out = _arg_value(argv, "--write-pin-status")
-    checked_at_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    pin_drift_state_out = _arg_value(argv, "--write-pin-drift-state")
+    checked_at_utc = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     refs = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "references").glob("*.yaml"))]
     commit_refs_map = {source_commit: refs}
@@ -643,7 +1073,7 @@ def main():
     for sha in extra_commits:
         try:
             commit_refs_map[sha] = _load_refs_at_commit(sha)
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError) as e:
             aux_failures.append(f"extra commit {sha}: {e}")
 
     per_commit, sweep_stats = deduplicated_sweep(commit_refs_map)
@@ -676,7 +1106,7 @@ def main():
         out += [f"## Landing zone parameters against dimensions.yaml (pinned at `{commit[:7]}`, compared with {url})", ""]
         out.append(f"- New at head, no dimension yet: {', '.join(f'`{p}`' for p in new) or 'none'}")
         out.append(f"- Pinned but gone at head: {', '.join(f'`{p}`' for p in gone) or 'none'}")
-    except Exception as e:
+    except (OSError, RuntimeError, ValueError, KeyError, yaml.YAMLError, http_policy.PolicyError, urllib.error.URLError, TimeoutError) as e:
         aux_failures.append(f"landing zone: {e}")
     out.append("")
 
@@ -695,7 +1125,7 @@ def main():
         out.append(f"- Items at head: {total}; pinned as claims: {total - len(unpinned)}; not yet pinned: {len(unpinned)}")
         out.append(f"- Unpinned checklist IDs at head: {', '.join(f'`{i}`' for i in unpinned) or 'none'}")
         out.append(f"- Pinned items no longer at head: {', '.join(f'`{i}`' for i in removed) or 'none'}")
-    except Exception as e:
+    except (OSError, RuntimeError, ValueError, KeyError, yaml.YAMLError, http_policy.PolicyError, urllib.error.URLError, TimeoutError) as e:
         aux_failures.append(f"checklist: {e}")
     out.append("")
 
@@ -747,6 +1177,22 @@ def main():
         out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(json.dumps(ps_doc, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
 
+    repo_health = collect_github_repo_health(refs)
+
+    if pin_drift_state_out:
+        pds_doc = build_pin_drift_state(
+            refs,
+            head_results,
+            repo_health,
+            cl_payload,
+            lz_payload,
+            source_commit,
+            checked_at_utc=checked_at_utc,
+        )
+        pds_p = Path(pin_drift_state_out)
+        pds_p.parent.mkdir(parents=True, exist_ok=True)
+        pds_p.write_text(json.dumps(pds_doc, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+
     if rolling_dir:
         rdir = Path(rolling_dir)
         rdir.mkdir(parents=True, exist_ok=True)
@@ -758,7 +1204,8 @@ def main():
     items += len(learn) + len(gh)
     if "--json" in sys.argv:
         payload = {
-            "schema": "avd-assess-pin-drift/v1",
+            "$schema": "https://assess.avd-ops.dev/schemas/avd-assess-pin-drift/v1.json",
+            "schema": PIN_DRIFT_SCHEMA,
             "itemsCount": items,
             "uncheckedCount": len(failures),
             "learnDrift": [_parse_learn_row(r) for r in learn],
@@ -772,6 +1219,7 @@ def main():
             "archiveSweep": archive_stats,
             "deprecatedSkippedCount": deprecated_skipped,
             "failures": failures,
+            "githubRepoHealth": repo_health,
         }
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(
             json.dumps(payload, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
