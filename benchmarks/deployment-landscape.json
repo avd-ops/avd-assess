@@ -42,8 +42,9 @@
       "out-of-scope-retired": 13
     },
     "byBenchmarkStatus": {
-      "adapter-ready": 7,
+      "adapter-ready": 6,
       "not-applicable": 15,
+      "pilot": 1,
       "untested": 39
     }
   },
@@ -166,10 +167,10 @@
       "category": "open-source-accelerator",
       "devStatus": "active",
       "devStatusDetail": "Active (MIT; active daily/weekly commits)",
-      "lastReviewed": "2026-12-21",
+      "lastReviewed": "2026-12-26",
       "controlPlane": "native-avd-arm",
       "benchmarkEligibility": "eligible-v2-external-attach",
-      "benchmarkStatus": "adapter-ready",
+      "benchmarkStatus": "pilot",
       "targetAdapter": "avd-external-attach",
       "sourceUrl": "https://github.com/Azure/FederalAVD",
       "notes": "Modular Commercial/Gov/Secret/Top Secret engine; planned migration into Azure/avdaccelerator per issue #877."

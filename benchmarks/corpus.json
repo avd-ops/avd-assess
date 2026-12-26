@@ -28,8 +28,8 @@
           "statistic": "p50"
         }
       ],
-      "recordCount": 1,
-      "distinctRunCount": 1,
+      "recordCount": 2,
+      "distinctRunCount": 2,
       "estateCount": 0,
       "maturity": "pilot"
     },
@@ -144,10 +144,10 @@
           "statistic": "p95"
         }
       ],
-      "recordCount": 0,
-      "distinctRunCount": 0,
+      "recordCount": 1,
+      "distinctRunCount": 1,
       "estateCount": 0,
-      "maturity": "untested"
+      "maturity": "pilot"
     },
     {
       "id": "bcdr-profile-recovery",
@@ -200,13 +200,52 @@
           "statistic": "value"
         }
       ],
-      "recordCount": 2,
-      "distinctRunCount": 2,
+      "recordCount": 3,
+      "distinctRunCount": 3,
       "estateCount": 0,
       "maturity": "pilot"
     }
   ],
   "groups": [
+    {
+      "profileId": "control-plane-autoscale",
+      "profileMajorVersion": 1,
+      "vmSku": "Standard_D2as_v6",
+      "osDiskType": "Premium_LRS",
+      "wdotProfile": "avd-ops-reviewed-v1",
+      "joinType": "entra-joined",
+      "workloadClass": "unspecified",
+      "recordIds": [
+        "bm-20261226-control-plane-autoscale-d2asv6"
+      ],
+      "recordCount": 1,
+      "distinctRunCount": 1,
+      "sources": {
+        "lab": 1
+      },
+      "maturity": "pilot",
+      "predicateVerdicts": [],
+      "metrics": {
+        "coldBootToAvailableSec": {
+          "runs": 1,
+          "p50Median": 139.0,
+          "p50Iqr": 0.0,
+          "p95Median": 139.0,
+          "p95Iqr": 0.0,
+          "p95Min": 139.0,
+          "p95Max": 139.0
+        },
+        "drainToDeallocateSec": {
+          "runs": 1,
+          "p50Median": 34.0,
+          "p50Iqr": 0.0,
+          "p95Median": 34.0,
+          "p95Iqr": 0.0,
+          "p95Min": 34.0,
+          "p95Max": 34.0
+        }
+      }
+    },
     {
       "profileId": "insights-observational",
       "profileMajorVersion": 1,
@@ -217,12 +256,13 @@
       "workloadClass": "unspecified",
       "recordIds": [
         "bm-20261222-insights-observational-d2asv6",
-        "bm-20261223-insights-observational-d2asv6"
+        "bm-20261223-insights-observational-d2asv6",
+        "bm-20261226-insights-observational-d2asv6"
       ],
-      "recordCount": 2,
-      "distinctRunCount": 2,
+      "recordCount": 3,
+      "distinctRunCount": 3,
       "sources": {
-        "sandbox": 2
+        "sandbox": 3
       },
       "maturity": "pilot",
       "predicateVerdicts": [
@@ -231,7 +271,7 @@
           "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
           "verdict": "insufficient",
           "passCount": 0,
-          "runCount": 2,
+          "runCount": 3,
           "clopperPearsonLb95": null
         },
         {
@@ -239,7 +279,7 @@
           "claimRef": "ref:avd-insights-use-cases#input-delay-host-100",
           "verdict": "insufficient",
           "passCount": 0,
-          "runCount": 2,
+          "runCount": 3,
           "clopperPearsonLb95": null
         },
         {
@@ -247,19 +287,19 @@
           "claimRef": "ref:avd-prerequisites#rtt-under-150",
           "verdict": "insufficient",
           "passCount": 0,
-          "runCount": 2,
+          "runCount": 3,
           "clopperPearsonLb95": null
         }
       ],
       "metrics": {
         "availableMemoryMiB": {
-          "runs": 1,
-          "p50Median": 6095,
+          "runs": 2,
+          "p50Median": 6094,
           "p50Iqr": 0,
-          "p95Median": 6109,
-          "p95Iqr": 0,
+          "p95Median": 6174,
+          "p95Iqr": 64,
           "p95Min": 6109,
-          "p95Max": 6109
+          "p95Max": 6238
         },
         "connectionFailureRatePct": {
           "runs": 1,
@@ -268,16 +308,16 @@
           "max": 0.0
         },
         "cpuPct": {
-          "runs": 2,
-          "p50Median": 32.11,
+          "runs": 3,
+          "p50Median": 43.88,
           "p50Iqr": 13.34,
-          "p95Median": 71.97,
-          "p95Iqr": 8.21,
-          "p95Min": 63.76,
+          "p95Median": 63.76,
+          "p95Iqr": 10.46,
+          "p95Min": 59.26,
           "p95Max": 80.18
         },
         "inputDelayMs": {
-          "runs": 2,
+          "runs": 3,
           "p50Median": 0.0,
           "p50Iqr": 0.0,
           "p95Median": 0.0,
@@ -286,12 +326,12 @@
           "p95Max": 0.0
         },
         "readLatencyMs": {
-          "runs": 1,
-          "p50Median": 19.5,
-          "p50Iqr": 0.0,
-          "p95Median": 38.7,
-          "p95Iqr": 0.0,
-          "p95Min": 38.7,
+          "runs": 2,
+          "p50Median": 12.2,
+          "p50Iqr": 7.3,
+          "p95Median": 22.8,
+          "p95Iqr": 15.9,
+          "p95Min": 6.9,
           "p95Max": 38.7
         },
         "rttMs": {
@@ -325,12 +365,12 @@
           "max": 0.0
         },
         "writeLatencyMs": {
-          "runs": 1,
-          "p50Median": 5.8,
-          "p50Iqr": 0.0,
-          "p95Median": 7.7,
-          "p95Iqr": 0.0,
-          "p95Min": 7.7,
+          "runs": 2,
+          "p50Median": 4.6,
+          "p50Iqr": 1.2,
+          "p95Median": 6.3,
+          "p95Iqr": 1.4,
+          "p95Min": 4.9,
           "p95Max": 7.7
         }
       }
@@ -344,51 +384,53 @@
       "joinType": "entra-joined",
       "workloadClass": "unspecified",
       "recordIds": [
-        "bm-20261223-storage-fslogix-io-d2asv6"
+        "bm-20261223-storage-fslogix-io-d2asv6",
+        "bm-20261226-storage-fslogix-io-d2asv6"
       ],
-      "recordCount": 1,
-      "distinctRunCount": 1,
+      "recordCount": 2,
+      "distinctRunCount": 2,
       "sources": {
+        "lab": 1,
         "sandbox": 1
       },
       "maturity": "pilot",
       "predicateVerdicts": [],
       "metrics": {
         "readIops": {
-          "runs": 1,
-          "p50Median": 6356,
-          "p50Iqr": 0,
-          "p95Median": 7366,
-          "p95Iqr": 0,
+          "runs": 2,
+          "p50Median": 6581,
+          "p50Iqr": 225,
+          "p95Median": 7387,
+          "p95Iqr": 21,
           "p95Min": 7366,
-          "p95Max": 7366
+          "p95Max": 7408
         },
         "readLatencyMs": {
-          "runs": 1,
+          "runs": 2,
           "p50Median": 0.2,
           "p50Iqr": 0.0,
-          "p95Median": 0.3,
+          "p95Median": 0.2,
           "p95Iqr": 0.0,
-          "p95Min": 0.3,
+          "p95Min": 0.2,
           "p95Max": 0.3
         },
         "writeIops": {
-          "runs": 1,
-          "p50Median": 866,
-          "p50Iqr": 0,
-          "p95Median": 924,
-          "p95Iqr": 0,
-          "p95Min": 924,
+          "runs": 2,
+          "p50Median": 772,
+          "p50Iqr": 94,
+          "p95Median": 905,
+          "p95Iqr": 19,
+          "p95Min": 887,
           "p95Max": 924
         },
         "writeLatencyMs": {
-          "runs": 1,
-          "p50Median": 1.2,
-          "p50Iqr": 0.0,
-          "p95Median": 2.1,
-          "p95Iqr": 0.0,
+          "runs": 2,
+          "p50Median": 1.4,
+          "p50Iqr": 0.2,
+          "p95Median": 2.2,
+          "p95Iqr": 0.1,
           "p95Min": 2.1,
-          "p95Max": 2.1
+          "p95Max": 2.4
         }
       }
     }
@@ -707,6 +749,302 @@
           "p99": 2.343,
           "min": 1.08,
           "max": 2.404
+        }
+      },
+      "verdict": {
+        "experienceGate": "insufficient",
+        "claims": [
+          {
+            "claim": "ref:avd-deploy-host-pool#premium-ssd-os-disk",
+            "observation": "obs:premium-ssd-os-disk-default",
+            "verdict": "extends"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bm-20261226-control-plane-autoscale-d2asv6",
+      "date": "2026-12-26",
+      "source": "lab",
+      "tier": "synthetic",
+      "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-autoscale",
+      "hasStatisticalDispersion": false,
+      "profile": {
+        "id": "control-plane-autoscale",
+        "version": "1.0.0",
+        "assessCommit": "8102cb1ebf359127fdbc94644c780f85049fb5f9",
+        "benchmarkCommit": "ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc",
+        "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+      },
+      "environment": {
+        "vmSku": "Standard_D2as_v6",
+        "vcpu": 2,
+        "memoryGiB": 8.0,
+        "osDiskType": "Premium_LRS",
+        "ephemeralOsDisk": false,
+        "encryptionAtHost": true,
+        "trustedLaunch": true,
+        "osImage": "win11-24h2-avd-m365",
+        "wdotProfile": "avd-ops-reviewed-v1",
+        "defenderCacheMaintained": true,
+        "fslogixExclusions": "full",
+        "joinType": "entra-joined",
+        "intuneEnrolled": true,
+        "profileStorageSku": "none",
+        "profileAuth": "none",
+        "smbChannelEncryption": "AES-128-GCM+AES-256-GCM",
+        "networkEgress": "nat-gateway",
+        "sampleHostsBand": "1-2",
+        "sampleSessionsBand": "1-2",
+        "windowHours": 0.25
+      },
+      "experiment": {
+        "maturity": "pilot",
+        "batchId": "b20261226-0642",
+        "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-autoscale",
+        "rawArtifactSha256": "7703d2204a440cbdb371d71aca035f13098dd3d0f323222cfcccb213346a364c",
+        "lifecycleAttestation": {
+          "tornDownClean": true,
+          "residualMetersZero": true,
+          "goBatchApproved": true,
+          "tPlus3Reconciled": false
+        }
+      },
+      "metrics": {
+        "drainToDeallocateSec": {
+          "n": 1,
+          "quantileMethod": "exact-hf7",
+          "p10": 34.0,
+          "p50": 34.0,
+          "p90": 34.0,
+          "p95": 34.0,
+          "p99": 34.0,
+          "min": 34.0,
+          "max": 34.0
+        },
+        "coldBootToAvailableSec": {
+          "n": 1,
+          "quantileMethod": "exact-hf7",
+          "p10": 139.0,
+          "p50": 139.0,
+          "p90": 139.0,
+          "p95": 139.0,
+          "p99": 139.0,
+          "min": 139.0,
+          "max": 139.0
+        }
+      },
+      "verdict": {
+        "experienceGate": "insufficient",
+        "claims": [
+          {
+            "claim": "ref:avd-autoscale#scales-to-save-cost",
+            "observation": "obs:scaling-and-start-on-connect-by-default",
+            "verdict": "extends"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bm-20261226-insights-observational-d2asv6",
+      "date": "2026-12-26",
+      "source": "sandbox",
+      "tier": "observational",
+      "runRecordRef": "avd-current-state@416d04797c5876cf4fed313335e9ba0dd4cb3805#item69-insights",
+      "hasStatisticalDispersion": false,
+      "profile": {
+        "id": "insights-observational",
+        "version": "1.0.0",
+        "assessCommit": "b9ee28ccc23226c9f39e8881dd589bdf88608517",
+        "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+      },
+      "environment": {
+        "vmSku": "Standard_D2as_v6",
+        "vcpu": 2,
+        "memoryGiB": 8.0,
+        "osDiskType": "Premium_LRS",
+        "joinType": "entra-joined",
+        "sampleHostsBand": "1-2",
+        "sampleSessionsBand": "1-2",
+        "windowHours": 24,
+        "sampleHostsCount": 1,
+        "sampleSessionsCount": 1
+      },
+      "experiment": {
+        "maturity": "pilot",
+        "batchId": "b20261226-0642",
+        "runRecordRef": "avd-current-state@416d04797c5876cf4fed313335e9ba0dd4cb3805#item69-insights",
+        "rawArtifactSha256": "76540971619469bc6ccaa21b9db02406d3e75e4bb5766a9a37a9c84137e98862",
+        "lifecycleAttestation": {
+          "tornDownClean": true,
+          "residualMetersZero": true,
+          "goBatchApproved": true,
+          "tPlus3Reconciled": false
+        }
+      },
+      "metrics": {
+        "cpuPct": {
+          "n": 2,
+          "quantileMethod": "exact-hf7",
+          "p50": 43.88,
+          "p90": 57.55,
+          "p95": 59.26,
+          "p99": 60.63,
+          "min": 26.79,
+          "max": 60.97
+        },
+        "availableMemoryMiB": {
+          "n": 3,
+          "quantileMethod": "exact-hf7",
+          "p10": 6009.2,
+          "p50": 6094.0,
+          "p90": 6222.0,
+          "p95": 6238.0,
+          "p99": 6250.8,
+          "min": 5988.0,
+          "max": 6254.0
+        },
+        "inputDelayMs": {
+          "n": 214,
+          "quantileMethod": "exact-hf7",
+          "p50": 0.0,
+          "p90": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "readLatencyMs": {
+          "n": 4,
+          "quantileMethod": "exact-hf7",
+          "p50": 4.89,
+          "p90": 6.88,
+          "p95": 6.88,
+          "p99": 6.88,
+          "min": 2.9,
+          "max": 6.88
+        },
+        "writeLatencyMs": {
+          "n": 4,
+          "quantileMethod": "exact-hf7",
+          "p50": 3.38,
+          "p90": 4.87,
+          "p95": 4.87,
+          "p99": 4.87,
+          "min": 1.88,
+          "max": 4.87
+        }
+      },
+      "verdict": {
+        "experienceGate": "insufficient",
+        "claims": [
+          {
+            "claim": "ref:avd-insights-glossary#input-delay-bands",
+            "verdict": "insufficient"
+          },
+          {
+            "claim": "gap:insights-facts",
+            "verdict": "extends"
+          },
+          {
+            "claim": "gap:baseline-profile",
+            "verdict": "extends"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bm-20261226-storage-fslogix-io-d2asv6",
+      "date": "2026-12-26",
+      "source": "lab",
+      "tier": "synthetic",
+      "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-storage",
+      "hasStatisticalDispersion": false,
+      "profile": {
+        "id": "storage-fslogix-io",
+        "version": "1.0.0",
+        "assessCommit": "8102cb1ebf359127fdbc94644c780f85049fb5f9",
+        "benchmarkCommit": "ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc",
+        "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+      },
+      "environment": {
+        "vmSku": "Standard_D2as_v6",
+        "vcpu": 2,
+        "memoryGiB": 8.0,
+        "osDiskType": "Premium_LRS",
+        "ephemeralOsDisk": false,
+        "encryptionAtHost": true,
+        "trustedLaunch": true,
+        "osImage": "win11-24h2-avd-m365",
+        "wdotProfile": "avd-ops-reviewed-v1",
+        "defenderCacheMaintained": true,
+        "fslogixExclusions": "full",
+        "joinType": "entra-joined",
+        "intuneEnrolled": true,
+        "profileStorageSku": "none",
+        "profileAuth": "none",
+        "smbChannelEncryption": "AES-128-GCM+AES-256-GCM",
+        "networkEgress": "nat-gateway",
+        "sampleHostsBand": "1-2",
+        "sampleSessionsBand": "1-2",
+        "windowHours": 0.25
+      },
+      "experiment": {
+        "maturity": "pilot",
+        "batchId": "b20261226-0642",
+        "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-storage",
+        "rawArtifactSha256": "f357610cd0ef86f3b0ba9760fd573c14c26942df122210d88990739bf6eed8e6",
+        "lifecycleAttestation": {
+          "tornDownClean": true,
+          "residualMetersZero": true,
+          "goBatchApproved": true,
+          "tPlus3Reconciled": false
+        }
+      },
+      "metrics": {
+        "readIops": {
+          "n": 6,
+          "quantileMethod": "exact-hf7",
+          "p10": 5086.45,
+          "p50": 6805.55,
+          "p90": 7387.55,
+          "p95": 7407.775,
+          "p99": 7423.955,
+          "min": 4224.4,
+          "max": 7428.0
+        },
+        "writeIops": {
+          "n": 6,
+          "quantileMethod": "exact-hf7",
+          "p10": 452.95,
+          "p50": 678.25,
+          "p90": 875.2,
+          "p95": 886.55,
+          "p99": 895.63,
+          "min": 400.1,
+          "max": 897.9
+        },
+        "readLatencyMs": {
+          "n": 6,
+          "quantileMethod": "exact-hf7",
+          "p10": 0.136,
+          "p50": 0.147,
+          "p90": 0.203,
+          "p95": 0.22,
+          "p99": 0.234,
+          "min": 0.135,
+          "max": 0.237
+        },
+        "writeLatencyMs": {
+          "n": 6,
+          "quantileMethod": "exact-hf7",
+          "p10": 1.143,
+          "p50": 1.573,
+          "p90": 2.238,
+          "p95": 2.369,
+          "p99": 2.473,
+          "min": 1.114,
+          "max": 2.499
         }
       },
       "verdict": {

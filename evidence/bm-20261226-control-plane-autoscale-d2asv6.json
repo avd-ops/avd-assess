@@ -1,0 +1,82 @@
+{
+  "schema": "avd-benchmark-result/v2",
+  "id": "bm-20261226-control-plane-autoscale-d2asv6",
+  "date": "2026-12-26",
+  "source": "lab",
+  "tier": "synthetic",
+  "profile": {
+    "id": "control-plane-autoscale",
+    "version": "1.0.0",
+    "assessCommit": "8102cb1ebf359127fdbc94644c780f85049fb5f9",
+    "benchmarkCommit": "ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc",
+    "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+  },
+  "environment": {
+    "vmSku": "Standard_D2as_v6",
+    "vcpu": 2,
+    "memoryGiB": 8.0,
+    "osDiskType": "Premium_LRS",
+    "ephemeralOsDisk": false,
+    "encryptionAtHost": true,
+    "trustedLaunch": true,
+    "osImage": "win11-24h2-avd-m365",
+    "wdotProfile": "avd-ops-reviewed-v1",
+    "defenderCacheMaintained": true,
+    "fslogixExclusions": "full",
+    "joinType": "entra-joined",
+    "intuneEnrolled": true,
+    "profileStorageSku": "none",
+    "profileAuth": "none",
+    "smbChannelEncryption": "AES-128-GCM+AES-256-GCM",
+    "networkEgress": "nat-gateway",
+    "sampleHostsBand": "1-2",
+    "sampleSessionsBand": "1-2",
+    "windowHours": 0.25
+  },
+  "metrics": {
+    "drainToDeallocateSec": {
+      "n": 1,
+      "quantileMethod": "exact-hf7",
+      "p10": 34.0,
+      "p50": 34.0,
+      "p90": 34.0,
+      "p95": 34.0,
+      "p99": 34.0,
+      "min": 34.0,
+      "max": 34.0
+    },
+    "coldBootToAvailableSec": {
+      "n": 1,
+      "quantileMethod": "exact-hf7",
+      "p10": 139.0,
+      "p50": 139.0,
+      "p90": 139.0,
+      "p95": 139.0,
+      "p99": 139.0,
+      "min": 139.0,
+      "max": 139.0
+    }
+  },
+  "verdict": {
+    "experienceGate": "insufficient",
+    "claims": [
+      {
+        "claim": "ref:avd-autoscale#scales-to-save-cost",
+        "observation": "obs:scaling-and-start-on-connect-by-default",
+        "verdict": "extends"
+      }
+    ]
+  },
+  "experiment": {
+    "maturity": "pilot",
+    "batchId": "b20261226-0642",
+    "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-autoscale",
+    "rawArtifactSha256": "7703d2204a440cbdb371d71aca035f13098dd3d0f323222cfcccb213346a364c",
+    "lifecycleAttestation": {
+      "tornDownClean": true,
+      "residualMetersZero": true,
+      "goBatchApproved": true,
+      "tPlus3Reconciled": false
+    }
+  }
+}
