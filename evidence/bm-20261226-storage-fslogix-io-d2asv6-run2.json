@@ -1,0 +1,104 @@
+{
+  "schema": "avd-benchmark-result/v2",
+  "id": "bm-20261226-storage-fslogix-io-d2asv6-run2",
+  "date": "2026-12-26",
+  "source": "lab",
+  "tier": "synthetic",
+  "profile": {
+    "id": "storage-fslogix-io",
+    "version": "1.0.0",
+    "assessCommit": "f8bb90a7852847f1366da1997096773056efa541",
+    "benchmarkCommit": "26c0d42551da0c42d3a43cd9b27406d5620d9496",
+    "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475"
+  },
+  "environment": {
+    "vmSku": "Standard_D2as_v6",
+    "vcpu": 2,
+    "memoryGiB": 8.0,
+    "osDiskType": "Premium_LRS",
+    "ephemeralOsDisk": false,
+    "encryptionAtHost": true,
+    "trustedLaunch": true,
+    "osImage": "win11-24h2-avd-m365",
+    "wdotProfile": "avd-ops-reviewed-v1",
+    "defenderCacheMaintained": true,
+    "fslogixExclusions": "full",
+    "joinType": "entra-joined",
+    "intuneEnrolled": true,
+    "profileStorageSku": "none",
+    "profileAuth": "none",
+    "smbChannelEncryption": "AES-128-GCM+AES-256-GCM",
+    "networkEgress": "nat-gateway",
+    "sampleHostsBand": "1-2",
+    "sampleSessionsBand": "1-2",
+    "windowHours": 0.25
+  },
+  "metrics": {
+    "readIops": {
+      "n": 6,
+      "quantileMethod": "exact-hf7",
+      "p10": 2149.8,
+      "p50": 4040.25,
+      "p90": 6111.05,
+      "p95": 6148.475,
+      "p99": 6178.415,
+      "min": 1715.8,
+      "max": 6185.9
+    },
+    "writeIops": {
+      "n": 6,
+      "quantileMethod": "exact-hf7",
+      "p10": 354.9,
+      "p50": 471.0,
+      "p90": 551.6,
+      "p95": 578.95,
+      "p99": 600.83,
+      "min": 342.7,
+      "max": 606.3
+    },
+    "readLatencyMs": {
+      "n": 6,
+      "quantileMethod": "exact-hf7",
+      "p10": 0.164,
+      "p50": 0.273,
+      "p90": 0.485,
+      "p95": 0.534,
+      "p99": 0.573,
+      "min": 0.162,
+      "max": 0.583
+    },
+    "writeLatencyMs": {
+      "n": 6,
+      "quantileMethod": "exact-hf7",
+      "p10": 1.831,
+      "p50": 2.123,
+      "p90": 2.821,
+      "p95": 2.87,
+      "p99": 2.908,
+      "min": 1.649,
+      "max": 2.918
+    }
+  },
+  "verdict": {
+    "experienceGate": "insufficient",
+    "claims": [
+      {
+        "claim": "ref:avd-deploy-host-pool#premium-ssd-os-disk",
+        "observation": "obs:premium-ssd-os-disk-default",
+        "verdict": "extends"
+      }
+    ]
+  },
+  "experiment": {
+    "maturity": "pilot",
+    "batchId": "b20261226-1934",
+    "runRecordRef": "avd-benchmark@26c0d42551da0c42d3a43cd9b27406d5620d9496#item70-storage",
+    "rawArtifactSha256": "28b39d6b17305a629d999dc6ddc7c11ffa53c6d5242fd6d42cc70c6de9b99394",
+    "lifecycleAttestation": {
+      "tornDownClean": true,
+      "residualMetersZero": true,
+      "goBatchApproved": true,
+      "tPlus3Reconciled": false
+    }
+  }
+}
