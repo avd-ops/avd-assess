@@ -1,6 +1,6 @@
 # Validation Mathematics Specification (Phase 2 / v2)
 
-Status: active Phase 2 reference (2026-12-22). Companion to `avd-ops/docs/formal-validation-math-spec.md` and `avd-ops` Decision 0059.
+Status: active Phase 2 reference (2026-12-22; Stage 0 ACM v1.1 terminology alignment 2026-12-26, non-breaking for `avd-benchmark-result/v2` / `v5.x`). Companion to `avd-ops/docs/formal-validation-math-spec.md` and `avd-ops` Decision 0059.
 
 Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 
@@ -61,10 +61,15 @@ Examples:
 
 ## M3. C25 Run-Level Inference and Replication
 
-### M3.1 Unit of Analysis, Strict 1-to-1 Pairing, and `replicated` Gate
+### M3.1 Unit of Analysis, Strict 1-to-1 Pairing, and Maturity Gates
 - One `C25` record equals one independent run. Within-run sample counts (`n`) are autocorrelated and descriptive only.
 - Every `experiment.role == "treatment"` record must pair 1-to-1 with a unique `experiment.pairedBaselineId` whose target has `role == "baseline"`, matching `profile.id`, and matching `experiment.factor`.
-- `replicated` requires:
+- **ACM Artifact Review and Badging v1.1 (2020) terminology alignment** (without implying an ACM-awarded badge):
+  - **`repeatable`:** same team, same experimental setup (machine-verifiable sufficiency checks plus team/setup consistency; record counts alone cannot prove repeatability).
+  - **`reproducible`:** different independent team, **same** experimental setup/artifacts (the BYO `ExternalAttach` path).
+  - **`replicated`:** different independent team, **different/independent** experimental setup/implementation.
+- **Maintainer PR-attestation boundary:** Independent-team and independent-setup determinations are explicit, non-computable **maintainer PR-attestation gates** (matching `field-validated` in `scripts/check_evidence.py` and `scripts/build_benchmarks.py`) -- never inferred from local-salt SHA-256 hashes inside `tools/verify_math.py`.
+- **Stage 0 non-breaking `avd-benchmark-result/v2` (`v5.x`) machine-verifiable sufficiency criteria:** Schema enum expansion (`repeatable`, `reproducible`, `replicated`) is deferred to the coordinated Stage 2.5 MAJOR bump (`avd-benchmark-result/v2 -> /v3`, `avd-assess` `v6.0.0`), preserving `avd-ops/avd-assess` Sigstore OIDC continuity (Decisions 0008 and 0056). Under `v2`, `tools/verify_math.py` verifies the machine-checkable sufficiency floor:
   1. `>= 5` records in the cell,
   2. Distinct `experiment.runRecordRef` for every record,
   3. Distinct `experiment.rawArtifactSha256` for every record,
