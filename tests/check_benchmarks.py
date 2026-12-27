@@ -152,6 +152,36 @@ with tempfile.TemporaryDirectory() as tmp:
     inv = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
     expect(any(p["statisticalStatus"] == "invalid-pairing" for p in inv["pairedComparisons"]), "duplicate pairedBaselineId must report invalid-pairing")
 
+# 5) storage-fslogix-io separates cleanly by profileStorageSku in real corpus and synthetic tests.
+fslogix_groups = [g for g in corpus["groups"] if g["profileId"] == "storage-fslogix-io"]
+fslogix_skus = {g.get("profileStorageSku") for g in fslogix_groups}
+expect(
+    fslogix_skus == {"none", "Premium_LRS", "PremiumV2_LRS", "StandardV2_LRS"},
+    f"expected storage-fslogix-io groups for none/Premium_LRS/PremiumV2_LRS/StandardV2_LRS, got {sorted(map(str, fslogix_skus))}",
+)
+expect(len(fslogix_groups) == 4, f"expected 4 storage-fslogix-io groups in real corpus, got {len(fslogix_groups)}")
+
+with tempfile.TemporaryDirectory() as tmp:
+    ev = Path(tmp) / "storage-fslogix-io"
+    ev.mkdir(parents=True)
+    for idx, psku in enumerate(("PremiumV2_LRS", "StandardV2_LRS")):
+        rec = copy.deepcopy(sample)
+        rec["id"] = f"bm-20261226-sku-split-{idx}"
+        rec["profile"]["id"] = "storage-fslogix-io"
+        rec["environment"]["profileStorageSku"] = psku
+        rec["experiment"] = {
+            "role": "baseline",
+            "rawArtifactSha256": f"{idx + 40:064x}",
+            "runRecordRef": "avd-benchmark@" + ("a" * 40) + f"#run-sku-{idx}",
+        }
+        (ev / f"{rec['id']}.json").write_text(json.dumps(rec), encoding="utf-8")
+    sku_corpus = json.loads(build_benchmarks.build_corpus(evidence_dir=Path(tmp)))
+    expect(len(sku_corpus["groups"]) == 2, f"expected 2 distinct groups differing only by profileStorageSku, got {len(sku_corpus['groups'])}")
+    expect(
+        {g.get("profileStorageSku") for g in sku_corpus["groups"]} == {"PremiumV2_LRS", "StandardV2_LRS"},
+        "synthetic storage-fslogix-io groups must preserve distinct profileStorageSku values",
+    )
+
 if errors:
     print("\n".join(f"RESULT FAIL {e}" for e in errors))
     sys.exit(1)

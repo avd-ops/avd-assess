@@ -154,6 +154,11 @@ def _group_key(r):
     prof = r["profile"]
     env = r["environment"]
     major = str(prof["version"]).split(".")[0]
+    profile_storage_sku = (
+        (env.get("profileStorageSku") or "unspecified")
+        if prof["id"] == "storage-fslogix-io"
+        else "unspecified"
+    )
     return (
         prof["id"],
         int(major),
@@ -162,6 +167,7 @@ def _group_key(r):
         env.get("wdotProfile") or "unspecified",
         env.get("joinType"),
         prof.get("workloadClass") or "unspecified",
+        profile_storage_sku,
     )
 
 
@@ -195,7 +201,7 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH, predica
     groups = []
     for key in sorted(groups_map):
         recs = groups_map[key]
-        pid, major, sku, disk, wdot, join, wclass = key
+        pid, major, sku, disk, wdot, join, wclass, psku = key
         src_counts = {}
         for r in recs:
             s = r["source"]
@@ -215,6 +221,7 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH, predica
             "wdotProfile": wdot,
             "joinType": join,
             "workloadClass": wclass,
+            "profileStorageSku": psku,
             "recordIds": [r["id"] for r in recs],
             "recordCount": len(recs),
             "distinctRunCount": _distinct_run_count(recs),
