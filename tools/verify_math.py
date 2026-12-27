@@ -661,6 +661,11 @@ def _group_key(rec):
     prof = rec["profile"]
     env = rec["environment"]
     major = int(str(prof["version"]).split(".")[0])
+    profile_storage_sku = (
+        (env.get("profileStorageSku") or "unspecified")
+        if prof["id"] == "storage-fslogix-io"
+        else "unspecified"
+    )
     return (
         prof["id"],
         major,
@@ -669,6 +674,7 @@ def _group_key(rec):
         env.get("wdotProfile") or "unspecified",
         env.get("joinType"),
         prof.get("workloadClass") or "unspecified",
+        profile_storage_sku,
     )
 
 
@@ -865,6 +871,7 @@ def verify_corpus(corpus_path, evidence_dir, predicates_path=None):
                 cg["wdotProfile"],
                 cg["joinType"],
                 cg["workloadClass"],
+                cg["profileStorageSku"],
             )
             recs = groups_map.get(key)
             if recs is None:

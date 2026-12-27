@@ -1,0 +1,10 @@
+id: azure-files-provisioned-v2-smb-tier-cliff
+claim: ref:azure-files-vdi#users-per-share
+verdict: extends
+evidenceKind: measured
+replication: single
+observed: "Pilot N=1/tier on Standard_D2as_v6 (100 GiB Provisioned v2 SMB 3.1.1, VNet service endpoint, n=6): at QD=1 4 KiB random, reads are RTT-bound across StandardV2_LRS HDD (563.1 IOPS, 1.777 ms p50 / 2.565 ms p95) and PremiumV2_LRS SSD (538.75 IOPS, 1.859 ms p50 / 2.021 ms p95), whereas HDD writes incur commit overhead (321.75 vs 445.55 IOPS, -28%; 3.108 vs 2.244 ms p50, +38.5%; 5.031 vs 3.240 ms p95, +55.3%). Multi-stream StandardV2_LRS ramp (1020 IOPS / 62 MiB/s cap) hits a saturation cliff: QD=1 411.5 R / 307.3 W (2.43 / 3.26 ms) -> QD=16 986.7 R / 685.1 W (16.22 / 23.35 ms, 6.7x-7.2x) -> QD=32 1143.9 R / 805.9 W (27.98 / 39.71 ms, 11.5x-12.2x)."
+evidence:
+  - https://github.com/avd-ops/avd-assess/blob/c0592cc26a9dbdc6975d55fe9953330b4c30da74/evidence/bm-20261226-storage-fslogix-io-d2asv6-v2smb.json
+  - https://github.com/avd-ops/avd-assess/blob/c0592cc26a9dbdc6975d55fe9953330b4c30da74/evidence/bm-20261226-storage-fslogix-io-d2asv6-stdv2smb.json
+date: '2026-12-26'

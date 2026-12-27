@@ -215,6 +215,7 @@
       "wdotProfile": "avd-ops-reviewed-v1",
       "joinType": "entra-joined",
       "workloadClass": "unspecified",
+      "profileStorageSku": "unspecified",
       "recordIds": [
         "bm-20261226-control-plane-autoscale-d2asv6",
         "bm-20261226-control-plane-autoscale-d2asv6-run2"
@@ -255,6 +256,7 @@
       "wdotProfile": "unspecified",
       "joinType": "entra-joined",
       "workloadClass": "unspecified",
+      "profileStorageSku": "unspecified",
       "recordIds": [
         "bm-20261222-insights-observational-d2asv6",
         "bm-20261223-insights-observational-d2asv6",
@@ -385,57 +387,228 @@
       "wdotProfile": "avd-ops-reviewed-v1",
       "joinType": "entra-joined",
       "workloadClass": "unspecified",
+      "profileStorageSku": "PremiumV2_LRS",
       "recordIds": [
-        "bm-20261223-storage-fslogix-io-d2asv6",
-        "bm-20261226-storage-fslogix-io-d2asv6",
-        "bm-20261226-storage-fslogix-io-d2asv6-run2",
-        "bm-20261226-storage-fslogix-io-d2asv6-stdv2smb",
         "bm-20261226-storage-fslogix-io-d2asv6-v2smb"
       ],
-      "recordCount": 5,
-      "distinctRunCount": 5,
+      "recordCount": 1,
+      "distinctRunCount": 1,
       "sources": {
-        "lab": 4,
+        "lab": 1
+      },
+      "maturity": "pilot",
+      "predicateVerdicts": [],
+      "metrics": {
+        "readIops": {
+          "runs": 1,
+          "p50Median": 539,
+          "p50Iqr": 0,
+          "p95Median": 601,
+          "p95Iqr": 0,
+          "p95Min": 601,
+          "p95Max": 601
+        },
+        "readLatencyMs": {
+          "runs": 1,
+          "p50Median": 1.9,
+          "p50Iqr": 0.0,
+          "p95Median": 2.0,
+          "p95Iqr": 0.0,
+          "p95Min": 2.0,
+          "p95Max": 2.0
+        },
+        "writeIops": {
+          "runs": 1,
+          "p50Median": 446,
+          "p50Iqr": 0,
+          "p95Median": 464,
+          "p95Iqr": 0,
+          "p95Min": 464,
+          "p95Max": 464
+        },
+        "writeLatencyMs": {
+          "runs": 1,
+          "p50Median": 2.2,
+          "p50Iqr": 0.0,
+          "p95Median": 3.2,
+          "p95Iqr": 0.0,
+          "p95Min": 3.2,
+          "p95Max": 3.2
+        }
+      }
+    },
+    {
+      "profileId": "storage-fslogix-io",
+      "profileMajorVersion": 1,
+      "vmSku": "Standard_D2as_v6",
+      "osDiskType": "Premium_LRS",
+      "wdotProfile": "avd-ops-reviewed-v1",
+      "joinType": "entra-joined",
+      "workloadClass": "unspecified",
+      "profileStorageSku": "Premium_LRS",
+      "recordIds": [
+        "bm-20261223-storage-fslogix-io-d2asv6"
+      ],
+      "recordCount": 1,
+      "distinctRunCount": 1,
+      "sources": {
         "sandbox": 1
       },
       "maturity": "pilot",
       "predicateVerdicts": [],
       "metrics": {
         "readIops": {
-          "runs": 5,
-          "p50Median": 4040,
-          "p50Iqr": 5793,
-          "p95Median": 6148,
-          "p95Iqr": 6764,
-          "p95Min": 595,
-          "p95Max": 7408
+          "runs": 1,
+          "p50Median": 6356,
+          "p50Iqr": 0,
+          "p95Median": 7366,
+          "p95Iqr": 0,
+          "p95Min": 7366,
+          "p95Max": 7366
         },
         "readLatencyMs": {
-          "runs": 5,
-          "p50Median": 0.3,
-          "p50Iqr": 1.6,
-          "p95Median": 0.5,
-          "p95Iqr": 1.8,
-          "p95Min": 0.2,
-          "p95Max": 2.6
+          "runs": 1,
+          "p50Median": 0.2,
+          "p50Iqr": 0.0,
+          "p95Median": 0.3,
+          "p95Iqr": 0.0,
+          "p95Min": 0.3,
+          "p95Max": 0.3
         },
         "writeIops": {
-          "runs": 5,
-          "p50Median": 471,
-          "p50Iqr": 233,
-          "p95Median": 579,
-          "p95Iqr": 422,
-          "p95Min": 345,
+          "runs": 1,
+          "p50Median": 866,
+          "p50Iqr": 0,
+          "p95Median": 924,
+          "p95Iqr": 0,
+          "p95Min": 924,
           "p95Max": 924
         },
         "writeLatencyMs": {
-          "runs": 5,
-          "p50Median": 2.1,
-          "p50Iqr": 0.7,
-          "p95Median": 2.9,
-          "p95Iqr": 0.9,
+          "runs": 1,
+          "p50Median": 1.2,
+          "p50Iqr": 0.0,
+          "p95Median": 2.1,
+          "p95Iqr": 0.0,
           "p95Min": 2.1,
+          "p95Max": 2.1
+        }
+      }
+    },
+    {
+      "profileId": "storage-fslogix-io",
+      "profileMajorVersion": 1,
+      "vmSku": "Standard_D2as_v6",
+      "osDiskType": "Premium_LRS",
+      "wdotProfile": "avd-ops-reviewed-v1",
+      "joinType": "entra-joined",
+      "workloadClass": "unspecified",
+      "profileStorageSku": "StandardV2_LRS",
+      "recordIds": [
+        "bm-20261226-storage-fslogix-io-d2asv6-stdv2smb"
+      ],
+      "recordCount": 1,
+      "distinctRunCount": 1,
+      "sources": {
+        "lab": 1
+      },
+      "maturity": "pilot",
+      "predicateVerdicts": [],
+      "metrics": {
+        "readIops": {
+          "runs": 1,
+          "p50Median": 563,
+          "p50Iqr": 0,
+          "p95Median": 595,
+          "p95Iqr": 0,
+          "p95Min": 595,
+          "p95Max": 595
+        },
+        "readLatencyMs": {
+          "runs": 1,
+          "p50Median": 1.8,
+          "p50Iqr": 0.0,
+          "p95Median": 2.6,
+          "p95Iqr": 0.0,
+          "p95Min": 2.6,
+          "p95Max": 2.6
+        },
+        "writeIops": {
+          "runs": 1,
+          "p50Median": 322,
+          "p50Iqr": 0,
+          "p95Median": 345,
+          "p95Iqr": 0,
+          "p95Min": 345,
+          "p95Max": 345
+        },
+        "writeLatencyMs": {
+          "runs": 1,
+          "p50Median": 3.1,
+          "p50Iqr": 0.0,
+          "p95Median": 5.0,
+          "p95Iqr": 0.0,
+          "p95Min": 5.0,
           "p95Max": 5.0
+        }
+      }
+    },
+    {
+      "profileId": "storage-fslogix-io",
+      "profileMajorVersion": 1,
+      "vmSku": "Standard_D2as_v6",
+      "osDiskType": "Premium_LRS",
+      "wdotProfile": "avd-ops-reviewed-v1",
+      "joinType": "entra-joined",
+      "workloadClass": "unspecified",
+      "profileStorageSku": "none",
+      "recordIds": [
+        "bm-20261226-storage-fslogix-io-d2asv6",
+        "bm-20261226-storage-fslogix-io-d2asv6-run2"
+      ],
+      "recordCount": 2,
+      "distinctRunCount": 2,
+      "sources": {
+        "lab": 2
+      },
+      "maturity": "pilot",
+      "predicateVerdicts": [],
+      "metrics": {
+        "readIops": {
+          "runs": 2,
+          "p50Median": 5423,
+          "p50Iqr": 1383,
+          "p95Median": 6778,
+          "p95Iqr": 630,
+          "p95Min": 6148,
+          "p95Max": 7408
+        },
+        "readLatencyMs": {
+          "runs": 2,
+          "p50Median": 0.2,
+          "p50Iqr": 0.1,
+          "p95Median": 0.4,
+          "p95Iqr": 0.2,
+          "p95Min": 0.2,
+          "p95Max": 0.5
+        },
+        "writeIops": {
+          "runs": 2,
+          "p50Median": 575,
+          "p50Iqr": 104,
+          "p95Median": 733,
+          "p95Iqr": 154,
+          "p95Min": 579,
+          "p95Max": 887
+        },
+        "writeLatencyMs": {
+          "runs": 2,
+          "p50Median": 1.8,
+          "p50Iqr": 0.3,
+          "p95Median": 2.6,
+          "p95Iqr": 0.3,
+          "p95Min": 2.4,
+          "p95Max": 2.9
         }
       }
     }
