@@ -141,6 +141,7 @@ jobs:
             --curr-drift-state "$RUNNER_TEMP/in/pin-drift-state.json" \
             --prior-baseline "$RUNNER_TEMP/in/prior-baseline.json" \
             --allowlist scripts/pin-health-allowlist.json \
+            --index index.json \
             --hygiene-md "$RUNNER_TEMP/in/hygiene.md" \
             --run-url "$RUN_URL" \
             --out-transitions "$RUNNER_TEMP/out/transitions.json" \
@@ -333,6 +334,7 @@ jobs:
             --curr-drift-state in/pin-drift-state.json \
             --prior-baseline in/prior-baseline.json \
             --allowlist scripts/pin-health-allowlist.json \
+            --index index.json \
             --out-transitions out/transitions.json \
             --out-report out/report.md
           python3 scripts/diff_pin_transitions.py finalize-state \

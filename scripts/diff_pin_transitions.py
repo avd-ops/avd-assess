@@ -338,6 +338,7 @@ def compute_transitions(
     prior_baseline: dict | None,
     allowlist_map: dict[str, dict] | None,
     hygiene_doc: dict | None = None,
+    deprecated_ref_ids: set[str] | frozenset[str] | None = None,
 ) -> dict:
     """Compute the 22-bucket transition report, watchdog verdict, and deterministic findingsSha256."""
     _ = (pin_status_doc, hygiene_doc)
@@ -398,7 +399,10 @@ def compute_transitions(
     curr_refs = curr_drift_state.get("references") or {}
     prior_refs = (prior_ds or {}).get("references") or {}
 
+    deprecated_ids = set(deprecated_ref_ids or ())
     for rid in sorted(curr_refs.keys()):
+        if rid in deprecated_ids:
+            continue
         curr_ref = curr_refs[rid]
         curr_status = curr_ref.get("status")
         prior_ref = prior_refs.get(rid)
@@ -965,15 +969,36 @@ def _load_allowlist_map(allowlist_path: str | None, curr_checked_at_utc: str) ->
     return active_map
 
 
+def _load_deprecated_ref_ids(index_path: str | None) -> set[str]:
+    if not index_path:
+        return set()
+    doc = json.loads(Path(index_path).read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or not isinstance(doc.get("references"), list):
+        raise TypeError("index JSON must contain a top-level 'references' array")
+    return {
+        str(r["id"])
+        for r in doc["references"]
+        if isinstance(r, dict) and r.get("deprecated") and isinstance(r.get("id"), str)
+    }
+
+
 def _cmd_compute(args) -> int:
     drift_doc = json.loads(Path(args.drift_json).read_text(encoding="utf-8"))
     pin_status_doc = json.loads(Path(args.pin_status).read_text(encoding="utf-8"))
     curr_ds = json.loads(Path(args.curr_drift_state).read_text(encoding="utf-8"))
     prior_baseline = json.loads(Path(args.prior_baseline).read_text(encoding="utf-8")) if args.prior_baseline else None
     allowlist_map = _load_allowlist_map(args.allowlist, curr_ds["checkedAtUtc"])
+    deprecated_ref_ids = _load_deprecated_ref_ids(args.index)
     hygiene_md = Path(args.hygiene_md).read_text(encoding="utf-8") if args.hygiene_md else ""
 
-    transitions_doc = compute_transitions(drift_doc, pin_status_doc, curr_ds, prior_baseline, allowlist_map)
+    transitions_doc = compute_transitions(
+        drift_doc,
+        pin_status_doc,
+        curr_ds,
+        prior_baseline,
+        allowlist_map,
+        deprecated_ref_ids=deprecated_ref_ids,
+    )
     report_md = render_drift_report(drift_doc, transitions_doc, hygiene_md=hygiene_md, run_url=args.run_url)
 
     out_t = Path(args.out_transitions)
@@ -1209,6 +1234,7 @@ def main(argv=None):
     p_cmp.add_argument("--curr-drift-state", required=True)
     p_cmp.add_argument("--prior-baseline", default="")
     p_cmp.add_argument("--allowlist", default="")
+    p_cmp.add_argument("--index", default="")
     p_cmp.add_argument("--hygiene-md", default="")
     p_cmp.add_argument("--run-url", default="")
     p_cmp.add_argument("--out-transitions", required=True)
