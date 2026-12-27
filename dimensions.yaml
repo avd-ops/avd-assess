@@ -2499,12 +2499,14 @@ dimensions:
     home:
       decision: proposed:governance.tags
       facts:
-        - proposed:c11.governance.requiredTagKeysChecked
-        - proposed:c11.governance.resourcesMissingRequiredTags
-        - proposed:c11.governance.resourcesTotalForTagging
-        - proposed:c11.governance.tagCompliancePercent
+        - c11.governance.requiredTagKeysChecked
+        - c11.governance.resourcesMissingRequiredTags
+        - c11.governance.resourcesTotalForTagging
+        - c11.governance.tagCompliancePercent
       intake:
         - proposed:intake.resourceGroupStrategy
+      checks:
+        - asm-required-tags-present
     baseline:
       standing: guidance
       claims: [ref:avd-tagging#tag-host-pools-first, ref:avd-tagging#tags-only-direct, ref:policy-built-ins#tag-definitions, ref:caf-resource-abbreviations#avd-abbreviations, ref:review-checklists-avd#E01.07]
