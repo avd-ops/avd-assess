@@ -1386,6 +1386,144 @@ _p1b_expect(
     f"compute_transitions must not apply licenseAcknowledged when outer reviewed is expired: {tr_exp_outer['transitions']}",
 )
 
+# 7.9 Deprecated references stay tracked in state but are skipped from human drift transitions.
+dep_ids = {"caf-avd-assess", "caf-avd-bcdr", "caf-avd-resolved"}
+dep_prior_ds = {
+    "schema": "avd-assess-pin-drift-state/v1",
+    "checkedAtUtc": "2026-12-20T00:00:00Z",
+    "sourceCommit": c1,
+    "references": {
+        "caf-avd-assess": {
+            "status": "unavailable",
+            "failureCategory": "unavailable_source",
+            "lastKnownStatus": "ok",
+            "consecutiveUnavailableRuns": 1,
+        },
+        "caf-avd-bcdr": {
+            "status": "drifted",
+            "lastKnownStatus": "drifted",
+            "firstDriftedUtc": "2026-12-13T00:00:00Z",
+            "liveDigest": "a" * 64,
+        },
+        "caf-avd-resolved": {
+            "status": "drifted",
+            "lastKnownStatus": "drifted",
+            "firstDriftedUtc": "2026-12-13T00:00:00Z",
+            "liveDigest": "b" * 64,
+        },
+    },
+    "repositories": {},
+    "unpinnedChecklistIds": [],
+    "landingZoneParamsDigest": "0" * 64,
+    "repoHealthCoverageRatio": 1.0,
+    "consecutiveLowCoverageRuns": 0,
+    "lastPostedFindingsSha256": None,
+}
+dep_curr_ds = {
+    "schema": "avd-assess-pin-drift-state/v1",
+    "checkedAtUtc": "2026-12-27T00:00:00Z",
+    "sourceCommit": c1,
+    "references": {
+        "caf-avd-assess": {
+            "status": "unavailable",
+            "failureCategory": "unavailable_source",
+            "lastKnownStatus": "ok",
+            "consecutiveUnavailableRuns": 2,
+        },
+        "caf-avd-bcdr": {
+            "status": "drifted",
+            "lastKnownStatus": "drifted",
+            "firstDriftedUtc": "2026-12-13T00:00:00Z",
+            "liveDigest": "a" * 64,
+        },
+        "caf-avd-resolved": {
+            "status": "ok",
+            "lastKnownStatus": "ok",
+        },
+        "caf-avd-new": {
+            "status": "unavailable",
+            "failureCategory": "unavailable_source",
+            "lastKnownStatus": "ok",
+            "consecutiveUnavailableRuns": 1,
+        },
+        "active-ref": {
+            "status": "drifted",
+            "lastKnownStatus": "drifted",
+            "liveDigest": "c" * 64,
+        },
+    },
+    "repositories": {},
+    "unpinnedChecklistIds": [],
+    "landingZoneParamsDigest": "0" * 64,
+    "repoHealthCoverageRatio": 1.0,
+    "consecutiveLowCoverageRuns": 0,
+    "lastPostedFindingsSha256": None,
+}
+dep_drift = {
+    "schema": "avd-assess-pin-drift/v1",
+    "itemsCount": 1,
+    "uncheckedCount": 0,
+    "learnDrift": [],
+    "githubDrift": [],
+    "landingZoneDrift": {"newParams": [], "removedParams": []},
+    "checklistDrift": {"unpinnedIds": []},
+    "unarchived": [],
+    "refFailures": [],
+    "auxFailures": [],
+    "githubRepoHealth": {"totalReferencedRepos": 0, "checkedRepos": 0, "coverageRatio": 1.0, "circuitBreakerTripped": False, "repositories": {}},
+}
+dep_ps = {"schema": "avd-assess-pin-status/v1", "sourceCommit": c1, "eligibleRefCount": 0, "references": {}}
+dep_pb = {"schema": "avd-assess-prior-baseline/v1", "baselineStatus": "ok", "baselineReason": "none", "pinDriftState": dep_prior_ds}
+tr_dep = diff_pin_transitions.compute_transitions(
+    dep_drift, dep_ps, dep_curr_ds, dep_pb, {}, deprecated_ref_ids=dep_ids | {"caf-avd-new"}
+)
+_p1b_expect(
+    [i["target"] for i in tr_dep["transitions"]["newlyDrifted"]] == ["active-ref"]
+    and not tr_dep["transitions"]["standingDrifted"]
+    and not tr_dep["transitions"]["transientUnavailable"]
+    and not tr_dep["transitions"]["newlyUnavailable"]
+    and not tr_dep["transitions"]["resolved"],
+    f"deprecated refs must be excluded from transition buckets while active refs remain: {tr_dep['transitions']}",
+)
+with tempfile.TemporaryDirectory() as tmp:
+    tdir = Path(tmp)
+    (tdir / "drift.json").write_text(json.dumps(dep_drift), encoding="utf-8")
+    (tdir / "ps.json").write_text(json.dumps(dep_ps), encoding="utf-8")
+    (tdir / "ds.json").write_text(json.dumps(dep_curr_ds), encoding="utf-8")
+    (tdir / "pb.json").write_text(json.dumps(dep_pb), encoding="utf-8")
+    (tdir / "index.json").write_text(
+        json.dumps({
+            "references": [
+                {"id": "caf-avd-assess", "deprecated": {"since": "2.2.0", "replacedBy": None}},
+                {"id": "caf-avd-bcdr", "deprecated": {"since": "2.2.0", "replacedBy": None}},
+                {"id": "caf-avd-resolved", "deprecated": {"since": "2.2.0", "replacedBy": None}},
+                {"id": "caf-avd-new", "deprecated": {"since": "2.2.0", "replacedBy": None}},
+                {"id": "active-ref"},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    rc_dep = diff_pin_transitions.main([
+        "compute",
+        "--drift-json", str(tdir / "drift.json"),
+        "--pin-status", str(tdir / "ps.json"),
+        "--curr-drift-state", str(tdir / "ds.json"),
+        "--prior-baseline", str(tdir / "pb.json"),
+        "--index", str(tdir / "index.json"),
+        "--out-transitions", str(tdir / "tr.json"),
+        "--out-report", str(tdir / "rep.md"),
+    ])
+    tr_cli = json.loads((tdir / "tr.json").read_text(encoding="utf-8"))
+    _p1b_expect(
+        rc_dep == 0
+        and [i["target"] for i in tr_cli["transitions"]["newlyDrifted"]] == ["active-ref"]
+        and not tr_cli["transitions"]["standingDrifted"]
+        and not tr_cli["transitions"]["transientUnavailable"]
+        and not tr_cli["transitions"]["newlyUnavailable"]
+        and not tr_cli["transitions"]["resolved"],
+        f"CLI --index must filter deprecated refs from transitions, rc={rc_dep}, transitions={tr_cli['transitions']}",
+    )
+
 if p1b_errors:
     print("\n".join(p1b_errors))
     print(f"RESULT FAIL ({len(p1b_errors)} errors)")

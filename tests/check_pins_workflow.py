@@ -133,6 +133,7 @@ expect(
 )
 for cmd_tok in (
     "scripts/diff_pin_transitions.py compute",
+    "--index index.json",
     "scripts/diff_pin_transitions.py cleanup-orphan-branch",
     "scripts/propose_expand.py",
     "scripts/check_all.py",
@@ -171,6 +172,7 @@ at_dl_receipt = next(
 expect(at_dl_receipt.get("continue-on-error") is True, "attest-pin-status comment-receipt download must have continue-on-error: true")
 at_runs = "\n".join(str(s.get("run") or "") for s in at_steps)
 expect("scripts/diff_pin_transitions.py finalize-state" in at_runs, "attest-pin-status must call diff_pin_transitions.py finalize-state")
+expect("--index index.json" in at_runs, "attest-pin-status compute call must pass --index index.json")
 attest_subjects = {
     (s.get("with") or {}).get("subject-path")
     for s in at_steps
