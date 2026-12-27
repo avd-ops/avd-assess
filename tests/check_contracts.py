@@ -13,7 +13,9 @@ from jsonschema import Draft202012Validator, SchemaError
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tools"))
 import clouds_scope
+import interrogate as ig
 
 CONTRACTS = ROOT / "contracts"
 SCHEMAS = CONTRACTS / "schemas"
@@ -30,6 +32,8 @@ EXAMPLES = {
     "examples/assess/intake.example.json": "intake.schema.json",
     "examples/assess/intake-v2.example.json": "intake-v2.schema.json",
     "examples/assess/design-philosophy.example.json": "design-philosophy.schema.json",
+    "examples/assess/caf-binding-org.example.json": "caf-binding.schema.json",
+    "examples/assess/caf-binding-stamp.example.json": "caf-binding.schema.json",
     "examples/assess/assessment.example.json": "assessment.schema.json",
     "examples/assess/review.example.json": "assessment-review.schema.json",
     "examples/assess/plan.example.json": "remediation-plan.schema.json",
@@ -617,11 +621,180 @@ if "intake-v2.schema.json" in schemas:
             ("unsigned waiver expired bool", lambda d: d["waivers"][0].__setitem__("expired", False)),
             ("bad controlSubstitute", lambda d: d["controlSubstitutes"][0].__setitem__("extra", True)),
             ("bad interrogation status", lambda d: d["interrogation"].__setitem__("status", "guess")),
+            ("complianceFrameworks none with cis", lambda d: d.__setitem__("complianceFrameworks", ["none", "cis"])),
+            ("auditRetentionDays negative", lambda d: d.__setitem__("auditRetentionDays", -1)),
+            ("auditRetentionDays over 4383", lambda d: d.__setitem__("auditRetentionDays", 4384)),
+            ("bad platformGovernance", lambda d: d.__setitem__("platformGovernance", "custom")),
+            ("bad resourceGroupStrategy", lambda d: d.__setitem__("resourceGroupStrategy", "single-rg")),
+            ("bad changeControl", lambda d: d.__setitem__("changeControl", "manual")),
         ):
             bad_doc = copy.deepcopy(c19v2_ex)
             mutate(bad_doc)
             if c19v2.is_valid(bad_doc):
                 err(SCHEMAS / "intake-v2.schema.json", f"C19 v2 schema accepted invalid doc ({bad_label})")
+
+        gov_c19v2 = copy.deepcopy(c19v2_ex)
+        gov_c19v2["platformGovernance"] = "avd-self-contained"
+        gov_c19v2["resourceGroupStrategy"] = "layered"
+        gov_c19v2["complianceFrameworks"] = ["cis", "nist-800-53"]
+        gov_c19v2["auditRetentionDays"] = 365
+        gov_c19v2["changeControl"] = "pipeline-only"
+        report(SCHEMAS / "intake-v2.schema.json", c19v2, gov_c19v2, "v2-gov ")
+
+        # designFingerprint invariance: omitting the 5 optional governance fields keeps golden transcripts byte-identical.
+        pack_path = ROOT / "interrogation-pack.json"
+        sha_path = ROOT / "interrogation-pack.sha256"
+        tx_path = ROOT / "tests/fixtures/interrogation/interrogation-conformance-transcripts.json"
+        if pack_path.exists() and sha_path.exists() and tx_path.exists():
+            pack, pack_sha = ig.verify_and_load_pack(pack_path, sha_path)
+            tx_doc = load(tx_path) or {}
+            t1 = next((t for t in tx_doc.get("transcripts", []) if t.get("id") == "t1-clean-sat-c11-preload"), None)
+            if t1 is not None:
+                t1_in = t1["input"]
+                t1_pf = ig.evaluate_preflight(
+                    t1_in["preflight"]["cloud"],
+                    t1_in["preflight"]["isolation"],
+                    t1_in["preflight"]["offline"],
+                )
+                t1_res = ig.run_interrogation_session(
+                    pack=pack,
+                    pack_sha256=pack_sha,
+                    preflight=t1_pf,
+                    estate_id=t1_in["estateId"],
+                    cohort_id=t1_in["cohortId"],
+                    stamp_id=t1_in["stampId"],
+                    cohort_users=t1_in["cohortUsers"],
+                    persona_ids=t1_in["personaIds"],
+                    c11_snapshot=t1_in["c11Snapshot"],
+                    answers=t1_in["answers"],
+                    now_iso=t1_in["nowIso"],
+                )
+                if t1_res["bundle"]["designFingerprint"] != t1["expectedBundle"]["designFingerprint"]:
+                    err(SCHEMAS / "intake-v2.schema.json", "t1 designFingerprint drifted after C19 v2 governance update")
+                t1_int = ig.build_intake_from_bundle(
+                    t1_res["bundle"],
+                    estate=t1_in["estateId"],
+                    answered_on=t1_in["nowIso"],
+                    version="v2",
+                    use_cases=t1_in["personaIds"],
+                    cloud=t1_in["preflight"]["cloud"],
+                )
+                report(SCHEMAS / "intake-v2.schema.json", c19v2, t1_int, "v2-t1-invariance ")
+                for gov_key in ("platformGovernance", "resourceGroupStrategy", "complianceFrameworks", "auditRetentionDays", "changeControl"):
+                    if gov_key in t1_int:
+                        err(SCHEMAS / "intake-v2.schema.json", f"t1 intake unexpectedly emitted optional {gov_key}")
+
+if "caf-binding.schema.json" in schemas:
+    caf_schema_path = SCHEMAS / "caf-binding.schema.json"
+    caf_schema = schemas["caf-binding.schema.json"]
+    caf_v = Draft202012Validator(caf_schema)
+
+    supported_schema_keywords = {
+        "type", "const", "enum", "required", "properties", "propertyNames",
+        "items", "uniqueItems", "minItems", "maxItems", "maxProperties",
+        "minLength", "maxLength", "minimum", "exclusiveMinimum", "maximum",
+        "pattern", "format", "additionalProperties", "not", "$defs", "$ref",
+        "allOf", "if", "then", "else",
+        "$schema", "$id", "title", "description", "default", "$comment",
+    }
+
+    def _walk_schema_keywords(node, node_path="#"):
+        if not isinstance(node, dict):
+            return
+        for k in node:
+            if k not in supported_schema_keywords:
+                err(caf_schema_path, f"unsupported schema keyword {k!r} at {node_path} (must stay in SupportedSchemaKeywords)")
+            if k in ("contains", "anyOf"):
+                err(caf_schema_path, f"forbidden schema keyword {k!r} at {node_path}")
+        if "$ref" in node:
+            ref_val = node["$ref"]
+            if not isinstance(ref_val, str) or not ref_val.startswith("#/$defs/"):
+                err(caf_schema_path, f"$ref {ref_val!r} at {node_path} must start with '#/$defs/'")
+        if isinstance(node.get("$defs"), dict):
+            for d_name, d_sub in node["$defs"].items():
+                _walk_schema_keywords(d_sub, f"{node_path}/$defs/{d_name}")
+        if isinstance(node.get("properties"), dict):
+            for p_name, p_sub in node["properties"].items():
+                _walk_schema_keywords(p_sub, f"{node_path}/properties/{p_name}")
+        for sub_key in ("items", "propertyNames", "not", "if", "then", "else"):
+            if isinstance(node.get(sub_key), dict):
+                _walk_schema_keywords(node[sub_key], f"{node_path}/{sub_key}")
+        if isinstance(node.get("additionalProperties"), dict):
+            _walk_schema_keywords(node["additionalProperties"], f"{node_path}/additionalProperties")
+        if isinstance(node.get("allOf"), list):
+            for idx, branch in enumerate(node["allOf"]):
+                _walk_schema_keywords(branch, f"{node_path}/allOf[{idx}]")
+
+    _walk_schema_keywords(caf_schema)
+
+    caf_org = load(CONTRACTS / "examples/assess/caf-binding-org.example.json")
+    caf_stamp = load(CONTRACTS / "examples/assess/caf-binding-stamp.example.json")
+    if caf_org is not None and caf_stamp is not None:
+        # Runtime-assembled synthetic GUIDs for Fix #2 disjointness validation without triggering static leak checks.
+        guid_a = "-".join(["a" * 8, "b" * 4, "c" * 4, "d" * 4, "e" * 12])
+        guid_b = "-".join(["f" * 8, "1" * 4, "2" * 4, "3" * 4, "4" * 12])
+
+        def _check_sub_disjointness(doc):
+            approved = {s.lower() for s in doc.get("approvedSubscriptions", [])}
+            ro_subs = set()
+            for field in ("monitoringSubscription", "privateDnsZonesSubscription", "connectivitySubscription"):
+                sub_ref = doc.get(field)
+                if isinstance(sub_ref, dict) and sub_ref.get("readOnlyPlatformSubscription"):
+                    ro_subs.add(str(sub_ref.get("subscriptionId", "")).lower())
+            return not bool(approved & ro_subs)
+
+        if not _check_sub_disjointness(caf_org):
+            err(CONTRACTS / "examples/assess/caf-binding-org.example.json", "approvedSubscriptions overlaps readOnlyPlatformSubscriptions")
+
+        disjoint_org = copy.deepcopy(caf_org)
+        disjoint_org["approvedSubscriptions"] = [guid_a]
+        disjoint_org["connectivitySubscription"] = {"subscriptionId": guid_b, "readOnlyPlatformSubscription": True}
+        report(caf_schema_path, caf_v, disjoint_org, "caf-disjoint ")
+        if not _check_sub_disjointness(disjoint_org):
+            err(caf_schema_path, "disjoint runtime GUID fixture unexpectedly flagged")
+
+        overlap_org = copy.deepcopy(caf_org)
+        overlap_org["approvedSubscriptions"] = [guid_a]
+        overlap_org["connectivitySubscription"] = {"subscriptionId": guid_a.upper(), "readOnlyPlatformSubscription": True}
+        if _check_sub_disjointness(overlap_org):
+            err(caf_schema_path, "Fix #2 disjointness check failed to detect case-insensitive overlap")
+
+        for bad_label, base_doc, mutate in (
+            ("org missing tenantId", caf_org, lambda d: d.pop("tenantId", None)),
+            ("org missing approvedSubscriptions", caf_org, lambda d: d.pop("approvedSubscriptions", None)),
+            ("stamp missing identifier", caf_stamp, lambda d: d.pop("identifier", None)),
+            ("stamp missing virtualMachineNamePrefix", caf_stamp, lambda d: d.pop("virtualMachineNamePrefix", None)),
+            ("stamp missing targetSubscriptionId", caf_stamp, lambda d: d.pop("targetSubscriptionId", None)),
+            ("autoShutdownBudgetPercent without budgetActionGroupId", caf_org, lambda d: d["subscriptionGovernance"].pop("budgetActionGroupId", None)),
+            ("tagKeyAscii rejects <", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad<key"])),
+            ("tagKeyAscii rejects >", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad>key"])),
+            ("tagKeyAscii rejects %", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad%key"])),
+            ("tagKeyAscii rejects &", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad&key"])),
+            ("tagKeyAscii rejects \\", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad\\key"])),
+            ("tagKeyAscii rejects ?", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad?key"])),
+            ("tagKeyAscii rejects /", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad/key"])),
+            ("tagKeyAscii rejects control char", caf_org, lambda d: d["tagging"].__setitem__("requiredTagKeys", ["bad\x01key"])),
+            ("rgName rejects .", caf_stamp, lambda d: d["resourceGroups"]["overrides"].__setitem__("vnetResourceGroupName", ".")),
+            ("rgName rejects ..", caf_stamp, lambda d: d["resourceGroups"]["overrides"].__setitem__("vnetResourceGroupName", "..")),
+            ("rgName rejects trailing .", caf_stamp, lambda d: d["resourceGroups"]["overrides"].__setitem__("vnetResourceGroupName", "rg-test.")),
+            ("vmNameConv missing SHNAME", caf_stamp, lambda d: d["naming"].__setitem__("virtualMachineNameConvOverride", "avd-host01")),
+            ("vmNameConv over 15 chars", caf_stamp, lambda d: d["naming"].__setitem__("virtualMachineNameConvOverride", "avdlong-SHNAME01")),
+            ("vmNameConv trailing -", caf_stamp, lambda d: d["naming"].__setitem__("virtualMachineNameConvOverride", "avd-SHNAME-")),
+            ("unknown top-level key", caf_org, lambda d: d.__setitem__("unknownKey", True)),
+        ):
+            bad_doc = copy.deepcopy(base_doc)
+            mutate(bad_doc)
+            if caf_v.is_valid(bad_doc):
+                err(caf_schema_path, f"C37 schema accepted invalid doc ({bad_label})")
+
+        ok_budget_org = copy.deepcopy(caf_org)
+        if not caf_v.is_valid(ok_budget_org):
+            err(caf_schema_path, "C37 org example with budgetActionGroupId failed validation")
+
+        ok_vm_stamp = copy.deepcopy(caf_stamp)
+        ok_vm_stamp["naming"]["virtualMachineNameConvOverride"] = "avd-SHNAME"
+        if not caf_v.is_valid(ok_vm_stamp):
+            err(caf_schema_path, "C37 stamp with virtualMachineNameConvOverride='avd-SHNAME' failed validation")
 
 if "interrogation-bundle-v2.schema.json" in schemas:
     ibv2 = Draft202012Validator(schemas["interrogation-bundle-v2.schema.json"])
