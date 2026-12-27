@@ -47,13 +47,19 @@ Every control in the AVD security baseline (`ref:mcsb-avd-baseline`) now has a c
 
 ## Proposed intake questions
 
-Three answers (one a list), registered as `specified` C19 facts; the intake schema changes once, at the end of the pillar batch (gaps/intake.md).
+Three answers (one a list), registered as `specified` C19 facts, are now added to `C19` (`avd-intake/v2`), alongside two optional CAF governance boundary facts (`intake.platformGovernance` and `intake.resourceGroupStrategy`); `avd-intake/v1` remains unchanged:
 
 | Fact | Question | Values |
 |---|---|---|
-| `intake.complianceFrameworks` | Which compliance frameworks apply? | a list of `cis`, `iso-27001`, `nist-800-53`, `nist-800-171`, `pci-dss`, `hipaa`, `soc2`, `fedramp`, `other`, or `none` alone |
-| `intake.auditRetentionDays` | How long must audit logs be kept, in days? | an integer from 0 to 4383 (12 years, the longest a workspace keeps it, `ref:activity-log#workspace-retention-12-years`) |
-| `intake.changeControl` | How are changes to the estate made? | `pipeline-only`, `ticketed`, `ad-hoc`, `unknown` |
+| `intake.complianceFrameworks` | Which compliance frameworks apply? (added to `avd-intake/v2`) | a list of `cis`, `iso-27001`, `nist-800-53`, `nist-800-171`, `pci-dss`, `hipaa`, `soc2`, `fedramp`, `other`, or `none` alone |
+| `intake.auditRetentionDays` | How long must audit logs be kept, in days? (added to `avd-intake/v2`) | an integer from 0 to 4383 (12 years, the longest a workspace keeps it, `ref:activity-log#workspace-retention-12-years`) |
+| `intake.changeControl` | How are changes to the estate made? (added to `avd-intake/v2`) | `pipeline-only`, `ticketed`, `ad-hoc`, `unknown` |
+| `intake.platformGovernance` | Who owns platform policy, activity log export, and budgets? (optional on `avd-intake/v2`) | `platform-managed-alz`, `avd-self-contained`, `undecided` |
+| `intake.resourceGroupStrategy` | Intended resource group topology? (optional on `avd-intake/v2`) | `layered`, `consolidated`, `existing-precreated`, `undecided` |
+
+## Required tag presence (`asm-required-tags-present`)
+
+Post-deploy tag verification reads local-only `C37` (`avd-caf-binding/v1`) `tagging.requiredTagKeys` and checks direct resource tags (`ref:avd-tagging#tags-only-direct`) case-insensitively (`OrdinalIgnoreCase`, matching ARM tag-key semantics; empty or whitespace-only values count as missing). Public `C11` and `C21` exports emit presence-only integer counts and compliance percentage (`c11.governance.requiredTagKeysChecked`, `c11.governance.resourcesMissingRequiredTags`, `c11.governance.resourcesTotalForTagging`, `c11.governance.tagCompliancePercent`) and never export tag key names, tag values, or `C37` fields.
 
 ## Change control
 

@@ -2457,13 +2457,14 @@ dimensions:
     pillar: governance
     title: Azure Policy guardrails
     decides: Which Azure Policy assignments guard the AVD subscriptions, and whether they enforce or only audit.
-    home: {decision: proposed:governance.policy, facts: [c11.policy.assignments, c11.policy.doNotEnforce], checks: [asm-policy-guardrails-assigned, asm-policy-enforced]}
+    home: {decision: proposed:governance.policy, facts: [c11.policy.assignments, c11.policy.doNotEnforce], intake: [proposed:intake.platformGovernance], checks: [asm-policy-guardrails-assigned, asm-policy-enforced]}
     baseline:
       standing: guidance
       claims: [ref:mcsb-avd-baseline#AM-2, ref:policy-built-ins#avd-private-access, ref:policy-built-ins#allowed-locations, ref:policy-assignment-structure#do-not-enforce, ref:policy-assignment-structure#do-not-enforce-for-testing, gap:governance-scope]
       says: Audit and enforce the service's configuration with Azure Policy; DoNotEnforce is for trying an assignment, not for keeping it. No source lists a minimum set for AVD.
     measure: fact
     landingZone: [enablePolicyGuardrails, deploySubscriptionSettings]
+    note: intake.platformGovernance (optional on avd-intake/v2) records whether policy guardrails, activity log export, and budgets are platform-managed ALZ or AVD-self-contained.
   - id: governance.locations
     area: governance
     pillar: governance
@@ -2495,14 +2496,22 @@ dimensions:
     pillar: governance
     title: Tagging and naming
     decides: The tags every AVD resource carries and the naming convention, and whether policy keeps them.
-    home: {decision: proposed:governance.tags, facts: []}
+    home:
+      decision: proposed:governance.tags
+      facts:
+        - proposed:c11.governance.requiredTagKeysChecked
+        - proposed:c11.governance.resourcesMissingRequiredTags
+        - proposed:c11.governance.resourcesTotalForTagging
+        - proposed:c11.governance.tagCompliancePercent
+      intake:
+        - proposed:intake.resourceGroupStrategy
     baseline:
       standing: guidance
       claims: [ref:avd-tagging#tag-host-pools-first, ref:avd-tagging#tags-only-direct, ref:policy-built-ins#tag-definitions, ref:caf-resource-abbreviations#avd-abbreviations, ref:review-checklists-avd#E01.07]
       says: Tag host pools first, inherit tags by policy where resources lack them, and use the published abbreviations for AVD objects.
     measure: rebuild
     landingZone: [tags]
-    note: Cost allocation by tag is the finops pillar's cost.budget row.
+    note: Local-only C37 (avd-caf-binding/v1) defines org/stamp naming, requiredTagKeys, standardTags, customTags, and resourceGroups.strategy (aligned with intake.resourceGroupStrategy). Post-deploy check asm-required-tags-present verifies direct resource tags case-insensitively and exports presence-only counts without tag keys or values. Cost allocation by tag is the finops pillar's cost.budget row.
   - id: governance.audit-logging
     area: governance
     pillar: governance
