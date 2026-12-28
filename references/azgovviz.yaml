@@ -1,0 +1,13 @@
+id: azgovviz
+title: Azure Governance Visualizer (AzGovViz)
+url: https://github.com/Azure/Azure-Governance-Visualizer
+pin: https://github.com/Azure/Azure-Governance-Visualizer/tree/f7159f27a9851235da23ae2ca88028e575b7e247
+read: 2026-12-27
+license: MIT
+areas: [collection, assessment]
+pillars: [governance]
+notes: Prior art and interop target for tenant-wide Management Group, Azure Policy, and RBAC hierarchy mapping so AVD collectors avoid reinventing tenant governance graphs.
+claims:
+  - id: tenant-governance-hierarchy
+    says: Iterates from the root or target Management Group through subscriptions, resource groups, and resources via ARM and Microsoft Graph to export HTML, CSV, Markdown, and JSON reports of Azure Policy and RBAC assignments.
+    kind: prior

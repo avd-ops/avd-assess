@@ -1,0 +1,16 @@
+id: azure-resiliency-agent
+title: Azure Resiliency Agent
+url: https://github.com/Azure/azure-resiliency-agent
+pin: https://github.com/Azure/azure-resiliency-agent/tree/b6290b4886fc0adaa55526cbb80d1572b5631012
+read: 2026-12-27
+license: MIT
+areas: [assessment]
+pillars: [reliability]
+notes: Agent Plugins 1.0 reference pairing GitHub Copilot skills with Azure MCP tools for resiliency assessment and IaC review.
+claims:
+  - id: agent-plugins-v1-pattern
+    says: Packages a GitHub Copilot plugin in Agent Plugins 1.0 format connecting repository context and Copilot CLI or VS Code workflows to hosted Azure Resiliency tools via Azure MCP.
+    kind: prior
+  - id: public-cloud-scope
+    says: Supports Azure public cloud on the read date for zonal posture inspection, IaC review, backup readiness, and zone-down drill workflows.
+    kind: prior

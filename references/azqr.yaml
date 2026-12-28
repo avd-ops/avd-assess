@@ -1,0 +1,19 @@
+id: azqr
+title: Azure Quick Review (azqr)
+url: https://github.com/Azure/azqr
+pin: https://github.com/Azure/azqr/tree/5e096d0e95da9dd58d6d437801957e7821c364d2
+read: 2026-12-27
+license: MIT
+areas: [collection, assessment]
+pillars: [reliability, security-posture, governance]
+notes: Active CLI scanner evaluating Azure Resource Graph recommendations alongside vendored APRL queries; prior art and interop target alongside ARI and WARA.
+claims:
+  - id: avd-scanner-registration
+    says: Registers vdpool (host pools, scaling plans, workspaces) and avd (Specialized.Workload/AVD) resource scanners in its scanner registry.
+    kind: published
+  - id: vendored-aprl-and-graph-scanner
+    says: Vendors APRL Resource Graph recommendations locally under internal/graph/aprl and executes native azqr Resource Graph queries alongside them.
+    kind: published
+  - id: arg-subscription-batching
+    says: Batches Azure Resource Graph queries across subscription maps in fixed chunks of 300 subscriptions, so single-query cross-subscription checks are not globally atomic above 300 subscriptions.
+    kind: prior
