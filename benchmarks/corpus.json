@@ -88,10 +88,10 @@
           "statistic": "p95"
         }
       ],
-      "recordCount": 0,
-      "distinctRunCount": 0,
+      "recordCount": 1,
+      "distinctRunCount": 1,
       "estateCount": 0,
-      "maturity": "untested"
+      "maturity": "pilot"
     },
     {
       "id": "rpa-ui-responsiveness",
@@ -376,6 +376,75 @@
           "p95Iqr": 9.8,
           "p95Min": 4.9,
           "p95Max": 24.6
+        }
+      }
+    },
+    {
+      "profileId": "multisession-density",
+      "profileMajorVersion": 1,
+      "vmSku": "Standard_D2as_v6",
+      "osDiskType": "Premium_LRS",
+      "wdotProfile": "avd-ops-reviewed-v1",
+      "joinType": "entra-joined",
+      "workloadClass": "light",
+      "profileStorageSku": "unspecified",
+      "recordIds": [
+        "bm-20261228-multisession-density-d2asv6"
+      ],
+      "recordCount": 1,
+      "distinctRunCount": 1,
+      "sources": {
+        "lab": 1
+      },
+      "maturity": "pilot",
+      "predicateVerdicts": [
+        {
+          "predicateId": "cpu.p95.group-ceiling",
+          "claimRef": "ref:perfmon-troubleshooting#cpu-bands",
+          "verdict": "insufficient",
+          "passCount": 0,
+          "runCount": 1,
+          "clopperPearsonLb95": null
+        },
+        {
+          "predicateId": "input-delay.host.p95.group-pass",
+          "claimRef": "ref:avd-insights-use-cases#input-delay-host-100",
+          "verdict": "insufficient",
+          "passCount": 0,
+          "runCount": 1,
+          "clopperPearsonLb95": null
+        }
+      ],
+      "metrics": {
+        "actionLatencyMs": {
+          "runs": 1,
+          "p50Median": 3409.0,
+          "p50Iqr": 0.0,
+          "p95Median": 3655.7,
+          "p95Iqr": 0.0,
+          "p95Min": 3655.7,
+          "p95Max": 3655.7
+        },
+        "inputDelayMs": {
+          "runs": 1,
+          "p50Median": 0.0,
+          "p50Iqr": 0.0,
+          "p95Median": 0.0,
+          "p95Iqr": 0.0,
+          "p95Min": 0.0,
+          "p95Max": 0.0
+        },
+        "stepSuccessRatePct": {
+          "runs": 1,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0
+        },
+        "stepTimeoutRatePct": {
+          "runs": 1,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
         }
       }
     },
@@ -1737,6 +1806,93 @@
           {
             "claim": "ref:avd-deploy-host-pool#premium-ssd-os-disk",
             "observation": "obs:premium-ssd-os-disk-default",
+            "verdict": "extends"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bm-20261228-multisession-density-d2asv6",
+      "date": "2026-12-28",
+      "source": "lab",
+      "tier": "synthetic",
+      "runRecordRef": "avd-benchmark@898207ba55045ddb48d27ff43e1a0787e81a3f82#item77-user-twin-2a",
+      "hasStatisticalDispersion": false,
+      "profile": {
+        "id": "multisession-density",
+        "version": "1.0.0",
+        "workloadClass": "light",
+        "assessCommit": "f8bb90a7852847f1366da1997096773056efa541",
+        "benchmarkCommit": "898207ba55045ddb48d27ff43e1a0787e81a3f82",
+        "predicatesSha256": "93473a90380531bb5762beb4d05ab4db8178bbe08853388d869193e2845a5475",
+        "manifestCommit": "5f630d870c1759727d8d20e44ecc7d0e34e9236c"
+      },
+      "environment": {
+        "vmSku": "Standard_D2as_v6",
+        "vcpu": 2,
+        "memoryGiB": 8.0,
+        "osDiskType": "Premium_LRS",
+        "ephemeralOsDisk": false,
+        "encryptionAtHost": true,
+        "trustedLaunch": true,
+        "osImage": "win11-24h2-avd-m365",
+        "wdotProfile": "avd-ops-reviewed-v1",
+        "defenderCacheMaintained": true,
+        "fslogixExclusions": "full",
+        "joinType": "entra-joined",
+        "intuneEnrolled": true,
+        "profileStorageSku": "none",
+        "profileAuth": "none",
+        "smbChannelEncryption": "AES-128-GCM+AES-256-GCM",
+        "networkEgress": "nat-gateway",
+        "sampleHostsBand": "1-2",
+        "sampleSessionsBand": "1-2",
+        "windowHours": 0.25
+      },
+      "experiment": {
+        "maturity": "pilot",
+        "batchId": "b20261228-0905",
+        "runRecordRef": "avd-benchmark@898207ba55045ddb48d27ff43e1a0787e81a3f82#item77-user-twin-2a",
+        "rawArtifactSha256": "ebe9542fea8fccc7b538f9593e9234204868d2fdc0569d79d2f9cbdc4049da50",
+        "lifecycleAttestation": {
+          "tornDownClean": true,
+          "residualMetersZero": true,
+          "goBatchApproved": true,
+          "tPlus3Reconciled": false
+        }
+      },
+      "metrics": {
+        "actionLatencyMs": {
+          "n": 6,
+          "quantileMethod": "exact-hf7",
+          "censoredCount": 0,
+          "censoredLowerBound": 30000.0,
+          "stepTimeoutSec": 30.0,
+          "p10": 1815.7,
+          "p50": 3409.0,
+          "p90": 3620.8,
+          "p95": 3655.7,
+          "p99": 3683.6,
+          "min": 392.7,
+          "max": 3690.6
+        },
+        "stepSuccessRatePct": 100.0,
+        "stepTimeoutRatePct": 0.0,
+        "inputDelayMs": {
+          "n": 10,
+          "quantileMethod": "exact-hf7",
+          "p50": 0.0,
+          "p90": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        }
+      },
+      "verdict": {
+        "experienceGate": "insufficient",
+        "claims": [
+          {
+            "claim": "ref:session-host-sizing#multisession-vcpu-range",
+            "observation": "obs:sizing-floor-not-measured",
             "verdict": "extends"
           }
         ]
