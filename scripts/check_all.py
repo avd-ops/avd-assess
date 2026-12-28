@@ -17,6 +17,7 @@ CHECKS = [
     ["scripts/build_c36_validators.py", "--check"],
     ["tests/check_c36.py"],
     ["tests/check_dimensions.py"],
+    ["tests/check_azure_policy_avd.py"],
     ["tests/check_baselines.py"],
     ["tests/check_use_cases.py"],
     ["tests/check_tracks.py"],
