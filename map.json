@@ -5977,13 +5977,16 @@
       "home": {
         "decision": "proposed:governance.tags",
         "facts": [
-          "proposed:c11.governance.requiredTagKeysChecked",
-          "proposed:c11.governance.resourcesMissingRequiredTags",
-          "proposed:c11.governance.resourcesTotalForTagging",
-          "proposed:c11.governance.tagCompliancePercent"
+          "c11.governance.requiredTagKeysChecked",
+          "c11.governance.resourcesMissingRequiredTags",
+          "c11.governance.resourcesTotalForTagging",
+          "c11.governance.tagCompliancePercent"
         ],
         "intake": [
           "proposed:intake.resourceGroupStrategy"
+        ],
+        "checks": [
+          "asm-required-tags-present"
         ]
       },
       "baseline": {

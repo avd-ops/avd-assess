@@ -593,6 +593,26 @@ if "current-state-facts.schema.json" in schemas:
         "isolationEdges": [{"scopeId": "hp-00000001", "sharedWithScopeId": "hp-00000002", "surface": "storage"}],
     }
     report(SCHEMAS / "current-state-facts.schema.json", c11v, c11_base, "adr0061 ")
+    c11_gov = copy.deepcopy(c11_base)
+    c11_gov["governance"] = {
+        "requiredTagKeysChecked": 3,
+        "resourcesMissingRequiredTags": 1,
+        "resourcesTotalForTagging": 4,
+        "tagCompliancePercent": 75.0,
+    }
+    report(SCHEMAS / "current-state-facts.schema.json", c11v, c11_gov, "adr0067-gov ")
+    for bad_label, bad_gov in (
+        ("extra raw tag field", {"requiredTagKeysChecked": 1, "resourcesMissingRequiredTags": 0, "resourcesTotalForTagging": 2, "tagCompliancePercent": 100.0, "rawTagKeys": ["Owner"]}),
+        ("negative resourcesMissingRequiredTags", {"requiredTagKeysChecked": 1, "resourcesMissingRequiredTags": -1, "resourcesTotalForTagging": 2, "tagCompliancePercent": 100.0}),
+        ("float resourcesTotalForTagging", {"requiredTagKeysChecked": 1, "resourcesMissingRequiredTags": 0, "resourcesTotalForTagging": 2.5, "tagCompliancePercent": 100.0}),
+        ("bool requiredTagKeysChecked", {"requiredTagKeysChecked": True, "resourcesMissingRequiredTags": 0, "resourcesTotalForTagging": 2, "tagCompliancePercent": 100.0}),
+        ("tagCompliancePercent over 100", {"requiredTagKeysChecked": 1, "resourcesMissingRequiredTags": 0, "resourcesTotalForTagging": 2, "tagCompliancePercent": 100.1}),
+        ("tagCompliancePercent negative", {"requiredTagKeysChecked": 1, "resourcesMissingRequiredTags": 0, "resourcesTotalForTagging": 2, "tagCompliancePercent": -0.1}),
+    ):
+        bad_doc = copy.deepcopy(c11_base)
+        bad_doc["governance"] = bad_gov
+        if c11v.is_valid(bad_doc):
+            err(SCHEMAS / "current-state-facts.schema.json", f"C11 schema accepted invalid governance ({bad_label})")
 
     # Wave 1B: C11 hostPlacement (azure-local, avd-hybrid, mixed), arcResourceGroupReaderAssigned,
     # hybrid OS/join violation counts, and /azureLocal estate grain.
