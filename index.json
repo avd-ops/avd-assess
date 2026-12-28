@@ -1672,7 +1672,7 @@
       "title": "Data locations for Azure Virtual Desktop",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/data-locations",
       "pin": "Learn git_commit_id 303ca71ed97ac6384f915faee8011e024d595289, updated_at 2026-12-23",
-      "read": "2026-12-26",
+      "read": "2026-12-27",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -1681,7 +1681,7 @@
         "capacity",
         "governance"
       ],
-      "notes": "The checklist's link for C03.02.",
+      "notes": "The checklist's link for C03.02. Commercial matrix pinned from Data locations for Azure Virtual Desktop; US Government regions cross-referenced with azure-government-avd.",
       "claims": [
         {
           "id": "geographical-default",
@@ -1692,6 +1692,34 @@
           "id": "regional-scope",
           "says": "A regional deployment scope keeps the metadata of the host pool and its service objects in one region, where the region offers it; elsewhere host pools are geographical.",
           "kind": "published"
+        },
+        {
+          "id": "geographical-supported-regions",
+          "says": "Commercial geographical metadata is supported in 23 regions (Australia East, Canada Central, Canada East, Central India, Central US, East Asia, East US, East US 2, Japan East, Japan West, Korea Central, North Central US, North Europe, South Africa North, South Central US, Southeast Asia, UK South, UK West, West Central US, West Europe, West US, West US 2, West US 3).",
+          "kind": "published"
+        },
+        {
+          "id": "regional-supported-regions",
+          "says": "Commercial regional metadata is supported in 23 regions (Australia East, Australia Southeast, Canada Central, Canada East, Central India, Central US, East Asia, East US, East US 2, Japan East, Japan West, Korea Central, Korea South, North Central US, North Europe, South Africa North, South Central US, Southeast Asia, South India, West Central US, West Europe, West US, West US 2).",
+          "kind": "published"
+        },
+        {
+          "id": "regional-only-regions",
+          "says": "Australia Southeast, Korea South, and South India support only regional AVD metadata scope, not geographical scope.",
+          "kind": "published"
+        },
+        {
+          "id": "geographical-only-regions",
+          "says": "UK South, UK West, and West US 3 support only geographical AVD metadata scope, not regional scope.",
+          "kind": "published"
+        },
+        {
+          "id": "usgov-metadata-regions",
+          "says": "Azure US Government AVD metadata is confined to US Gov Virginia, US Gov Arizona, and US Gov Texas.",
+          "kind": "published",
+          "clouds": [
+            "usgov"
+          ]
         },
         {
           "id": "arm-paths-outside",
@@ -4294,6 +4322,39 @@
         {
           "id": "avd-ga-gov-and-secret",
           "says": "Azure Virtual Desktop is generally available across FedRAMP High, DoD IL4, DoD IL5 WI, and DoD IL6 in Azure Government Secret, an air-gapped cloud environment.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "azure-hdd-os-disk-retirement",
+      "title": "Migrate your Standard HDD OS disks by September 08, 2028",
+      "url": "https://learn.microsoft.com/azure/virtual-machines/disks-hdd-os-retirement",
+      "pin": "Learn git_commit_id 59b79ab9d306aaa18546120b32ad2c82b05ed15f, updated_at 2026-11-20",
+      "read": "2026-12-27",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "capacity",
+        "governance"
+      ],
+      "notes": "Retirement notice for Standard HDD (Standard_LRS) managed OS disks; applies to Windows and Linux VMs.",
+      "claims": [
+        {
+          "id": "retirement-date",
+          "says": "On September 8, 2028, Standard HDD OS disk support retires and remaining Standard HDD OS disks are automatically converted to equivalent-size Standard SSD, increasing recurring monthly OS disk spend and risking service disruption.",
+          "kind": "published"
+        },
+        {
+          "id": "recommended-target",
+          "says": "New and migrated VM OS disks should use Standard SSD (StandardSSD_LRS) for closest price-to-performance or Premium SSD (Premium_LRS) for higher performance.",
+          "kind": "published"
+        },
+        {
+          "id": "scope-exclusions",
+          "says": "Ephemeral OS disks, Standard HDD disk snapshots, and Azure Site Recovery Standard HDD OS disks are unaffected by the September 8, 2028 retirement.",
           "kind": "published"
         }
       ]

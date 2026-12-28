@@ -95,6 +95,7 @@ VAR_SCOPE_PREFIX: dict[str, str] = {
     "cloudOnlyServiceEnabled": "sub",
     "sharesBoundaryWithStandard": "sub",
     "endpointPosture": "sub",
+    "subscriptionTopology": "sub",
     "poolType": "hp",
     "hostPlacement": "hp",
     "osFamily": "hp",

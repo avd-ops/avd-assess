@@ -25,7 +25,7 @@ import interrogate
 
 OUT_PACK = ROOT / "interrogation-pack.json"
 OUT_SHA = ROOT / "interrogation-pack.sha256"
-PACK_VERSION = "1.0.0"
+PACK_VERSION = "1.1.0"
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
