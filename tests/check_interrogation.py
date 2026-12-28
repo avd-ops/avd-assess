@@ -72,8 +72,10 @@ check(p_val.is_valid(pack), f"Gate 1: pack schema errors: {[e.message for e in p
 # Gate 2 & 5: Base satisfiability + zero priors in B_bg
 # ---------------------------------------------------------------------------
 DOMAINS = {
-    "hostPlacement": ["azure", "azure-local"],
+    "hostPlacement": ["azure", "azure-local", "avd-hybrid"],
     "connectivity": ["connected", "disconnected"],
+    "osFamily": ["windows-client", "windows-server"],
+    "sessionHostConfigEnabled": [True, False],
     "isolationClass": ["standard", "regulated-itar-cui", "sovereign-usgov", "cleanroom", "sovereign-enclave"],
     "poolType": ["pooled", "personal"],
     "hostAgent": ["none", "sse-ztna-client"],
@@ -94,6 +96,12 @@ DOMAINS = {
 HARD_CONSTRAINTS = [
     ig.LocalConstraint("avd-azure-local-disconnected", ("hostPlacement", "connectivity"),
                        lambda a: not (a["hostPlacement"] == "azure-local" and a["connectivity"] == "disconnected")),
+    ig.LocalConstraint("avd-hybrid-client-multisession", ("hostPlacement", "poolType", "osFamily"),
+                       lambda a: not (a["hostPlacement"] == "avd-hybrid" and a["poolType"] == "pooled" and a["osFamily"] == "windows-client")),
+    ig.LocalConstraint("avd-hybrid-session-host-config", ("hostPlacement", "sessionHostConfigEnabled"),
+                       lambda a: not (a["hostPlacement"] == "avd-hybrid" and a["sessionHostConfigEnabled"] is True)),
+    ig.LocalConstraint("avd-hybrid-server-entra-only", ("hostPlacement", "osFamily", "identityLane"),
+                       lambda a: not (a["hostPlacement"] == "avd-hybrid" and a["osFamily"] == "windows-server" and a["identityLane"] == "entra-only")),
     ig.LocalConstraint("sovereign-enclave-portal-gate", ("isolationClass",),
                        lambda a: a["isolationClass"] != "sovereign-enclave"),
     ig.LocalConstraint("e7-gsa-multisession", ("poolType", "hostAgent"),
@@ -145,6 +153,9 @@ check(ig.eval_expr_k3({"any": [{"field": "d", "op": "eq", "value": "x"}, {"field
 # ---------------------------------------------------------------------------
 adv_cases = [
     ("azure-local-disc", {"hostPlacement": "azure-local", "connectivity": "disconnected"}),
+    ("hybrid-client-multisession", {"hostPlacement": "avd-hybrid", "poolType": "pooled", "osFamily": "windows-client"}),
+    ("hybrid-session-host-config", {"hostPlacement": "avd-hybrid", "sessionHostConfigEnabled": True}),
+    ("hybrid-server-entra-only", {"hostPlacement": "avd-hybrid", "osFamily": "windows-server", "identityLane": "entra-only"}),
     ("enclave", {"isolationClass": "sovereign-enclave"}),
     ("gsa-pooled", {"poolType": "pooled", "hostAgent": "sse-ztna-client"}),
     ("entra-legacy", {"identityLane": "entra-only", "legacyAuthRequired": "ad-ds-ntlm-ldap"}),
@@ -176,6 +187,23 @@ for cid, amap in adv_cases:
     rem_keys = {k for k, _ in items} - {k for k, _ in mcs}
     rst, _ = ig.exists_completion(DOMAINS, HARD_CONSTRAINTS, {}, {k: amap[k] for k in rem_keys})
     check(rst == ig.SAT, f"Gate 6: {cid} MCS retraction did not restore SAT")
+
+for sat_id, sat_amap in (
+    ("hybrid-server-pooled-sat", {"hostPlacement": "avd-hybrid", "poolType": "pooled", "osFamily": "windows-server", "identityLane": "hybrid-ad", "sessionHostConfigEnabled": False}),
+    ("hybrid-client-personal-sat", {"hostPlacement": "avd-hybrid", "poolType": "personal", "osFamily": "windows-client", "identityLane": "entra-only", "sessionHostConfigEnabled": False}),
+):
+    sat_st, sat_wit = ig.exists_completion(DOMAINS, HARD_CONSTRAINTS, {}, sat_amap)
+    check(sat_st == ig.SAT and sat_wit is not None, f"Gate 6: {sat_id} expected SAT, got {sat_st}")
+
+pack_local_by_id = {r["id"]: r for r in pack.get("localRules") or []}
+pack_hc_by_id = {c.rule_id: c for c in ig.build_local_constraints_from_pack(pack, include_soft=False)}
+for hyb_rid in ("avd-hybrid-client-multisession", "avd-hybrid-session-host-config", "avd-hybrid-server-entra-only"):
+    check(hyb_rid in pack_local_by_id and hyb_rid in pack_hc_by_id, f"Gate 6: pack missing {hyb_rid}")
+    if hyb_rid in pack_local_by_id and hyb_rid in pack_hc_by_id:
+        r_obj = pack_local_by_id[hyb_rid]
+        hc_obj = pack_hc_by_id[hyb_rid]
+        check(hc_obj.check(r_obj["positiveFixture"]) is False, f"Gate 6: {hyb_rid} positiveFixture must violate constraint")
+        check(hc_obj.check(r_obj["negativeFixture"]) is True, f"Gate 6: {hyb_rid} negativeFixture must satisfy constraint")
 
 # Tri-state UNKNOWN timeout propagation (never coerced to UNSAT/blocked)
 st_to, wit_to = ig.exists_completion(DOMAINS, HARD_CONSTRAINTS, {}, {}, force_timeout_for_test=True)

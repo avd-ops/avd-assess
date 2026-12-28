@@ -33,6 +33,55 @@ rules:
     positiveFixture: { hostPlacement: azure-local, connectivity: disconnected }
     negativeFixture: { hostPlacement: azure-local, connectivity: connected }
 
+  - id: avd-hybrid-client-multisession
+    scope: hp
+    when:
+      - { field: hostPlacement, op: eq, value: avd-hybrid }
+      - { field: poolType, op: eq, value: pooled }
+      - { field: osFamily, op: eq, value: windows-client }
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [migrate-off-multisession, enable-alternate-control]
+    claims:
+      - ref:avd-hybrid-overview#no-client-multisession
+      - ref:avd-hybrid-overview#supported-os
+    summary: Windows 10 and 11 Enterprise multi-session are unsupported on AVD Hybrid; pooled multi-session requires Windows Server or Azure Local.
+    positiveFixture: { hostPlacement: avd-hybrid, poolType: pooled, osFamily: windows-client }
+    negativeFixture: { hostPlacement: avd-hybrid, poolType: pooled, osFamily: windows-server }
+
+  - id: avd-hybrid-session-host-config
+    scope: hp
+    when:
+      - { field: hostPlacement, op: eq, value: avd-hybrid }
+      - { field: sessionHostConfigEnabled, op: eq, value: true }
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [enable-alternate-control]
+    claims:
+      - ref:avd-hybrid-overview#no-platform-lifecycle
+      - ref:avd-hybrid-deploy#cloud-device-extension
+    summary: AVD Hybrid hosts must join a standard host pool created without session host configuration or native lifecycle management.
+    positiveFixture: { hostPlacement: avd-hybrid, sessionHostConfigEnabled: true }
+    negativeFixture: { hostPlacement: avd-hybrid, sessionHostConfigEnabled: false }
+
+  - id: avd-hybrid-server-entra-only
+    scope: hp
+    when:
+      - { field: hostPlacement, op: eq, value: avd-hybrid }
+      - { field: osFamily, op: eq, value: windows-server }
+      - { field: identityLane, op: eq, value: entra-only }
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [switch-identity-lane]
+    claims:
+      - ref:avd-hybrid-deploy#join-types-by-os
+    summary: Windows Server session hosts on AVD Hybrid require AD DS or hybrid join for RDS licensing and cannot run Entra-only.
+    positiveFixture: { hostPlacement: avd-hybrid, osFamily: windows-server, identityLane: entra-only }
+    negativeFixture: { hostPlacement: avd-hybrid, osFamily: windows-server, identityLane: hybrid-ad }
+
   - id: sovereign-enclave-portal-gate
     scope: sub
     when:

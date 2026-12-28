@@ -385,6 +385,10 @@ routes:
       - ref:avd-azure-local
       - ref:avd-azure-local-workload
       - ref:azure-local-disconnected
+      - ref:azure-local-releases
+      - ref:azure-local-billing
+      - ref:azure-local-oem-license
+      - ref:azure-local-baseline
       - ref:avd-hybrid-overview
       - ref:avd-hybrid-deploy
       - ref:arc-servers-overview
@@ -393,6 +397,12 @@ routes:
     method_checks:
       - asm-hostpool-diagnostics-enabled
       - asm-pooled-host-redundancy
+      - asm-hybrid-no-mixed-pool
+      - asm-hybrid-hostpool-identity-reader
+      - asm-hybrid-arc-extension-healthy
+      - asm-hybrid-no-native-autoscale
+      - asm-hybrid-supported-os
+      - asm-azure-local-cluster-readiness
     recipes:
       - recipes/assess-estate-readiness.md
     gateway_checks:

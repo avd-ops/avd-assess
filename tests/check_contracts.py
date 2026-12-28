@@ -6,6 +6,7 @@ Personal project, not for production, as is; not affiliated with the author's em
 import copy
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -13,7 +14,10 @@ from jsonschema import Draft202012Validator, SchemaError
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "bundle"))
 sys.path.insert(0, str(ROOT / "tools"))
+import build_bundle
+import check_evidence
 import clouds_scope
 import interrogate as ig
 
@@ -391,6 +395,25 @@ if register is not None and "fact-register.schema.json" in schemas:
             err(rpath, f"fact {f['id']!r} is built, but there is no schema here for {f['contract']}")
         elif not schema_has(schemas[schema_name], f["path"]):
             err(rpath, f"fact {f['id']!r}: {f['path']} isn't in the {f['contract']} schema")
+    facts_by_id = {f["id"]: f for f in register.get("facts", [])}
+    for az_fid, az_path in (
+        ("c11.azureLocal.clusters", "/azureLocal/clusters"),
+        ("c11.azureLocal.clustersRegistered23h2Plus", "/azureLocal/clustersRegistered23h2Plus"),
+        ("c11.azureLocal.customLocations", "/azureLocal/customLocations"),
+    ):
+        az_fact = facts_by_id.get(az_fid)
+        if not az_fact:
+            err(rpath, f"missing estate-grain fact {az_fid!r}")
+        elif az_fact.get("grain") != "estate" or az_fact.get("path") != az_path or az_fact.get("status") != "built":
+            err(rpath, f"fact {az_fid!r} must have grain='estate', path={az_path!r}, status='built'")
+    for hyb_fid in (
+        "c11.hostPool.hostPlacement",
+        "c11.hostPool.arcResourceGroupReaderAssigned",
+        "c11.hostPool.sessionHosts.clientMultisessionOnHybrid",
+        "c11.hostPool.sessionHosts.windowsServerEntraOnlyOnHybrid",
+    ):
+        if (facts_by_id.get(hyb_fid) or {}).get("status") != "built":
+            err(rpath, f"hybrid fact {hyb_fid!r} must have status='built'")
 
 # C20: SOT Phase 1 -- author-time kind check (v1 unchanged), clouds scope resolver and subset rule,
 # optional anchor validation, and strict-consumer compatibility check.
@@ -571,6 +594,91 @@ if "current-state-facts.schema.json" in schemas:
     }
     report(SCHEMAS / "current-state-facts.schema.json", c11v, c11_base, "adr0061 ")
 
+    # Wave 1B: C11 hostPlacement (azure-local, avd-hybrid, mixed), arcResourceGroupReaderAssigned,
+    # hybrid OS/join violation counts, and /azureLocal estate grain.
+    def _c11_with_hp(**hp_overrides):
+        doc = copy.deepcopy(c11_base)
+        hp = {
+            "id": "hp-00000001",
+            "region": "eastus2",
+            "type": "Pooled",
+            "loadBalancer": "BreadthFirst",
+            "maxSessionLimit": 10,
+            "sessionHosts": {"total": 2, "status": {"Available": 2}},
+        }
+        hp.update(hp_overrides)
+        doc["subscriptions"] = [{
+            "id": "sub-1a2b3c4d",
+            "collectedUtc": "2026-12-27T12:00:00Z",
+            "regions": ["eastus2"],
+            "counts": {"hostPools": 1},
+            "hostPools": [hp],
+            "virtualMachines": {"total": 0},
+            "storageAccounts": [],
+            "network": {},
+            "keyVaults": {},
+            "logAnalytics": {},
+            "policy": {},
+            "roleAssignments": {},
+        }]
+        return doc
+
+    for placement in ("azure", "azure-local", "avd-hybrid", "mixed"):
+        report(SCHEMAS / "current-state-facts.schema.json", c11v, _c11_with_hp(hostPlacement=placement), f"c11-{placement} ")
+    if c11v.is_valid(_c11_with_hp(hostPlacement="on-prem")):
+        err(SCHEMAS / "current-state-facts.schema.json", "C11 schema accepted invalid hostPlacement 'on-prem'")
+
+    for reader_val in (True, False):
+        report(
+            SCHEMAS / "current-state-facts.schema.json",
+            c11v,
+            _c11_with_hp(hostPlacement="avd-hybrid", arcResourceGroupReaderAssigned=reader_val),
+            f"c11-reader-{reader_val} ",
+        )
+    report(SCHEMAS / "current-state-facts.schema.json", c11v, _c11_with_hp(hostPlacement="avd-hybrid"), "c11-reader-omitted ")
+    for bad_reader in (None, "true", "yes", 1):
+        if c11v.is_valid(_c11_with_hp(hostPlacement="avd-hybrid", arcResourceGroupReaderAssigned=bad_reader)):
+            err(SCHEMAS / "current-state-facts.schema.json", f"C11 schema accepted invalid arcResourceGroupReaderAssigned {bad_reader!r}")
+
+    ok_hybrid_counts = _c11_with_hp(
+        hostPlacement="avd-hybrid",
+        arcResourceGroupReaderAssigned=True,
+        sessionHosts={
+            "total": 4,
+            "status": {"Available": 4},
+            "arcConnected": 4,
+            "arcAgentDisconnected": 0,
+            "cloudDeviceExtensionFailed": 0,
+            "clientMultisessionOnHybrid": 1,
+            "windowsServerEntraOnlyOnHybrid": 0,
+        },
+    )
+    report(SCHEMAS / "current-state-facts.schema.json", c11v, ok_hybrid_counts, "c11-hybrid-counts ")
+    for count_field in ("clientMultisessionOnHybrid", "windowsServerEntraOnlyOnHybrid"):
+        for bad_count in (-1, 1.5, True, "free text host"):
+            bad_doc = copy.deepcopy(ok_hybrid_counts)
+            bad_doc["subscriptions"][0]["hostPools"][0]["sessionHosts"][count_field] = bad_count
+            if c11v.is_valid(bad_doc):
+                err(SCHEMAS / "current-state-facts.schema.json", f"C11 schema accepted invalid {count_field}={bad_count!r}")
+
+    ok_azure_local = _c11_with_hp(
+        hostPlacement="azure-local",
+        sessionHosts={"total": 2, "status": {"Available": 2}, "azureLocalHosts": 2},
+    )
+    ok_azure_local["azureLocal"] = {
+        "clusters": 2,
+        "clustersRegistered23h2Plus": 2,
+        "customLocations": 2,
+        "vmInstances": 8,
+        "connectedMachineAgentConnected": 8,
+    }
+    report(SCHEMAS / "current-state-facts.schema.json", c11v, ok_azure_local, "c11-azure-local-estate ")
+    for bad_az_field, bad_az_val in (("clusters", -1), ("clustersRegistered23h2Plus", "23h2"), ("customLocations", True)):
+        bad_az_doc = copy.deepcopy(ok_azure_local)
+        bad_az_doc["azureLocal"][bad_az_field] = bad_az_val
+        if c11v.is_valid(bad_az_doc):
+            err(SCHEMAS / "current-state-facts.schema.json", f"C11 schema accepted invalid azureLocal.{bad_az_field}={bad_az_val!r}")
+
 if "intake.schema.json" in schemas:
     c19v = Draft202012Validator(schemas["intake.schema.json"])
     c19_ex = load(CONTRACTS / "examples/assess/intake.example.json")
@@ -599,6 +707,14 @@ if "intake.schema.json" in schemas:
             mutate(bad_doc)
             if c19v.is_valid(bad_doc):
                 err(SCHEMAS / "intake.schema.json", f"C19 schema accepted invalid waiver ({bad_label})")
+        for placement in ("azure-local", "avd-hybrid", "mixed"):
+            ok_p = copy.deepcopy(c19_ex)
+            ok_p["hostPlacement"] = placement
+            report(SCHEMAS / "intake.schema.json", c19v, ok_p, f"c19-{placement} ")
+        bad_p = copy.deepcopy(c19_ex)
+        bad_p["hostPlacement"] = "on-prem"
+        if c19v.is_valid(bad_p):
+            err(SCHEMAS / "intake.schema.json", "C19 schema accepted invalid hostPlacement 'on-prem'")
 
 if "intake-v2.schema.json" in schemas:
     c19v2_schema = schemas["intake-v2.schema.json"]
@@ -683,6 +799,14 @@ if "intake-v2.schema.json" in schemas:
                 for gov_key in ("platformGovernance", "resourceGroupStrategy", "complianceFrameworks", "auditRetentionDays", "changeControl"):
                     if gov_key in t1_int:
                         err(SCHEMAS / "intake-v2.schema.json", f"t1 intake unexpectedly emitted optional {gov_key}")
+        for placement in ("azure-local", "avd-hybrid", "mixed"):
+            ok_p2 = copy.deepcopy(c19v2_ex)
+            ok_p2["hostPlacement"] = placement
+            report(SCHEMAS / "intake-v2.schema.json", c19v2, ok_p2, f"c19v2-{placement} ")
+        bad_p2 = copy.deepcopy(c19v2_ex)
+        bad_p2["hostPlacement"] = "on-prem"
+        if c19v2.is_valid(bad_p2):
+            err(SCHEMAS / "intake-v2.schema.json", "C19 v2 schema accepted invalid hostPlacement 'on-prem'")
 
 if "caf-binding.schema.json" in schemas:
     caf_schema_path = SCHEMAS / "caf-binding.schema.json"
@@ -927,6 +1051,42 @@ if "federalavd-handoff.schema.json" in schemas:
             mutate(bad_doc)
             if fv.is_valid(bad_doc):
                 err(SCHEMAS / "federalavd-handoff.schema.json", f"federalavd-handoff schema accepted invalid doc ({bad_label})")
+
+# Wave 1B: Strict C25 (/v2) freeze (ADR 0059 Stage 0) and source=estate quarantine.
+c25_schema = schemas.get("benchmark-result.schema.json")
+if c25_schema is not None:
+    c25_path = SCHEMAS / "benchmark-result.schema.json"
+    c25_env = (c25_schema.get("properties") or {}).get("environment", {}).get("properties", {})
+    if (c25_env.get("vmSku") or {}).get("pattern") != "^Standard_[A-Za-z0-9_]{1,40}$":
+        err(c25_path, "C25 /v2 freeze violated: vmSku pattern changed")
+    want_disks = ["Premium_LRS", "Premium_ZRS", "PremiumV2_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "Standard_LRS", "Ephemeral"]
+    if (c25_env.get("osDiskType") or {}).get("enum") != want_disks:
+        err(c25_path, "C25 /v2 freeze violated: osDiskType enum changed")
+    if ((c25_schema.get("properties") or {}).get("source") or {}).get("enum") != ["sandbox", "lab", "estate", "fixture"]:
+        err(c25_path, "C25 /v2 freeze violated: source enum changed")
+    if check_evidence.ESTATE_QUARANTINE_ACTIVE is not True:
+        err(ROOT / "scripts/check_evidence.py", "ESTATE_QUARANTINE_ACTIVE must remain True")
+    bm_ex = load(CONTRACTS / "examples/assess/benchmark-result.example.json")
+    if bm_ex is not None:
+        estate_doc = copy.deepcopy(bm_ex)
+        estate_doc["id"] = "bm-20261228-estate-quarantine"
+        estate_doc["source"] = "estate"
+        estate_doc["consent"] = True
+        estate_doc["environment"]["sampleHostsBand"] = "10-25"
+        estate_doc["environment"]["sampleSessionsBand"] = "26-100"
+        estate_doc["environment"].pop("sampleHostsCount", None)
+        estate_doc["environment"].pop("sampleSessionsCount", None)
+        report(c25_path, Draft202012Validator(c25_schema), estate_doc, "c25-estate ")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            epath = Path(tmpdir) / "bm-20261228-estate-quarantine.json"
+            ebytes = json.dumps(estate_doc).encode("utf-8")
+            epath.write_bytes(ebytes)
+            ev_probs = check_evidence.check(epath)
+            if not any("quarantined" in p for p in ev_probs):
+                err(ROOT / "scripts/check_evidence.py", f"expected estate quarantine rejection, got {ev_probs!r}")
+            pkg_probs = build_bundle.validate_packaged_evidence({f"evidence/{epath.name}": ebytes})
+            if not any("quarantined" in p for p in pkg_probs):
+                err(ROOT / "scripts/bundle/build_bundle.py", f"expected validate_packaged_evidence quarantine rejection, got {pkg_probs!r}")
 
 if errors:
     print("\n".join(errors))

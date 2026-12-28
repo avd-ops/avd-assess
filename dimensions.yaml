@@ -2595,11 +2595,11 @@ dimensions:
     pillar: hybrid
     title: On-premises session host platform (AVD Hybrid vs Azure Local)
     decides: Whether workloads that must stay on-premises run on existing hypervisors or dedicated physical servers through AVD Hybrid (Azure Arc) or on Azure Local clusters, with each host pool on a single platform.
-    home: {decision: region, facts: [c11.hostPool.hostPlacement, c11.hostPool.sessionHosts.azureLocalHosts, c11.hostPool.sessionHosts.arcConnected], intake: [intake.residency, intake.hostPlacement]}
+    home: {decision: region, facts: [c11.hostPool.hostPlacement, c11.hostPool.sessionHosts.azureLocalHosts, c11.hostPool.sessionHosts.arcConnected, c11.azureLocal.clusters, c11.azureLocal.clustersRegistered23h2Plus, c11.azureLocal.customLocations], intake: [intake.residency, intake.hostPlacement], checks: [asm-hybrid-no-mixed-pool, asm-azure-local-cluster-readiness]}
     baseline:
       standing: published
-      claims: [ref:avd-hybrid-overview#arc-enabled-hosts, ref:avd-azure-local#no-mixed-pools, ref:avd-azure-local#multisession-and-shortpath, gap:hybrid-scope]
-      says: Keep Azure, AVD Hybrid and Azure Local session hosts in separate host pools; pick Azure Local when on-premises pools need Windows 10 or 11 Enterprise multi-session or Azure-managed host lifecycle, and AVD Hybrid when keeping existing hypervisors or dedicated physical servers.
+      claims: [ref:avd-hybrid-overview#arc-enabled-hosts, ref:avd-azure-local#no-mixed-pools, ref:avd-azure-local#multisession-and-shortpath, ref:avd-azure-local#usgov-preview-no-portal, ref:azure-local-releases#23h2-eos-april-2026, ref:arc-servers-overview#privatelinkscope-800-per-rg, gap:hybrid-scope]
+      says: Keep Azure, AVD Hybrid and Azure Local session hosts in separate host pools; pick Azure Local 23H2+ (preferring supported N-6 releases over 23H2 EOS April 2026) with custom locations when on-premises pools need Windows 10 or 11 Enterprise multi-session or Azure-managed host lifecycle, and AVD Hybrid when keeping existing hypervisors or dedicated physical servers.
     measure: intake
     landingZone: []
   - id: hybrid.os-and-session-model
@@ -2607,7 +2607,7 @@ dimensions:
     pillar: hybrid
     title: Operating system and multi-session boundary on-premises
     decides: Which operating system runs on on-premises session hosts, given that Windows 10 and 11 Enterprise multi-session is supported on Azure Local but not on AVD Hybrid.
-    home: {decision: hostPool.type, facts: [c11.hostPool.type, c11.hostPool.sessionHosts.arcConnected, c11.hostPool.sessionHosts.azureLocalHosts]}
+    home: {decision: hostPool.type, facts: [c11.hostPool.type, c11.hostPool.sessionHosts.arcConnected, c11.hostPool.sessionHosts.azureLocalHosts, c11.hostPool.sessionHosts.clientMultisessionOnHybrid, c11.hostPool.sessionHosts.windowsServerEntraOnlyOnHybrid], checks: [asm-hybrid-supported-os]}
     baseline:
       standing: published
       claims: [ref:avd-hybrid-overview#supported-os, ref:avd-hybrid-overview#no-client-multisession, ref:avd-azure-local#multisession-and-shortpath, ref:avd-azure-local-workload#multi-session-when, ref:avd-azure-local-workload#single-session-when]
@@ -2631,7 +2631,7 @@ dimensions:
     pillar: hybrid
     title: Host pool managed identity and Arc extension registration
     decides: How on-premises session hosts onboard to Azure Arc and register with the AVD host pool.
-    home: {decision: proposed:operations.hybridRegistration, facts: [c11.hostPool.sessionHosts.arcConnected, c11.hostPool.sessionHosts.arcAgentDisconnected, c11.hostPool.sessionHosts.cloudDeviceExtensionFailed, proposed:c11.hostPool.arcResourceGroupReaderAssigned]}
+    home: {decision: proposed:operations.hybridRegistration, facts: [c11.hostPool.sessionHosts.arcConnected, c11.hostPool.sessionHosts.arcAgentDisconnected, c11.hostPool.sessionHosts.cloudDeviceExtensionFailed, c11.hostPool.arcResourceGroupReaderAssigned], checks: [asm-hybrid-hostpool-identity-reader, asm-hybrid-arc-extension-healthy]}
     baseline:
       standing: published
       claims: [ref:avd-hybrid-deploy#hostpool-identity-reader, ref:avd-hybrid-deploy#cloud-device-extension, ref:avd-hybrid-deploy#arc-and-avd-endpoints, ref:avd-azure-local#connected-machine-agent, gap:hybrid-scope]
@@ -2643,7 +2643,7 @@ dimensions:
     pillar: hybrid
     title: Provisioning, power management and scaling on AVD Hybrid
     decides: How on-premises AVD Hybrid hosts are provisioned, updated and power-managed when Azure does not control the hypervisor.
-    home: {decision: hostPool.power, facts: [c11.hostPool.scalingPlan.method, c11.hostPool.startVmOnConnect], intake: [intake.hostServicing]}
+    home: {decision: hostPool.power, facts: [c11.hostPool.scalingPlan.method, c11.hostPool.startVmOnConnect], intake: [intake.hostServicing], checks: [asm-hybrid-no-native-autoscale]}
     baseline:
       standing: published
       claims: [ref:avd-hybrid-overview#no-platform-lifecycle, gap:hybrid-scope]
@@ -2658,8 +2658,8 @@ dimensions:
     home: {decision: proposed:cost.licensing, facts: [c11.hostPool.sessionHosts.arcConnected, c11.hostPool.sessionHosts.azureLocalHosts], intake: [intake.userLicense]}
     baseline:
       standing: published
-      claims: [ref:avd-hybrid-overview#hybrid-licensing, ref:avd-azure-local#three-part-pricing]
-      says: Pair each user's OS entitlement (RDS CAL with Software Assurance or user subscription for Windows Server; eligible Microsoft 365, Windows Enterprise or VDA license for Windows client) with the AVD Hybrid user license on AVD Hybrid, or budget for user access rights plus the Azure Local per-core fee and the per-active-vCPU fee on Azure Local.
+      claims: [ref:avd-hybrid-overview#hybrid-licensing, ref:avd-azure-local#three-part-pricing, ref:azure-local-billing#60-day-free-trial, ref:azure-local-billing#l1-l2-l3-tiers, ref:azure-local-billing#residual-billing-31-days, ref:azure-local-oem-license#oem-hardware-lifetime, ref:azure-local-baseline#oem-external-storage-terms, ref:azure-local-disconnected#supported-services-omit-avd]
+      says: Pair each user's OS entitlement (RDS CAL with Software Assurance or user subscription for Windows Server; eligible Microsoft 365, Windows Enterprise or VDA license for Windows client) with the AVD Hybrid user license on AVD Hybrid, or budget for user access rights plus Azure Local L1/L2 fees (with 60-day trial, OEM external-storage pricing terms, and L3 disconnected exclusions) and the per-active-vCPU fee on Azure Local.
     measure: intake
     landingZone: []
   - id: hybrid.arc-inventory-and-run-command

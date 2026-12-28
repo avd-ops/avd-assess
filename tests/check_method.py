@@ -225,6 +225,81 @@ for r in method.get("readiness", []):
     elif not any(facts.get(f, {}).get("tier") == tier for f in r["facts"]):
         err(mpath, f"{r['decision']} is {r['readiness']} but names no {tier} fact")
 
+if (method.get("version") or 0) < 12:
+    err(mpath, f"method.json version must be >= 12 for Wave 1B hybrid checks, got {method.get('version')!r}")
+
+checks_by_id = {c["id"]: c for c in method.get("checks", [])}
+expected_hybrid_checks = {
+    "asm-hybrid-no-mixed-pool": (
+        "/subscriptions/*/hostPools/*",
+        "gap",
+        {"c11.hostPool.sessionHosts.total", "c11.hostPool.hostPlacement"},
+    ),
+    "asm-hybrid-hostpool-identity-reader": (
+        "/subscriptions/*/hostPools/*",
+        "gap",
+        {"c11.hostPool.sessionHosts.total", "c11.hostPool.sessionHosts.arcConnected", "c11.hostPool.arcResourceGroupReaderAssigned"},
+    ),
+    "asm-hybrid-arc-extension-healthy": (
+        "/subscriptions/*/hostPools/*",
+        "gap",
+        {
+            "c11.hostPool.sessionHosts.total",
+            "c11.hostPool.sessionHosts.arcConnected",
+            "c11.hostPool.sessionHosts.cloudDeviceExtensionFailed",
+            "c11.hostPool.sessionHosts.arcAgentDisconnected",
+        },
+    ),
+    "asm-hybrid-no-native-autoscale": (
+        "/subscriptions/*/hostPools/*",
+        "warn",
+        {
+            "c11.hostPool.sessionHosts.total",
+            "c11.hostPool.hostPlacement",
+            "c11.hostPool.scalingPlan.method",
+            "c11.hostPool.startVmOnConnect",
+        },
+    ),
+    "asm-hybrid-supported-os": (
+        "/subscriptions/*/hostPools/*",
+        "gap",
+        {
+            "c11.hostPool.sessionHosts.total",
+            "c11.hostPool.hostPlacement",
+            "c11.hostPool.sessionHosts.clientMultisessionOnHybrid",
+            "c11.hostPool.sessionHosts.windowsServerEntraOnlyOnHybrid",
+        },
+    ),
+    "asm-azure-local-cluster-readiness": (
+        "/azureLocal",
+        "gap",
+        {"c11.azureLocal.clusters", "c11.azureLocal.clustersRegistered23h2Plus", "c11.azureLocal.customLocations"},
+    ),
+}
+for cid, (want_each, want_fail, want_facts) in expected_hybrid_checks.items():
+    chk = checks_by_id.get(cid)
+    if not chk:
+        err(mpath, f"missing promoted hybrid check {cid!r}")
+        continue
+    rule = chk.get("rule") or {}
+    if rule.get("each") != want_each:
+        err(mpath, f"{cid}: expected rule.each {want_each!r}, got {rule.get('each')!r}")
+    if rule.get("onFail") != want_fail:
+        err(mpath, f"{cid}: expected rule.onFail {want_fail!r}, got {rule.get('onFail')!r}")
+    if not want_facts.issubset(set(chk.get("facts") or [])):
+        err(mpath, f"{cid}: missing expected facts {sorted(want_facts - set(chk.get('facts') or []))}")
+
+for az_fid, az_path in (
+    ("c11.azureLocal.clusters", "/azureLocal/clusters"),
+    ("c11.azureLocal.clustersRegistered23h2Plus", "/azureLocal/clustersRegistered23h2Plus"),
+    ("c11.azureLocal.customLocations", "/azureLocal/customLocations"),
+):
+    az_fact = facts.get(az_fid)
+    if not az_fact:
+        err(mpath, f"fact register missing {az_fid!r}")
+    elif az_fact.get("grain") != "estate" or az_fact.get("path") != az_path or az_fact.get("status") != "built":
+        err(mpath, f"{az_fid}: expected grain='estate', path={az_path!r}, status='built'")
+
 registry = ROOT / "gold-standards.yaml"
 corpus_doc = json.loads((ROOT / "benchmarks" / "corpus.json").read_text(encoding="utf-8"))
 replicated_record_ids = {

@@ -784,7 +784,7 @@
       "title": "What is Azure Arc-enabled servers?",
       "url": "https://learn.microsoft.com/azure/azure-arc/servers/overview",
       "pin": "Learn git_commit_id fff57502de0ce17a36606368322f03c2823ac046, updated_at 2026-07-27",
-      "read": "2026-11-09",
+      "read": "2026-12-28",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -802,6 +802,11 @@
         {
           "id": "ama-and-extensions",
           "says": "Arc-enabled servers support VM extensions, Azure Update Manager, and the Azure Monitor Agent for log collection and change tracking and inventory into Log Analytics.",
+          "kind": "published"
+        },
+        {
+          "id": "privatelinkscope-800-per-rg",
+          "says": "Arc-enabled servers and their VM extensions have no resource group instance cap, whereas Azure Arc PrivateLinkScope resources keep the standard 800-per-resource-group limit.",
           "kind": "published"
         }
       ]
@@ -2155,7 +2160,7 @@
       "title": "Deploy Azure Virtual Desktop Hybrid",
       "url": "https://learn.microsoft.com/azure/virtual-desktop/deploy-azure-virtual-desktop-hybrid",
       "pin": "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17",
-      "read": "2026-12-22",
+      "read": "2026-12-27",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -2171,7 +2176,7 @@
         },
         {
           "id": "hostpool-identity-reader",
-          "says": "The host pool requires a managed identity granted the Reader role on the resource group that holds the Arc-enabled servers.",
+          "says": "The host pool requires a managed identity granted the Reader role on the resource group holding the Arc-enabled servers, and missing that assignment will prevent session hosts from becoming available in a future release.",
           "kind": "published"
         },
         {
@@ -4173,11 +4178,63 @@
       ]
     },
     {
+      "id": "azure-local-baseline",
+      "title": "Azure Local hyperconverged baseline reference architecture",
+      "url": "https://learn.microsoft.com/azure/architecture/hybrid/azure-local-baseline",
+      "pin": "Learn git_commit_id e25e9f37541461eace85c8a7158e35ee2f8e85fc, updated_at 2026-11-03",
+      "read": "2026-12-28",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "hybrid"
+      ],
+      "claims": [
+        {
+          "id": "oem-external-storage-terms",
+          "says": "OEM-licensed Azure Local deployments using external storage follow separate pricing terms and L2 rates that Azure Hybrid Benefit does not waive.",
+          "kind": "guidance"
+        }
+      ]
+    },
+    {
+      "id": "azure-local-billing",
+      "title": "Azure Local billing and payment",
+      "url": "https://learn.microsoft.com/azure/azure-local/concepts/billing",
+      "pin": "Learn git_commit_id 54a1119fbd66a53157e4960d744d1d91df80bf94, updated_at 2026-11-23",
+      "read": "2026-12-28",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "hybrid"
+      ],
+      "claims": [
+        {
+          "id": "60-day-free-trial",
+          "says": "New Azure Local deployments receive a 60-day free trial after registration, while adding external storage to an existing hyperconverged L1 instance starts a 30-day external-storage trial.",
+          "kind": "published"
+        },
+        {
+          "id": "l1-l2-l3-tiers",
+          "says": "Azure Local billing tiers cover hyperconverged local storage under L1, disaggregated or external SAN storage and multi-rack under L2, and disconnected operations under L3.",
+          "kind": "published"
+        },
+        {
+          "id": "residual-billing-31-days",
+          "says": "Deployments on solution version 2504 (12.2504) and newer bill from the Azure Local ARM resource until the Azure resource is deleted or stays disconnected for more than 31 days.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
       "id": "azure-local-disconnected",
       "title": "Disconnected operations for Azure Local",
       "url": "https://learn.microsoft.com/azure/azure-local/manage/disconnected-operations-overview",
       "pin": "Learn git_commit_id 0ea320fc9892f255325e2151664dcc41f0379cd1, updated_at 2026-11-30",
-      "read": "2026-12-22",
+      "read": "2026-12-28",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "assessment"
@@ -4196,6 +4253,48 @@
         {
           "id": "dedicated-management-cluster",
           "says": "Disconnected operations require premier Azure Local hardware, an eligible agreement, approval, and a dedicated management cluster.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "azure-local-oem-license",
+      "title": "OEM license for Azure Local overview",
+      "url": "https://learn.microsoft.com/azure/azure-local/oem-license",
+      "pin": "Learn git_commit_id 84bcb126dfcc862dd9abb6d3ad7cfa6c5c8002eb, updated_at 2026-11-23",
+      "read": "2026-12-28",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "hybrid"
+      ],
+      "claims": [
+        {
+          "id": "oem-hardware-lifetime",
+          "says": "Prepaid Azure Local OEM licenses cover the Azure Local OS and Windows Server Datacenter 2025 or earlier guest VMs for hardware lifetime using 16-core bases plus 2- or 4-core add-ons on uniform nodes.",
+          "kind": "published"
+        }
+      ]
+    },
+    {
+      "id": "azure-local-releases",
+      "title": "Azure Local release information",
+      "url": "https://learn.microsoft.com/azure/azure-local/release-information-23h2",
+      "pin": "Learn git_commit_id 8455b95788dbf1a6737bba8606115263edfce177, updated_at 2026-12-21",
+      "read": "2026-12-28",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "assessment"
+      ],
+      "pillars": [
+        "hybrid"
+      ],
+      "claims": [
+        {
+          "id": "23h2-eos-april-2026",
+          "says": "Azure Stack HCI 23H2 OS (build 25398) reached end of support in April 2026, with support restricted to updating to a supported build within the N-6 release window.",
           "kind": "published"
         }
       ]

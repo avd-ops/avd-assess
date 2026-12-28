@@ -1,0 +1,12 @@
+id: azure-local-baseline
+title: Azure Local hyperconverged baseline reference architecture
+url: https://learn.microsoft.com/azure/architecture/hybrid/azure-local-baseline
+pin: "Learn git_commit_id e25e9f37541461eace85c8a7158e35ee2f8e85fc, updated_at 2026-11-03"
+read: 2026-12-28
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [hybrid]
+claims:
+  - id: oem-external-storage-terms
+    says: OEM-licensed Azure Local deployments using external storage follow separate pricing terms and L2 rates that Azure Hybrid Benefit does not waive.
+    kind: guidance
