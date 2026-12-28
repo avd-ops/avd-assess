@@ -33,8 +33,9 @@ questions:
     options:
       - { id: azure, label: "Azure public or US Government regions", sets: { hostPlacement: azure }, epistemicMeta: confirmed }
       - { id: azure-local, label: "On-premises Azure Local cluster", sets: { hostPlacement: azure-local }, epistemicMeta: confirmed }
+      - { id: avd-hybrid, label: "On-premises or non-Azure servers via Azure Arc (AVD Hybrid)", sets: { hostPlacement: avd-hybrid }, epistemicMeta: confirmed }
       - { id: undecided, label: "Platform decision deferred", sets: { hostPlacement: null }, epistemicMeta: undecided }
-    claims: [ref:avd-azure-local#requires-azure-broker-not-standalone]
+    claims: [ref:avd-azure-local#requires-azure-broker-not-standalone, ref:avd-hybrid-overview#arc-enabled-hosts]
 
   - id: q-connectivity-mode
     scope: hp

@@ -116,6 +116,43 @@ check(preload["estateSlots"]["est.licenseTier"]["observed"]["value"] == "e5", "C
 check(preload["hostPools"]["hp-0a1b2c3d"]["hp.poolType"]["observed"]["value"] == "pooled", "C11 preload missed poolType=pooled")
 check(preload["hostPools"]["hp-0a1b2c3d"]["hp.gpuVendor"]["observed"]["value"] == "none", "C11 preload missed gpuVendor=none")
 
+c11_hybrid_snap = {
+    "estate": "est-0a1b2c3d",
+    "cloud": "commercial",
+    "entra": {"subscribedSkus": {"SPE_E5": 100}},
+    "m365": {"m365AppsSharedComputerActivation": False},
+    "subscriptions": [
+        {
+            "id": "sub-1a2b3c4d",
+            "logAnalytics": {"sentinelEnabled": True, "sentinelDataLakeAttached": False, "uncappedWorkspaces": 0},
+            "storageAccounts": [{"sku": "Premium_LRS"}],
+            "hostPools": [
+                {
+                    "id": "hp-0b1c2d3e",
+                    "type": "pooled",
+                    "hostPlacement": "avd-hybrid",
+                    "arcResourceGroupReaderAssigned": True,
+                    "maxSessionLimit": 10,
+                    "sessionHosts": {
+                        "gpuHosts": 0,
+                        "total": 4,
+                        "arcConnected": 4,
+                        "arcAgentDisconnected": 0,
+                        "cloudDeviceExtensionFailed": 0,
+                        "clientMultisessionOnHybrid": 0,
+                        "windowsServerEntraOnlyOnHybrid": 0,
+                    },
+                }
+            ],
+        }
+    ],
+}
+preload_hybrid = ig.preload_c11_facts(c11_hybrid_snap)
+check(
+    preload_hybrid["hostPools"]["hp-0b1c2d3e"]["hp.hostPlacement"]["observed"]["value"] == "avd-hybrid",
+    "C11 preload missed hostPlacement=avd-hybrid",
+)
+
 # ---------------------------------------------------------------------------
 # 4. End-to-end CLI Mode A runs (v2 & v1 intake, bundle v2 JCS, redaction, salt isolation)
 # ---------------------------------------------------------------------------
@@ -315,6 +352,49 @@ with tempfile.TemporaryDirectory() as tmp:
     check(rc_u == 0, f"unsupported-environment CLI exited {rc_u}")
     unsup_bundle = json.loads((out_unsup / "interrogation-bundle.json").read_text(encoding="utf-8"))
     check(unsup_bundle["status"] == "unsupported-environment", f"expected unsupported-environment, got {unsup_bundle['status']}")
+
+    # C11 avd-hybrid preload + CLI Mode A run
+    snap_hybrid_path = tdir / "c11-hybrid.json"
+    snap_hybrid_path.write_text(json.dumps(c11_hybrid_snap), encoding="utf-8")
+    hybrid_answers = {
+        **good_answers,
+        "q-host-placement": "avd-hybrid",
+        "q-identity-lane": "hybrid-ad",
+        "q-legacy-auth-required": "none",
+    }
+    ans_hybrid_path = tdir / "answers-hybrid.json"
+    ans_hybrid_path.write_text(json.dumps(hybrid_answers), encoding="utf-8")
+    out_hybrid = tdir / "out-hybrid"
+    rc_h = ig.main([
+        "--cloud", "commercial",
+        "--isolation", "standard",
+        "--offline",
+        "--c11-snapshot", str(snap_hybrid_path),
+        "--estate", "est-0a1b2c3d",
+        "--cohort-id", "hp-0b1c2d3e",
+        "--stamp-id", "sub-1a2b3c4d",
+        "--cohort-users", "120",
+        "--persona", "knowledge-worker",
+        "--answers", str(ans_hybrid_path),
+        "--intake-version", "v2",
+        "--out-dir", str(out_hybrid),
+        "--now", "2026-12-27",
+    ])
+    check(rc_h == 0, f"CLI avd-hybrid exited {rc_h}")
+    bundle_h = json.loads((out_hybrid / "interrogation-bundle.json").read_text(encoding="utf-8"))
+    intake_h = json.loads((out_hybrid / "intake.json").read_text(encoding="utf-8"))
+    check(bundle_val.is_valid(bundle_h), f"CLI avd-hybrid bundle schema errors: {[e.message for e in bundle_val.iter_errors(bundle_h)]}")
+    check(bundle_h["status"] == "aligned", f"expected aligned avd-hybrid status, got {bundle_h['status']}")
+    check(ig.lint_export_redaction(bundle_h) == [], f"CLI avd-hybrid bundle redaction errors: {ig.lint_export_redaction(bundle_h)}")
+    check(v2_val.is_valid(intake_h), f"CLI avd-hybrid intake v2 schema errors: {[e.message for e in v2_val.iter_errors(intake_h)]}")
+    check(intake_h["identityConstraints"] == "hybrid-ad", f"expected hybrid-ad identityConstraints, got {intake_h.get('identityConstraints')}")
+    decs_h = {d["field"]: d for d in bundle_h["decisions"]}
+    check(
+        decs_h.get("hp.hostPlacement", {}).get("value") == "avd-hybrid"
+        and decs_h.get("hp.hostPlacement", {}).get("source") == "observed-c11"
+        and decs_h.get("hp.hostPlacement", {}).get("confirmed") is True,
+        f"expected observed-c11 avd-hybrid hostPlacement, got {decs_h.get('hp.hostPlacement')}",
+    )
 
 # Conflict repair (FastDiag prefers prior over confirmed) + R_retired
 conflict_res = ig.run_interrogation_session(

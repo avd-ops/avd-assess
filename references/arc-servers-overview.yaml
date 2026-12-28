@@ -2,7 +2,7 @@ id: arc-servers-overview
 title: What is Azure Arc-enabled servers?
 url: https://learn.microsoft.com/azure/azure-arc/servers/overview
 pin: "Learn git_commit_id fff57502de0ce17a36606368322f03c2823ac046, updated_at 2026-07-27"
-read: 2026-11-09
+read: 2026-12-28
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [hybrid]
@@ -12,4 +12,7 @@ claims:
     kind: published
   - id: ama-and-extensions
     says: Arc-enabled servers support VM extensions, Azure Update Manager, and the Azure Monitor Agent for log collection and change tracking and inventory into Log Analytics.
+    kind: published
+  - id: privatelinkscope-800-per-rg
+    says: Arc-enabled servers and their VM extensions have no resource group instance cap, whereas Azure Arc PrivateLinkScope resources keep the standard 800-per-resource-group limit.
     kind: published

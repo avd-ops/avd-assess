@@ -97,6 +97,8 @@ VAR_SCOPE_PREFIX: dict[str, str] = {
     "endpointPosture": "sub",
     "poolType": "hp",
     "hostPlacement": "hp",
+    "osFamily": "hp",
+    "sessionHostConfigEnabled": "hp",
     "maxSessionLimit": "hp",
     "gpuVendor": "hp",
     "estimatedHosts": "hp",
@@ -1260,7 +1262,7 @@ def preload_c11_facts(snapshot: Mapping[str, Any]) -> dict[str, Any]:
             if hp_type in ("pooled", "personal"):
                 h_slots["hp.poolType"] = _make_observed_slot(hp_type)
             placement = str(hp.get("hostPlacement") or "").lower()
-            if placement in ("azure", "azure-local"):
+            if placement in ("azure", "azure-local", "avd-hybrid"):
                 h_slots["hp.hostPlacement"] = _make_observed_slot(placement)
             max_sess = hp.get("maxSessionLimit")
             if isinstance(max_sess, (int, float)) and not isinstance(max_sess, bool):
