@@ -34,7 +34,7 @@ Device management is asked, not read, until a directory read exists. Where unman
 
 ## Thin clients and kiosks
 
-Thin clients are judged against Microsoft's approved partner list and the rule that issues reproduce on Windows App first (`ref:thin-clients#approved-partners`, `ref:thin-clients#reproduce-on-windows-app`); the partners are not named here. No AVD source covers kiosk-mode client devices, so a kiosk answer at intake is recorded and left `unknown` until a source or an observation fills it.
+Thin clients are judged against Microsoft's approved partner list and the rule that issues reproduce on Windows App first (`ref:thin-clients#approved-partners`, `ref:thin-clients#reproduce-on-windows-app`); the partners are not named here. Microsoft publishes Windows client kiosk configuration scripts in `ref:windows-app-kiosk` (Windows App for commercial and standard clouds, with a legacy Remote Desktop Client fallback restricted to air-gapped government clouds per `ref:windows-app-kiosk#air-gapped-gov-fallback`), but device-side kiosk lockdown is not readable from Azure control-plane APIs or AVD connection logs, so kiosk compliance stays `unknown` from remote collection and is recorded at intake.
 
 ## Proposed intake questions
 

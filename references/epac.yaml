@@ -1,0 +1,13 @@
+id: epac
+title: Enterprise Azure Policy as Code (EPAC)
+url: https://github.com/Azure/enterprise-azure-policy-as-code
+pin: https://github.com/Azure/enterprise-azure-policy-as-code/tree/ee90ac263af9e41868ccc73d977b81c7fc099be4
+read: 2026-12-27
+license: MIT
+areas: [assessment]
+pillars: [governance]
+notes: Prior art and integration pointer for managing Azure Policy definitions, initiatives, assignments, and exemptions as code in Git.
+claims:
+  - id: policy-as-code-lifecycle
+    says: Provides an enterprise Git-based workflow for authoring, deploying, and managing Azure Policy definitions, initiatives, and assignments across Management Groups and subscriptions.
+    kind: prior

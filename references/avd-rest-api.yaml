@@ -1,8 +1,8 @@
 id: avd-rest-api
-title: Azure Virtual Desktop REST API specification, stable 2025-10-10
+title: Azure Virtual Desktop REST API specification, stable 2026-04-16
 url: https://github.com/Azure/azure-rest-api-specs/tree/main/specification/desktopvirtualization
-pin: https://github.com/Azure/azure-rest-api-specs/blob/1355fe2fc33e3e3d4b69b026392f887239c87fe9/specification/desktopvirtualization/resource-manager/Microsoft.DesktopVirtualization/DesktopVirtualization/stable/2025-10-10/desktopvirtualization.json
-read: 2026-10-20
+pin: https://github.com/Azure/azure-rest-api-specs/blob/576567681111c3faa71473c4c912a33f05093457/specification/desktopvirtualization/resource-manager/Microsoft.DesktopVirtualization/DesktopVirtualization/stable/2026-04-16/desktopvirtualization.json
+read: 2026-12-27
 license: MIT
 areas: [collection]
 notes: The property names Resource Graph returns under properties for each AVD resource type.
@@ -18,4 +18,10 @@ claims:
     kind: published
   - id: scalingplan-hostpool-references
     says: A scaling plan lists the host pools it applies to in hostPoolReferences, with a schedule and a time zone.
+    kind: published
+  - id: hostpool-shortpath-properties
+    says: Stable 2026-04-16 adds host pool UDP and Private Link transport properties directUDP, managedPrivateUDP, publicUDP, relayUDP, and allowRDPShortPathWithPrivateLink.
+    kind: published
+  - id: hostpool-enums
+    says: HostpoolPublicNetworkAccess allows Enabled, Disabled, EnabledForSessionHostsOnly, or EnabledForClientsOnly, and SessionHostComponentUpdateType allows Default or Scheduled.
     kind: published

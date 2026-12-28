@@ -1,0 +1,15 @@
+id: azure-agentops
+title: AgentOps Accelerator (Azure/agentops)
+url: https://github.com/Azure/agentops
+pin: https://github.com/Azure/agentops/tree/91b49bbee46eb4440dabae5974d564eb5e459a21
+read: 2026-12-27
+license: MIT
+areas: [assessment, benchmarks]
+notes: Prior art for agent CI evaluation gates, baseline regression diffs, and release readiness evidence packs.
+claims:
+  - id: baseline-eval-regression
+    says: Evaluates agents against saved baseline JSON snapshots (agentops eval run --baseline) and emits machine-readable results plus Markdown PR reports.
+    kind: prior
+  - id: doctor-evidence-pack
+    says: Generates versioned production-readiness evidence packs (agentops doctor --evidence-pack) and supports trace-to-regression promotion and MCP serving.
+    kind: prior

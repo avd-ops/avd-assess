@@ -1,0 +1,20 @@
+id: azure-policy-avd
+title: Azure Policy built-in definitions repository (Desktop Virtualization and Mission)
+url: https://github.com/Azure/azure-policy
+pin: https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies
+read: 2026-12-27
+license: MIT
+areas: [collection, assessment]
+pillars: [governance, security-posture, monitoring]
+clouds: [commercial, usgov]
+notes: Complements policy-built-ins with pinned JSON source paths for 40 Desktop Virtualization built-in definitions and initiatives (cited by name, never by GUID).
+claims:
+  - id: desktop-virtualization-definitions
+    says: Eleven built-in definitions under policyDefinitions/Desktop Virtualization cover host pool and workspace Private Link, Private Endpoints, Private DNS zones, and publicNetworkAccess Audit, Deny, Modify, and DINE effects.
+    kind: published
+  - id: monitoring-dine-definitions
+    says: Fifteen Monitoring and three Azure Government Monitoring DINE definitions configure diagnostic settings to Log Analytics, Event Hub, and Storage for host pools, workspaces, application groups, and scaling plans.
+    kind: published
+  - id: sovereign-mission-definitions
+    says: Three Mission and three Azure Government Mission definitions audit RDP properties (AVDConfigRDPProps_Audit) and restrict external private endpoints on host pools and workspaces, alongside five Monitoring, Sovereignty, and Regulatory Compliance initiatives.
+    kind: published
