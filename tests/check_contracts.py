@@ -306,6 +306,14 @@ if ce_doc is not None and "cloud-environments.schema.json" in schemas:
         env_caps = (env_by_id.get(cloud_id) or {}).get("capabilities", {})
         if cloud_caps != env_caps:
             err(ce_path, f"{cloud_id}: environments[].capabilities differs from clouds.{cloud_id}.capabilities")
+        cloud_dns = (ce_doc.get("clouds", {}).get(cloud_id) or {}).get("privateDnsZones", {})
+        env_dns = (env_by_id.get(cloud_id) or {}).get("privateDnsZones", {})
+        if cloud_dns != env_dns:
+            err(ce_path, f"{cloud_id}: environments[].privateDnsZones differs from clouds.{cloud_id}.privateDnsZones")
+        if cloud_id == "usgov":
+            for key in ("avdConnection", "avdDiscovery"):
+                if cloud_dns.get(key) != "privatelink.wvd.azure.us":
+                    err(ce_path, f"usgov.privateDnsZones.{key}: expected 'privatelink.wvd.azure.us', got {cloud_dns.get(key)!r}")
         for req_cap in ("win365Supported", "win365RequiresAnc"):
             if req_cap not in cloud_caps:
                 err(ce_path, f"{cloud_id}: missing additive capability {req_cap!r}")
