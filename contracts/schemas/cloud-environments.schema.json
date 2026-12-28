@@ -76,6 +76,40 @@
       "enum": [true, false, "unknown"],
       "description": "3-state capability value: true, false, or unknown (fail-closed)."
     },
+    "policyBuiltInName": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "pattern": "^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)[A-Za-z0-9\\[][A-Za-z0-9 .:\\[\\]/()_,'-]{2,199}$",
+      "description": "Official Azure Policy built-in definition or initiative displayName (names only, never GUIDs)"
+    },
+    "policyBuiltIns": {
+      "type": "object",
+      "required": ["desktopVirtualization", "monitoringDine", "mission", "initiatives"],
+      "additionalProperties": false,
+      "properties": {
+        "desktopVirtualization": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/policyBuiltInName" }
+        },
+        "monitoringDine": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/policyBuiltInName" }
+        },
+        "mission": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/policyBuiltInName" }
+        },
+        "initiatives": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/policyBuiltInName" }
+        }
+      }
+    },
     "capabilities": {
       "type": "object",
       "required": [
@@ -161,7 +195,8 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/region" }
         },
-        "capabilities": { "$ref": "#/$defs/capabilities" }
+        "capabilities": { "$ref": "#/$defs/capabilities" },
+        "policyBuiltIns": { "$ref": "#/$defs/policyBuiltIns" }
       }
     },
     "environmentEntry": {
@@ -220,7 +255,8 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/region" }
         },
-        "capabilities": { "$ref": "#/$defs/capabilities" }
+        "capabilities": { "$ref": "#/$defs/capabilities" },
+        "policyBuiltIns": { "$ref": "#/$defs/policyBuiltIns" }
       }
     }
   },

@@ -1097,7 +1097,7 @@ dimensions:
     pillar: security-posture
     title: Security posture and guardrails
     decides: Defender plans, policy guardrails and the rest of the security baseline.
-    home: {decision: proposed:hostPool.security, facts: [c11.policy.assignments]}
+    home: {decision: proposed:hostPool.security, facts: [c11.policy.assignments, c11.policy.builtInDefinitions]}
     baseline:
       standing: owned
       claims: []
@@ -2457,20 +2457,20 @@ dimensions:
     pillar: governance
     title: Azure Policy guardrails
     decides: Which Azure Policy assignments guard the AVD subscriptions, and whether they enforce or only audit.
-    home: {decision: proposed:governance.policy, facts: [c11.policy.assignments, c11.policy.doNotEnforce], intake: [proposed:intake.platformGovernance], checks: [asm-policy-guardrails-assigned, asm-policy-enforced]}
+    home: {decision: proposed:governance.policy, facts: [c11.policy.assignments, c11.policy.doNotEnforce, c11.policy.builtInDefinitions], intake: [proposed:intake.platformGovernance], checks: [asm-policy-guardrails-assigned, asm-policy-enforced]}
     baseline:
       standing: guidance
-      claims: [ref:mcsb-avd-baseline#AM-2, ref:policy-built-ins#avd-private-access, ref:policy-built-ins#allowed-locations, ref:policy-assignment-structure#do-not-enforce, ref:policy-assignment-structure#do-not-enforce-for-testing, gap:governance-scope]
-      says: Audit and enforce the service's configuration with Azure Policy; DoNotEnforce is for trying an assignment, not for keeping it. No source lists a minimum set for AVD.
+      claims: [ref:mcsb-avd-baseline#AM-2, ref:policy-built-ins#avd-private-access, ref:policy-built-ins#allowed-locations, ref:policy-assignment-structure#do-not-enforce, ref:policy-assignment-structure#do-not-enforce-for-testing, ref:azure-policy-avd#desktop-virtualization-definitions, ref:azure-policy-avd#monitoring-dine-definitions, ref:azure-policy-avd#sovereign-mission-definitions, gap:governance-scope]
+      says: Audit and enforce the service's configuration with Azure Policy across Commercial and US Government/Mission built-ins (cited by displayName, never GUID); DoNotEnforce is for trying an assignment, not for keeping it. No source lists a minimum set for AVD.
     measure: fact
     landingZone: [enablePolicyGuardrails, deploySubscriptionSettings]
-    note: intake.platformGovernance (optional on avd-intake/v2) records whether policy guardrails, activity log export, and budgets are platform-managed ALZ or AVD-self-contained.
+    note: intake.platformGovernance (optional on avd-intake/v2) records whether policy guardrails, activity log export, and budgets are platform-managed ALZ or AVD-self-contained. C26 (cloud-environments.json policyBuiltIns) lists the 40 pinned Azure/azure-policy AVD definitions and initiatives by displayName for commercial and usgov.
   - id: governance.locations
     area: governance
     pillar: governance
     title: Allowed locations and metadata residency
     decides: Which regions resources may be created in, and where host pool metadata is stored.
-    home: {decision: region, facts: [c11.subscription.regions, c11.hostPool.region, proposed:c11.policy.builtInDefinitions], intake: [intake.residency]}
+    home: {decision: region, facts: [c11.subscription.regions, c11.hostPool.region, c11.policy.builtInDefinitions], intake: [intake.residency]}
     baseline:
       standing: published
       claims: [ref:policy-built-ins#allowed-locations, ref:avd-data-locations#geographical-default, ref:avd-data-locations#regional-scope, ref:avd-data-locations#no-user-data, ref:avd-data-locations#arm-paths-outside, ref:caf-avd-security-governance#metadata-geographies, ref:review-checklists-avd#C03.01, ref:review-checklists-avd#C03.02]
@@ -2483,7 +2483,7 @@ dimensions:
     pillar: governance
     title: Allowed VM sizes
     decides: Whether a policy limits session host sizes, and whether the chosen sizes are on the list.
-    home: {decision: hostPool.vmSize, facts: [c11.hostPool.vmSizes, proposed:c11.policy.builtInDefinitions]}
+    home: {decision: hostPool.vmSize, facts: [c11.hostPool.vmSizes, c11.policy.builtInDefinitions]}
     baseline:
       standing: guidance
       claims: [ref:policy-built-ins#allowed-vm-skus, ref:review-checklists-avd#C03.03, gap:governance-scope]
