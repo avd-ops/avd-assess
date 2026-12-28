@@ -13,12 +13,20 @@ questions:
     prompt: "Which security or sovereignty boundary governs this user group?"
     disambiguationNote: "Air-gapped Secret enclaves cannot run the public browser portal."
     guard: null
+    guidance:
+      minimum: "Standard commercial boundary with baseline Azure RBAC and TLS 1.2."
+      microsoft: "Align workload isolation and cloud selection to regulatory scope (Commercial, GCC High, DoD IL5/IL6)."
+      recommended: "Classify every cohort explicitly before provisioning so encryption, egress, and cloud endpoints match."
+      whyDiffers: "Commercial defaults omit sovereign endpoint separation and air-gap restrictions required for regulated workloads."
+    changeImpact:
+      level: immutable
+      note: "Changing cloud or isolation boundary after deployment requires rebuilding the landing zone, identities, and data stores."
     options:
-      - { id: standard, label: "Standard commercial workload", sets: { isolationClass: standard }, epistemicMeta: confirmed }
-      - { id: regulated-itar-cui, label: "Regulated ITAR/CUI workload", sets: { isolationClass: regulated-itar-cui }, epistemicMeta: confirmed }
-      - { id: sovereign-usgov, label: "Azure US Government (GCC High / DoD IL5)", sets: { isolationClass: sovereign-usgov }, epistemicMeta: confirmed }
-      - { id: cleanroom, label: "Zero-exfiltration cleanroom", sets: { isolationClass: cleanroom }, epistemicMeta: confirmed }
-      - { id: sovereign-enclave, label: "Air-gapped Secret / Top Secret enclave", sets: { isolationClass: sovereign-enclave }, epistemicMeta: confirmed }
+      - { id: standard, label: "Standard commercial workload", sets: { isolationClass: standard }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: regulated-itar-cui, label: "Regulated ITAR/CUI workload", sets: { isolationClass: regulated-itar-cui }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: sovereign-usgov, label: "Azure US Government (GCC High / DoD IL5)", sets: { isolationClass: sovereign-usgov }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: cleanroom, label: "Zero-exfiltration cleanroom", sets: { isolationClass: cleanroom }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: sovereign-enclave, label: "Air-gapped Secret / Top Secret enclave", sets: { isolationClass: sovereign-enclave }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: unknown, label: "Not yet confirmed with compliance", sets: { isolationClass: null }, epistemicMeta: unknown }
     claims: [ref:azure-government-roadmap#avd-ga-gov-and-secret, gap:design-tracks]
 
@@ -30,10 +38,18 @@ questions:
     prompt: "Where will the virtual desktop host VMs run?"
     disambiguationNote: "On-premises Azure Local still requires Azure-hosted AVD brokering."
     guard: null
+    guidance:
+      minimum: "Azure region VMs in Commercial or US Government cloud."
+      microsoft: "Use Azure VMs for elastic scaling; select Azure Local or AVD Hybrid only for data-residency or on-premises GPU/hardware needs."
+      recommended: "Prefer Azure-hosted session hosts unless a hard latency, regulatory, or sunk-hardware constraint forces on-premises placement."
+      whyDiffers: "On-premises paths introduce cluster servicing, Arc extension limits, and disconnected-mode gaps."
+    changeImpact:
+      level: immutable
+      note: "Host pool placement and session host management mode cannot be converted in place between Azure VMs, Azure Local, and AVD Hybrid."
     options:
-      - { id: azure, label: "Azure public or US Government regions", sets: { hostPlacement: azure }, epistemicMeta: confirmed }
-      - { id: azure-local, label: "On-premises Azure Local cluster", sets: { hostPlacement: azure-local }, epistemicMeta: confirmed }
-      - { id: avd-hybrid, label: "On-premises or non-Azure servers via Azure Arc (AVD Hybrid)", sets: { hostPlacement: avd-hybrid }, epistemicMeta: confirmed }
+      - { id: azure, label: "Azure public or US Government regions", sets: { hostPlacement: azure }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: azure-local, label: "On-premises Azure Local cluster", sets: { hostPlacement: azure-local }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: avd-hybrid, label: "On-premises or non-Azure servers via Azure Arc (AVD Hybrid)", sets: { hostPlacement: avd-hybrid }, epistemicMeta: confirmed, postureImpact: baseline }
       - { id: undecided, label: "Platform decision deferred", sets: { hostPlacement: null }, epistemicMeta: undecided }
     claims: [ref:avd-azure-local#requires-azure-broker-not-standalone, ref:avd-hybrid-overview#arc-enabled-hosts]
 
@@ -45,9 +61,17 @@ questions:
     prompt: "Will the cluster maintain continuous outbound connectivity to Azure control-plane endpoints?"
     disambiguationNote: "AVD on Azure Local is absent from disconnected operations supported services."
     guard: { field: hostPlacement, op: eq, value: azure-local }
+    guidance:
+      minimum: "Outbound HTTPS 443 connectivity to required Azure control-plane endpoints."
+      microsoft: "Maintain continuous Azure control-plane connectivity for AVD on Azure Local; disconnected operations omit AVD."
+      recommended: "Verify egress firewall allowlists and Private Link routing before cluster procurement."
+      whyDiffers: "Disconnected operations mode cannot broker or register AVD session hosts."
+    changeImpact:
+      level: immutable
+      note: "Air-gapped vs. connected cluster architecture dictates whether AVD can operate at all."
     options:
-      - { id: connected, label: "Connected to Azure control plane", sets: { connectivity: connected }, epistemicMeta: confirmed }
-      - { id: disconnected, label: "Fully disconnected / air-gapped", sets: { connectivity: disconnected }, epistemicMeta: confirmed }
+      - { id: connected, label: "Connected to Azure control plane", sets: { connectivity: connected }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: disconnected, label: "Fully disconnected / air-gapped", sets: { connectivity: disconnected }, epistemicMeta: confirmed, postureImpact: reduced, disables: [azure-control-plane-brokering-unavailable] }
       - { id: unknown, label: "Network boundary not yet verified", sets: { connectivity: null }, epistemicMeta: unknown }
     claims: [ref:azure-local-disconnected#supported-services-omit-avd]
 
@@ -59,9 +83,17 @@ questions:
     prompt: "Do multiple users share the same desktop VM concurrently, or does each user need a dedicated desktop?"
     disambiguationNote: "Shared pools reduce idle compute; dedicated VMs suit local admin or incompatible apps."
     guard: null
+    guidance:
+      minimum: "Pooled multi-session for compatible task/knowledge workers, personal single-session for local admin."
+      microsoft: "Use pooled host pools to maximize compute efficiency; reserve personal host pools for dedicated workloads or incompatible apps."
+      recommended: "Default to pooled multi-session with FSLogix profiles and carve a small personal pool only for verified exceptions."
+      whyDiffers: "Personal pools multiply OS disk and idle compute spend while simplifying per-user isolation."
+    changeImpact:
+      level: immutable
+      note: "Azure host pool type (Pooled vs. Personal) cannot be changed after creation; switching requires a new host pool and user migration."
     options:
-      - { id: pooled, label: "Shared multi-session desktop pool", sets: { poolType: pooled }, epistemicMeta: confirmed }
-      - { id: personal, label: "Dedicated single-session desktop per user", sets: { poolType: personal }, epistemicMeta: confirmed }
+      - { id: pooled, label: "Shared multi-session desktop pool", sets: { poolType: pooled }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: personal, label: "Dedicated single-session desktop per user", sets: { poolType: personal }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: undecided, label: "Pool model deferred", sets: { poolType: null }, epistemicMeta: undecided }
     claims: [ref:caf-avd-assess#persona-to-host-pool, ref:avd-azure-local-workload#multi-session-when]
 
@@ -73,10 +105,18 @@ questions:
     prompt: "How will session host VMs join identity management?"
     disambiguationNote: "User-only Entra Connect sync still runs on Entra-joined hosts with Entra Kerberos."
     guard: null
+    guidance:
+      minimum: "Cloud-only Entra ID join when apps require no AD DS computer objects."
+      microsoft: "Prefer Microsoft Entra joined hosts with Entra Kerberos for new cloud-first AVD deployments; use Hybrid AD join for legacy AD dependencies."
+      recommended: "Use Entra ID join for greenfield pools to eliminate line-of-sight to domain controllers and cut AD blast radius."
+      whyDiffers: "Hybrid AD join adds DC replication, GPO drift, and AD computer-object lifecycle overhead."
+    changeImpact:
+      level: immutable
+      note: "Session host join type (Entra ID vs. Hybrid AD vs. Entra DS) cannot be changed in place; hosts must be redeployed."
     options:
-      - { id: entra-only, label: "Cloud-only Entra ID join (no AD DS domain join)", sets: { identityLane: entra-only }, epistemicMeta: confirmed }
-      - { id: hybrid-ad, label: "Hybrid AD DS + Entra ID join", sets: { identityLane: hybrid-ad }, epistemicMeta: confirmed }
-      - { id: entra-ds, label: "Microsoft Entra Domain Services join", sets: { identityLane: entra-ds }, epistemicMeta: confirmed }
+      - { id: entra-only, label: "Cloud-only Entra ID join (no AD DS domain join)", sets: { identityLane: entra-only }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: hybrid-ad, label: "Hybrid AD DS + Entra ID join", sets: { identityLane: hybrid-ad }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: entra-ds, label: "Microsoft Entra Domain Services join", sets: { identityLane: entra-ds }, epistemicMeta: confirmed, postureImpact: baseline }
       - { id: undecided, label: "Identity lane deferred", sets: { identityLane: null }, epistemicMeta: undecided }
     claims: [ref:files-entra-kerberos#clients-entra-joined, gap:intake]
 
@@ -88,10 +128,18 @@ questions:
     prompt: "Does any required app need on-premises AD computer objects (legacy Kerberos/NTLM/LDAP or unmigrated GPOs)?"
     disambiguationNote: "Synced user identities alone do NOT require AD computer objects on session hosts."
     guard: null
+    guidance:
+      minimum: "Identify whether any line-of-business app strictly requires NTLM, LDAP, or AD computer objects."
+      microsoft: "Entra Kerberos satisfies Azure Files FSLogix access for synced users without domain-joining session hosts."
+      recommended: "Isolate legacy AD/NTLM apps into dedicated pools or RemoteApp rather than forcing all pools onto Hybrid AD join."
+      whyDiffers: "Treating synced user identities as requiring AD computer objects unnecessarily expands domain-join attack surface."
+    changeImpact:
+      level: disruptive
+      note: "Removing or introducing AD DS dependencies triggers identity-lane migration and FSLogix ACL re-permissioning."
     options:
-      - { id: none, label: "No - modern cloud auth only", sets: { legacyAuthRequired: none }, epistemicMeta: confirmed }
-      - { id: entra-kerberos-only, label: "Azure Files profile access via Entra Kerberos only", sets: { legacyAuthRequired: entra-kerberos-only }, epistemicMeta: confirmed }
-      - { id: ad-ds-ntlm-ldap, label: "Yes - legacy AD DS, NTLM, or LDAP required", sets: { legacyAuthRequired: ad-ds-ntlm-ldap }, epistemicMeta: confirmed }
+      - { id: none, label: "No - modern cloud auth only", sets: { legacyAuthRequired: none }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: entra-kerberos-only, label: "Azure Files profile access via Entra Kerberos only", sets: { legacyAuthRequired: entra-kerberos-only }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: ad-ds-ntlm-ldap, label: "Yes - legacy AD DS, NTLM, or LDAP required", sets: { legacyAuthRequired: ad-ds-ntlm-ldap }, epistemicMeta: confirmed, postureImpact: reduced, disables: [entra-only-cloud-join-disabled] }
       - { id: unknown, label: "Not yet confirmed with app owners", sets: { legacyAuthRequired: null }, epistemicMeta: unknown }
     claims: [ref:entra-kerberos-overview#cloud-only-supported-workloads, ref:avd-authentication#external-identity-requirements]
 
@@ -103,12 +151,20 @@ questions:
     prompt: "Which base Microsoft 365 or Windows license covers this user cohort?"
     disambiguationNote: "M365 F1 is ineligible for Windows 10/11 Enterprise AVD without a separate Windows/VDA add-on."
     guard: null
+    guidance:
+      minimum: "M365 F3, Business Premium, E3, or Windows VDA/E3 eligible license per accessing user."
+      microsoft: "Users connecting to Windows 10/11 Enterprise multi-session require an eligible Microsoft 365 or Windows license."
+      recommended: "Verify per-cohort entitlement before sizing so non-compliant SKUs are caught prior to deployment."
+      whyDiffers: "Frontline SKUs (F1/F3) restrict Windows rights or desktop Office client installation compared to E3/E5."
+    changeImpact:
+      level: mutable
+      note: "License SKU assignments can be upgraded in Microsoft 365 without redeploying AVD infrastructure."
     options:
-      - { id: m365-f1, label: "Microsoft 365 F1", sets: { licenseSku: m365-f1 }, epistemicMeta: confirmed }
-      - { id: m365-f3, label: "Microsoft 365 F3", sets: { licenseSku: m365-f3 }, epistemicMeta: confirmed }
-      - { id: m365-e3, label: "Microsoft 365 E3 / Business Premium", sets: { licenseSku: m365-e3 }, epistemicMeta: confirmed }
-      - { id: m365-e5, label: "Microsoft 365 E5", sets: { licenseSku: m365-e5 }, epistemicMeta: confirmed }
-      - { id: m365-e7, label: "Microsoft 365 E7", sets: { licenseSku: m365-e7 }, epistemicMeta: confirmed }
+      - { id: m365-f1, label: "Microsoft 365 F1", sets: { licenseSku: m365-f1 }, epistemicMeta: confirmed, postureImpact: reduced, disables: [windows-client-avd-entitlement-missing] }
+      - { id: m365-f3, label: "Microsoft 365 F3", sets: { licenseSku: m365-f3 }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: m365-e3, label: "Microsoft 365 E3 / Business Premium", sets: { licenseSku: m365-e3 }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: m365-e5, label: "Microsoft 365 E5", sets: { licenseSku: m365-e5 }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: m365-e7, label: "Microsoft 365 E7", sets: { licenseSku: m365-e7 }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: unknown, label: "Licensing SKU not yet verified", sets: { licenseSku: null }, epistemicMeta: unknown }
     claims: [ref:avd-licensing#eligible-windows-client-skus, ref:m365-frontline-plans#f3-no-desktop-apps]
 
@@ -120,9 +176,17 @@ questions:
     prompt: "Do F1-licensed users hold a separate Windows Enterprise E3, VDA, or RDS CAL with Software Assurance?"
     disambiguationNote: "Without this add-on, F1 users cannot access Windows 10/11 Enterprise AVD pools."
     guard: { field: licenseSku, op: eq, value: m365-f1 }
+    guidance:
+      minimum: "Separate Windows Enterprise E3, VDA, or RDS CAL+SA entitlement covering F1 users."
+      microsoft: "M365 F1 alone does not grant rights to access Windows 10/11 Enterprise on AVD."
+      recommended: "Upgrade to M365 F3/E3 or attach Windows Enterprise/VDA add-ons before onboarding."
+      whyDiffers: "F1 licensing bundles mobile/web productivity rights without virtual desktop OS access rights."
+    changeImpact:
+      level: mutable
+      note: "Add-on licenses can be assigned in tenant licensing without changing deployed Azure resources."
     options:
-      - { id: has-addon, label: "Yes - covered by Windows E3 / VDA / RDS CAL+SA", sets: { hasWindowsClientAddOn: true }, epistemicMeta: confirmed }
-      - { id: no-addon, label: "No - F1 only", sets: { hasWindowsClientAddOn: false }, epistemicMeta: confirmed }
+      - { id: has-addon, label: "Yes - covered by Windows E3 / VDA / RDS CAL+SA", sets: { hasWindowsClientAddOn: true }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: no-addon, label: "No - F1 only", sets: { hasWindowsClientAddOn: false }, epistemicMeta: confirmed, postureImpact: reduced, disables: [windows-client-avd-entitlement-missing] }
       - { id: unknown, label: "Add-on entitlement unverified", sets: { hasWindowsClientAddOn: null }, epistemicMeta: unknown }
     claims: [ref:avd-licensing#eligible-windows-client-skus]
 
@@ -134,9 +198,17 @@ questions:
     prompt: "Do these users need desktop Word, Excel, PowerPoint, or Outlook installed inside the session?"
     disambiguationNote: "M365 F3 permits AVD multi-session access but excludes desktop M365 client apps."
     guard: { field: licenseSku, op: eq, value: m365-f3 }
+    guidance:
+      minimum: "Web and mobile Microsoft 365 apps only when licensed with M365 F3."
+      microsoft: "Microsoft 365 Apps for enterprise (desktop) requires E3/E5 or an eligible add-on; F3 covers web/mobile apps."
+      recommended: "Remove desktop Office from F3 golden images or upgrade the cohort license to E3/E5."
+      whyDiffers: "Installing desktop Office on F3-licensed hosts creates a license compliance violation."
+    changeImpact:
+      level: mutable
+      note: "Image software composition or user licensing can be adjusted via a rolling image update."
     options:
-      - { id: desktop-needed, label: "Yes - desktop Office apps required", sets: { desktopOfficeDeployed: true }, epistemicMeta: confirmed }
-      - { id: web-only, label: "No - web and mobile apps suffice", sets: { desktopOfficeDeployed: false }, epistemicMeta: confirmed }
+      - { id: desktop-needed, label: "Yes - desktop Office apps required", sets: { desktopOfficeDeployed: true }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: web-only, label: "No - web and mobile apps suffice", sets: { desktopOfficeDeployed: false }, epistemicMeta: confirmed, postureImpact: baseline }
       - { id: unknown, label: "App requirement not yet confirmed", sets: { desktopOfficeDeployed: null }, epistemicMeta: unknown }
     claims: [ref:m365-frontline-plans#f3-no-desktop-apps]
 
@@ -148,10 +220,18 @@ questions:
     prompt: "Which security/governance license envelope best matches the estate's entitlements?"
     disambiguationNote: "Used for non-blocking posture tension checks such as Q3 cost-risk inversion."
     guard: null
+    guidance:
+      minimum: "Floor licensing (F3/BP/E3/VDA) paired with proportional Azure platform controls."
+      microsoft: "E5/E7 security suites unlock risk-based Conditional Access, Defender P2, and eligible Sentinel data grants."
+      recommended: "Match Azure standing security spend to your license tier so you do not overbuild infrastructure under floor licensing."
+      whyDiffers: "Pairing enterprise standing Azure meters with floor user licenses triggers cost-risk inversion."
+    changeImpact:
+      level: mutable
+      note: "Security license envelopes can be changed in Microsoft 365 without redeploying AVD hosts."
     options:
-      - { id: floor, label: "Floor (F3 / BP / E3 / VDA)", sets: { licenseTier: floor }, epistemicMeta: confirmed }
-      - { id: e5, label: "Microsoft 365 E5", sets: { licenseTier: e5 }, epistemicMeta: confirmed }
-      - { id: e7, label: "Microsoft 365 E7", sets: { licenseTier: e7 }, epistemicMeta: confirmed }
+      - { id: floor, label: "Floor (F3 / BP / E3 / VDA)", sets: { licenseTier: floor }, epistemicMeta: confirmed, postureImpact: reduced, disables: [defender-p2-threat-hunting-disabled, entra-p2-risk-conditional-access-disabled] }
+      - { id: e5, label: "Microsoft 365 E5", sets: { licenseTier: e5 }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: e7, label: "Microsoft 365 E7", sets: { licenseTier: e7 }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: unknown, label: "Not yet determined", sets: { licenseTier: null }, epistemicMeta: unknown }
     claims: [ref:sentinel-billing#sentinel-separate-azure-meters, gap:design-tracks]
 
@@ -163,9 +243,17 @@ questions:
     prompt: "Which standing Azure platform overhead posture is targeted for this landing zone?"
     disambiguationNote: "Near-zero minimizes idle platform meters; enterprise retains always-on firewalls and hubs."
     guard: null
+    guidance:
+      minimum: "Near-zero consumption-first posture (NAT Gateway egress, baseline NSGs, minimal always-on meters)."
+      microsoft: "Enterprise Landing Zones use centralized Azure Firewall hubs, Private Endpoints, and dedicated monitoring workspaces."
+      recommended: "Use near-zero for PoCs and cost-sensitive small estates; promote to enterprise controls for regulated or production estates."
+      whyDiffers: "Always-on Firewall, Bastion, DDoS, and HSM meters carry high fixed monthly floors regardless of active user count."
+    changeImpact:
+      level: disruptive
+      note: "Switching between NAT Gateway and centralized hub/Firewall egress requires routing, DNS, and Private Endpoint cutover."
     options:
-      - { id: near-zero, label: "Near-zero consumption-first overhead", sets: { infraPosture: near-zero }, epistemicMeta: confirmed }
-      - { id: enterprise, label: "Full standing enterprise hub/firewall overhead", sets: { infraPosture: enterprise }, epistemicMeta: confirmed }
+      - { id: near-zero, label: "Near-zero consumption-first overhead", sets: { infraPosture: near-zero }, epistemicMeta: confirmed, postureImpact: reduced, disables: [private-endpoints-disabled, firewall-egress-inspection-disabled, dedicated-hub-network-controls-disabled] }
+      - { id: enterprise, label: "Full standing enterprise hub/firewall overhead", sets: { infraPosture: enterprise }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: undecided, label: "Posture decision deferred", sets: { infraPosture: null }, epistemicMeta: undecided }
     claims: [obs:for-scale-curve-calibration, gap:design-tracks]
 
@@ -177,11 +265,19 @@ questions:
     prompt: "If an Azure region suffers an outage, how quickly must this cohort resume work?"
     disambiguationNote: "Sub-hour or active-active targets conflict with near-zero standing cost floors."
     guard: null
+    guidance:
+      minimum: "Best-effort rebuild from golden images and backups."
+      microsoft: "Use Availability Zones and ZRS storage for in-region resilience; add paired-region DR or active-active pools for sub-hour RTO."
+      recommended: "Set Standard business-hours recovery for general cohorts and reserve active-active for mission-critical roles."
+      whyDiffers: "Sub-hour RTO/RPO requires warm standby capacity, cross-region replication, and higher standing cost."
+    changeImpact:
+      level: disruptive
+      note: "Changing from single-region LRS to ZRS or multi-region active-active requires storage migration and additional host pools."
     options:
-      - { id: best-effort, label: "Best-effort rebuild", sets: { availabilityClass: best-effort }, epistemicMeta: confirmed }
-      - { id: standard-business, label: "Standard business hours recovery", sets: { availabilityClass: standard-business }, epistemicMeta: confirmed }
-      - { id: mission-critical-sub-hour, label: "Sub-hour regional recovery (RTO < 1 hr)", sets: { availabilityClass: mission-critical-sub-hour }, epistemicMeta: confirmed }
-      - { id: multi-region-active, label: "Multi-region active-active", sets: { availabilityClass: multi-region-active }, epistemicMeta: confirmed }
+      - { id: best-effort, label: "Best-effort rebuild", sets: { availabilityClass: best-effort }, epistemicMeta: confirmed, postureImpact: reduced, disables: [multi-az-host-spread-disabled, automated-bcdr-replication-disabled] }
+      - { id: standard-business, label: "Standard business hours recovery", sets: { availabilityClass: standard-business }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: mission-critical-sub-hour, label: "Sub-hour regional recovery (RTO < 1 hr)", sets: { availabilityClass: mission-critical-sub-hour }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: multi-region-active, label: "Multi-region active-active", sets: { availabilityClass: multi-region-active }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: undecided, label: "RTO/RPO target deferred", sets: { availabilityClass: null }, epistemicMeta: undecided }
     claims: [ref:avd-multiregion-bcdr#active-active-vs-passive, gap:reliability-scope]
 
@@ -193,9 +289,17 @@ questions:
     prompt: "Will the Windows Global Secure Access (SSE/ZTNA) client be installed inside the session host?"
     disambiguationNote: "Windows Global Secure Access client does not support pooled multi-session AVD hosts."
     guard: { field: poolType, op: eq, value: pooled }
+    guidance:
+      minimum: "Omit the GSA client on pooled multi-session hosts and use Azure network controls/Defender."
+      microsoft: "Windows Global Secure Access client is unsupported on multi-session AVD hosts; apply SSE/ZTNA on client endpoints instead."
+      recommended: "Keep ZTNA/SSE tunnel clients off shared session hosts and enforce private-access rules at the hub or endpoint layer."
+      whyDiffers: "Per-machine tunnel interception conflicts with concurrent multi-user routing on a single OS instance."
+    changeImpact:
+      level: disruptive
+      note: "Installing or removing ZTNA kernel agents requires golden-image rebuilds and host drainage."
     options:
-      - { id: gsa-enabled, label: "Yes - SSE/ZTNA client (GSA) on hosts", sets: { hostAgent: sse-ztna-client }, epistemicMeta: confirmed }
-      - { id: no-gsa, label: "No - standard Defender/no ZTNA tunnel client on hosts", sets: { hostAgent: none }, epistemicMeta: confirmed }
+      - { id: gsa-enabled, label: "Yes - SSE/ZTNA client (GSA) on hosts", sets: { hostAgent: sse-ztna-client }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: no-gsa, label: "No - standard Defender/no ZTNA tunnel client on hosts", sets: { hostAgent: none }, epistemicMeta: confirmed, postureImpact: reduced, disables: [host-level-ztna-egress-client-disabled] }
       - { id: unknown, label: "Host agent stack not yet confirmed", sets: { hostAgent: null }, epistemicMeta: unknown }
     claims: [ref:gsa-known-limitations#no-multi-session, gap:security-agents-scope]
 
@@ -207,9 +311,17 @@ questions:
     prompt: "Will this boundary attach public cloud-only AI, Purview, or Sentinel Data Lake control planes?"
     disambiguationNote: "Zero-exfiltration cleanrooms cannot attach public cloud-only control planes."
     guard: { field: isolationClass, op: eq, value: cleanroom }
+    guidance:
+      minimum: "Keep all telemetry, AI, and governance services strictly inside the isolated boundary."
+      microsoft: "Ensure data residency and egress controls prevent cleanroom data from traversing external SaaS planes."
+      recommended: "Disable public cloud-only AI and Data Lake connectors for zero-exfiltration cleanrooms."
+      whyDiffers: "External SaaS control planes introduce an unapproved egress vector across the cleanroom boundary."
+    changeImpact:
+      level: disruptive
+      note: "Detaching an existing cloud-only workspace or AI service requires migrating logs and revoking federated connectors."
     options:
-      - { id: enabled, label: "Yes - attach cloud-only AI/governance services", sets: { cloudOnlyServiceEnabled: true }, epistemicMeta: confirmed }
-      - { id: disabled, label: "No - strictly isolated inside boundary", sets: { cloudOnlyServiceEnabled: false }, epistemicMeta: confirmed }
+      - { id: enabled, label: "Yes - attach cloud-only AI/governance services", sets: { cloudOnlyServiceEnabled: true }, epistemicMeta: confirmed, postureImpact: reduced, disables: [cleanroom-zero-exfiltration-guarantee-disabled] }
+      - { id: disabled, label: "No - strictly isolated inside boundary", sets: { cloudOnlyServiceEnabled: false }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: unknown, label: "Control-plane attachment unverified", sets: { cloudOnlyServiceEnabled: null }, epistemicMeta: unknown }
     claims: [gap:design-tracks]
 
@@ -221,9 +333,17 @@ questions:
     prompt: "Does this cleanroom share peering, storage, gallery, Log Analytics, DNS, CA exclusions, or a subscription with standard workloads?"
     disambiguationNote: "Any shared edge breaks isolation-boundary integrity for a cleanroom declaration."
     guard: { field: isolationClass, op: eq, value: cleanroom }
+    guidance:
+      minimum: "Dedicated subscription, VNet, storage, gallery, DNS, and Log Analytics workspace per cleanroom."
+      microsoft: "Separate blast radii and administrative planes for high-isolation workloads."
+      recommended: "Audit every cross-scope link before certifying a cleanroom boundary."
+      whyDiffers: "Shared peering, DNS, or workspace grants create lateral-movement and data-commingling paths."
+    changeImpact:
+      level: disruptive
+      note: "Untangling shared networking, DNS, or logging requires re-deploying resources into dedicated boundary subscriptions."
     options:
-      - { id: shares, label: "Yes - shares at least one boundary resource", sets: { sharesBoundaryWithStandard: true }, epistemicMeta: confirmed }
-      - { id: isolated, label: "No - fully dedicated boundary resources", sets: { sharesBoundaryWithStandard: false }, epistemicMeta: confirmed }
+      - { id: shares, label: "Yes - shares at least one boundary resource", sets: { sharesBoundaryWithStandard: true }, epistemicMeta: confirmed, postureImpact: reduced, disables: [cleanroom-dedicated-edge-isolation-disabled] }
+      - { id: isolated, label: "No - fully dedicated boundary resources", sets: { sharesBoundaryWithStandard: false }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: unknown, label: "Cross-scope edges not yet inventoried", sets: { sharesBoundaryWithStandard: null }, epistemicMeta: unknown }
     claims: [ref:avd-security-guide#shared-responsibility, gap:design-tracks]
 
@@ -235,10 +355,18 @@ questions:
     prompt: "Do users require hardware GPU acceleration inside the session?"
     disambiguationNote: "NVIDIA GPU VMs include a GRID license capped at 25 concurrent users."
     guard: null
+    guidance:
+      minimum: "CPU-only general-purpose VMs (for example, D-series) unless CAD, 3D, or heavy rendering requires GPU."
+      microsoft: "Size GPU families by workload and account for the 25-user GRID license limit on NVIDIA Azure SKUs."
+      recommended: "Validate actual GPU utilization in a pilot before scaling GPU host pools across a full cohort."
+      whyDiffers: "GPU VMs cost significantly more per host and require vendor-specific driver extensions."
+    changeImpact:
+      level: disruptive
+      note: "Switching between CPU-only and GPU VM families requires a new image/extension set and host replacement."
     options:
-      - { id: none, label: "No - CPU-only hosts", sets: { gpuVendor: none }, epistemicMeta: confirmed }
-      - { id: nvidia, label: "Yes - NVIDIA GPU VM family", sets: { gpuVendor: nvidia }, epistemicMeta: confirmed }
-      - { id: other, label: "Yes - non-NVIDIA GPU family", sets: { gpuVendor: other }, epistemicMeta: confirmed }
+      - { id: none, label: "No - CPU-only hosts", sets: { gpuVendor: none }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: nvidia, label: "Yes - NVIDIA GPU VM family", sets: { gpuVendor: nvidia }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: other, label: "Yes - non-NVIDIA GPU family", sets: { gpuVendor: other }, epistemicMeta: confirmed, postureImpact: enhanced }
       - { id: unknown, label: "Graphics requirement unverified", sets: { gpuVendor: null }, epistemicMeta: unknown }
     claims: [ref:avd-gpu-acceleration#grid-license-25, ref:session-host-sizing#gpu-for-graphics]
 
@@ -253,10 +381,18 @@ questions:
       all:
         - { field: gpuVendor, op: eq, value: nvidia }
         - { field: poolType, op: eq, value: pooled }
+    guidance:
+      minimum: "Cap concurrent sessions at 25 or fewer on NVIDIA GPU hosts to respect GRID licensing."
+      microsoft: "Azure NVIDIA GPU VM SKUs include a GRID license covering up to 25 concurrent sessions per VM."
+      recommended: "Start at 4-10 users per fractional GPU host and tune upward using real graphics telemetry."
+      whyDiffers: "Exceeding 25 concurrent sessions violates the included NVIDIA GRID entitlement."
+    changeImpact:
+      level: mutable
+      note: "maxSessionLimit can be adjusted on the host pool at any time, though lowering it affects new logins immediately."
     options:
-      - { id: cap-10, label: "Up to 10 concurrent users/host", sets: { maxSessionLimit: 10 }, epistemicMeta: confirmed }
-      - { id: cap-25, label: "Up to 25 concurrent users/host (GRID limit)", sets: { maxSessionLimit: 25 }, epistemicMeta: confirmed }
-      - { id: cap-30, label: "More than 25 concurrent users/host", sets: { maxSessionLimit: 30 }, epistemicMeta: confirmed }
+      - { id: cap-10, label: "Up to 10 concurrent users/host", sets: { maxSessionLimit: 10 }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: cap-25, label: "Up to 25 concurrent users/host (GRID limit)", sets: { maxSessionLimit: 25 }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: cap-30, label: "More than 25 concurrent users/host", sets: { maxSessionLimit: 30 }, epistemicMeta: confirmed, postureImpact: reduced, disables: [nvidia-grid-25-user-license-cap-exceeded] }
       - { id: unknown, label: "Session cap not yet set", sets: { maxSessionLimit: null }, epistemicMeta: unknown }
     claims: [ref:avd-gpu-acceleration#grid-license-25]
 
@@ -268,9 +404,17 @@ questions:
     prompt: "Are M365 or Entra logs being ingested into Log Analytics without Microsoft Sentinel enabled?"
     disambiguationNote: "The M365 E5 data grant applies only when Sentinel is enabled on the workspace."
     guard: { field: licenseTier, op: in, value: [e5, e7] }
+    guidance:
+      minimum: "Verify workspace routing so M365/Entra logs do not incur unexpected Log Analytics ingestion charges."
+      microsoft: "The M365 E5 Sentinel data grant applies only to eligible tables on Sentinel-enabled workspaces."
+      recommended: "Enable Sentinel where the grant is claimed or drop unused diagnostic tables at ingestion."
+      whyDiffers: "Sending logs to a plain Log Analytics workspace bills standard per-GB meters instead of using the E5 grant."
+    changeImpact:
+      level: mutable
+      note: "Diagnostic settings and Sentinel onboarding can be updated without impacting active user sessions."
     options:
-      - { id: no-misuse, label: "No - Sentinel enabled or grant unused", sets: { sentinelGrantMisuseDetected: false }, epistemicMeta: confirmed }
-      - { id: misuse, label: "Yes - non-granted ingestion detected", sets: { sentinelGrantMisuseDetected: true }, epistemicMeta: confirmed }
+      - { id: no-misuse, label: "No - Sentinel enabled or grant unused", sets: { sentinelGrantMisuseDetected: false }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: misuse, label: "Yes - non-granted ingestion detected", sets: { sentinelGrantMisuseDetected: true }, epistemicMeta: confirmed, postureImpact: reduced, disables: [sentinel-e5-data-grant-protection-disabled] }
       - { id: unknown, label: "Workspace routing not yet reviewed", sets: { sentinelGrantMisuseDetected: null }, epistemicMeta: unknown }
     claims: [ref:sentinel-billing#sentinel-separate-azure-meters]
 
@@ -282,14 +426,22 @@ questions:
     prompt: "Can every required app run concurrently for multiple users on one shared Windows desktop without local admin?"
     disambiguationNote: "Apps checking for non-Server OS strings or per-machine licenses break multi-session."
     guard: { field: poolType, op: eq, value: pooled }
+    guidance:
+      minimum: "Test line-of-business apps on Windows 11 Enterprise multi-session before cohort cutover."
+      microsoft: "Windows multi-session reports as a Server product type and requires multi-user safe app installers."
+      recommended: "Split incompatible apps into a small personal host pool instead of moving the entire cohort off pooled."
+      whyDiffers: "Forcing an entire cohort onto personal pools inflates compute cost for the compatible majority."
+    changeImpact:
+      level: disruptive
+      note: "Discovering an incompatible app after go-live forces cohort splitting and profile migration."
     breakProbe:
       predicateId: brk-non-multisession-app
       supportsSubsetSplit: true
       hardBreak: true
       subsetPrompt: "Roughly how many users require the incompatible app or local admin?"
     options:
-      - { id: compatible, label: "Yes - all required apps are compatible", sets: { appMultiSessionCompat: compatible }, epistemicMeta: confirmed }
-      - { id: subset-incompatible, label: "Most compatible, but a subset needs an incompatible app", sets: { appMultiSessionCompat: incompatible }, epistemicMeta: confirmed, triggersBreakProbe: true }
+      - { id: compatible, label: "Yes - all required apps are compatible", sets: { appMultiSessionCompat: compatible }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: subset-incompatible, label: "Most compatible, but a subset needs an incompatible app", sets: { appMultiSessionCompat: incompatible }, epistemicMeta: confirmed, triggersBreakProbe: true, postureImpact: baseline }
       - { id: unknown, label: "Not yet tested on multi-session", sets: { appMultiSessionCompat: null }, epistemicMeta: unknown }
     claims: [ref:windows-multisession-faq#reports-as-server, gap:use-case-library]
 
@@ -301,9 +453,17 @@ questions:
     prompt: "Will users connect from personally owned (unmanaged BYOD) devices or organization-managed endpoints?"
     disambiguationNote: "BYOD combined with regulated data requires tight redirection and app-protection controls."
     guard: null
+    guidance:
+      minimum: "Restrict clipboard, drive, and printer redirection via RDP properties for unmanaged clients."
+      microsoft: "Enforce Conditional Access device compliance for managed endpoints and session-level DLP controls for BYOD."
+      recommended: "Require managed compliant endpoints for regulated data; apply screen-capture protection and block local drive mapping for BYOD."
+      whyDiffers: "Unmanaged endpoints lack Intune compliance checks, disk encryption guarantees, and managed EDR."
+    changeImpact:
+      level: disruptive
+      note: "Tightening Conditional Access from BYOD to managed-only immediately blocks non-enrolled user devices."
     options:
-      - { id: managed, label: "Organization-managed compliant devices only", sets: { endpointPosture: managed }, epistemicMeta: confirmed }
-      - { id: byod, label: "Includes unmanaged personal / BYOD devices", sets: { endpointPosture: byod }, epistemicMeta: confirmed }
+      - { id: managed, label: "Organization-managed compliant devices only", sets: { endpointPosture: managed }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: byod, label: "Includes unmanaged personal / BYOD devices", sets: { endpointPosture: byod }, epistemicMeta: confirmed, postureImpact: reduced, disables: [managed-endpoint-device-compliance-disabled] }
       - { id: unknown, label: "Endpoint policy not yet confirmed", sets: { endpointPosture: null }, epistemicMeta: unknown }
     claims: [ref:avd-security-guide#device-redirection, gap:endpoints-scope]
 
@@ -315,8 +475,38 @@ questions:
     prompt: "Which Azure Files Provisioned v2 media tier backs profile containers?"
     disambiguationNote: "SSD v2 caps at 102,400 IOPS / 10,340 MiB/s; HDD v2 caps at 50,000 IOPS / 5,120 MiB/s."
     guard: { field: poolType, op: eq, value: pooled }
+    guidance:
+      minimum: "Select HDD Provisioned v2 only for low-IOPS, cost-constrained pilot or archive-like profiles."
+      microsoft: "Size Azure Files shares by peak login-storm IOPS and throughput, preferring SSD for interactive FSLogix profiles."
+      recommended: "Default to SSD (Premium or Provisioned v2 SSD) for multi-session FSLogix containers to protect sign-in times."
+      whyDiffers: "HDD media caps at roughly half the IOPS and throughput of SSD and increases logon latency during boot storms."
+    changeImpact:
+      level: disruptive
+      note: "Moving FSLogix profile shares between HDD and SSD storage accounts requires share migration and downtime."
     options:
-      - { id: ssd, label: "SSD (Premium / Provisioned v2 SSD)", sets: { mediaTier: ssd }, epistemicMeta: confirmed }
-      - { id: hdd, label: "HDD (Provisioned v2 HDD)", sets: { mediaTier: hdd }, epistemicMeta: confirmed }
+      - { id: ssd, label: "SSD (Premium / Provisioned v2 SSD)", sets: { mediaTier: ssd }, epistemicMeta: confirmed, postureImpact: baseline }
+      - { id: hdd, label: "HDD (Provisioned v2 HDD)", sets: { mediaTier: hdd }, epistemicMeta: confirmed, postureImpact: reduced, disables: [ssd-profile-iops-tier-disabled, low-latency-fslogix-burst-disabled] }
       - { id: undecided, label: "Storage tier deferred", sets: { mediaTier: null }, epistemicMeta: undecided }
     claims: [ref:avd-fslogix-storage#tier-by-workload, ref:azure-files-vdi#users-per-share]
+
+  - id: q-subscription-topology
+    scope: sub
+    tier: triage
+    loadBearing: false
+    binds: [subscriptionTopology]
+    prompt: "Will this AVD deployment live inside a single subscription or follow the Azure Landing Zone three-subscription split?"
+    disambiguationNote: "ALZ three-sub separates Connectivity (hub/DNS), Management (Log Analytics), and Landing-Zone (AVD hosts/FSLogix)."
+    guard: null
+    guidance:
+      minimum: "Single subscription containing AVD hosts, VNet, Private DNS, and Log Analytics workspace."
+      microsoft: "Azure Landing Zone architecture separates Connectivity, Management, and workload Landing-Zone subscriptions."
+      recommended: "Use single-sub for isolated PoCs; adopt ALZ three-sub for production estates with platform RBAC boundaries."
+      whyDiffers: "Single-sub merges workload and platform blast radii and omits cross-subscription least-privilege DNS/monitoring separation."
+    changeImpact:
+      level: disruptive
+      note: "Moving an AVD estate from single-subscription to ALZ three-subscription split requires recreating or migrating networking, DNS links, and RBAC scopes."
+    options:
+      - { id: single-sub, label: "Single subscription (all AVD, network, and monitoring resources)", sets: { subscriptionTopology: single-sub }, epistemicMeta: confirmed, postureImpact: reduced, disables: [alz-subscription-blast-radius-isolation, platform-connectivity-management-rbac-separation] }
+      - { id: alz-three-sub, label: "ALZ three-subscription split (Connectivity / Management / Landing-Zone)", sets: { subscriptionTopology: alz-three-sub }, epistemicMeta: confirmed, postureImpact: enhanced }
+      - { id: undecided, label: "Subscription topology deferred", sets: { subscriptionTopology: null }, epistemicMeta: undecided }
+    claims: [ref:avd-internal-external#subscription-per-suborganization]

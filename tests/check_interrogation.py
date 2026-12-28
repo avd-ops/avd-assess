@@ -68,6 +68,40 @@ i2_val = _load_schema("intake-v2.schema.json")
 check(q_val.is_valid(q_doc), f"Gate 1: questions schema errors: {[e.message for e in q_val.iter_errors(q_doc)]}")
 check(p_val.is_valid(pack), f"Gate 1: pack schema errors: {[e.message for e in p_val.iter_errors(pack)]}")
 
+# Wave 1 metadata invariants: loadBearing guidance + changeImpact coverage and postureImpact <-> disables
+for _q in pack.get("questions") or []:
+    _qid = _q.get("id", "<missing>")
+    if _q.get("loadBearing") is True:
+        _g = _q.get("guidance")
+        check(
+            isinstance(_g, dict)
+            and all(isinstance(_g.get(_k), str) and len(_g[_k].strip()) > 0 for _k in ("minimum", "microsoft", "recommended", "whyDiffers")),
+            f"Gate 1: loadBearing question {_qid} missing complete guidance triad",
+        )
+        _ci = _q.get("changeImpact")
+        check(
+            isinstance(_ci, dict)
+            and _ci.get("level") in ("immutable", "disruptive", "mutable")
+            and isinstance(_ci.get("note"), str)
+            and len(_ci["note"].strip()) > 0,
+            f"Gate 1: loadBearing question {_qid} missing valid changeImpact",
+        )
+    for _opt in _q.get("options") or []:
+        _oid = _opt.get("id", "<missing>")
+        _pi = _opt.get("postureImpact")
+        _dis = _opt.get("disables")
+        if _pi == "reduced":
+            check(
+                isinstance(_dis, list) and len(_dis) >= 1 and all(isinstance(x, str) and len(x.strip()) > 0 for x in _dis),
+                f"Gate 1: {_qid}/{_oid} postureImpact=reduced requires non-empty disables[]",
+            )
+        if _dis is not None:
+            check(
+                _pi == "reduced",
+                f"Gate 1: {_qid}/{_oid} declares disables[] without postureImpact=reduced",
+            )
+check(any(_q.get("id") == "q-subscription-topology" for _q in pack.get("questions") or []), "Gate 1: missing q-subscription-topology")
+
 # ---------------------------------------------------------------------------
 # Gate 2 & 5: Base satisfiability + zero priors in B_bg
 # ---------------------------------------------------------------------------

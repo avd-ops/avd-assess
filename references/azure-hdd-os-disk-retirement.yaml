@@ -1,0 +1,19 @@
+id: azure-hdd-os-disk-retirement
+title: Migrate your Standard HDD OS disks by September 08, 2028
+url: https://learn.microsoft.com/azure/virtual-machines/disks-hdd-os-retirement
+pin: "Learn git_commit_id 59b79ab9d306aaa18546120b32ad2c82b05ed15f, updated_at 2026-11-20"
+read: 2026-12-27
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [capacity, governance]
+notes: Retirement notice for Standard HDD (Standard_LRS) managed OS disks; applies to Windows and Linux VMs.
+claims:
+  - id: retirement-date
+    says: On September 8, 2028, Standard HDD OS disk support retires and remaining Standard HDD OS disks are automatically converted to equivalent-size Standard SSD, increasing recurring monthly OS disk spend and risking service disruption.
+    kind: published
+  - id: recommended-target
+    says: New and migrated VM OS disks should use Standard SSD (StandardSSD_LRS) for closest price-to-performance or Premium SSD (Premium_LRS) for higher performance.
+    kind: published
+  - id: scope-exclusions
+    says: Ephemeral OS disks, Standard HDD disk snapshots, and Azure Site Recovery Standard HDD OS disks are unaffected by the September 8, 2028 retirement.
+    kind: published

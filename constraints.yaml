@@ -259,3 +259,68 @@ rules:
     summary: Sub-hour or multi-region active RPO/RTO goals conflict with near-zero standing cost floors; ships advisory until budget envelopes and settled C17 ledgers exist.
     positiveFixture: { infraPosture: near-zero, availabilityClass: mission-critical-sub-hour }
     negativeFixture: { infraPosture: near-zero, availabilityClass: standard-business }
+
+  - id: avd-metadata-region-commercial-geo-unsupported
+    scope: sub
+    when:
+      - { field: cloud, op: eq, value: commercial }
+      - { field: metadataScope, op: eq, value: geographical }
+      - { field: metadataLocation, op: in, value: [australiasoutheast, koreasouth, southindia, brazilsouth, francecentral, germanywestcentral, norwayeast, swedencentral, switzerlandnorth, uaenorth, usgovvirginia, usgovarizona, usgovtexas] }
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [unsupported-environment]
+    claims:
+      - ref:avd-data-locations#geographical-supported-regions
+      - ref:avd-data-locations#regional-only-regions
+    summary: Selected Azure region does not support AVD geographical host-pool metadata storage in Commercial cloud.
+    positiveFixture: { cloud: commercial, metadataScope: geographical, metadataLocation: australiasoutheast }
+    negativeFixture: { cloud: commercial, metadataScope: geographical, metadataLocation: eastus2 }
+
+  - id: avd-metadata-region-commercial-regional-unsupported
+    scope: sub
+    when:
+      - { field: cloud, op: eq, value: commercial }
+      - { field: metadataScope, op: eq, value: regional }
+      - { field: metadataLocation, op: in, value: [uksouth, ukwest, westus3, brazilsouth, francecentral, germanywestcentral, norwayeast, swedencentral, switzerlandnorth, uaenorth, usgovvirginia, usgovarizona, usgovtexas] }
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [unsupported-environment]
+    claims:
+      - ref:avd-data-locations#regional-supported-regions
+      - ref:avd-data-locations#geographical-only-regions
+    summary: Selected Azure region does not support AVD regional host-pool metadata storage in Commercial cloud.
+    positiveFixture: { cloud: commercial, metadataScope: regional, metadataLocation: uksouth }
+    negativeFixture: { cloud: commercial, metadataScope: regional, metadataLocation: eastus2 }
+
+  - id: avd-metadata-region-usgov-unsupported
+    scope: sub
+    when:
+      - { field: cloud, op: eq, value: usgov }
+      - { field: metadataLocation, op: in, value: [eastus, eastus2, centralus, northcentralus, southcentralus, westus, westus2, westus3, canadacentral, northeurope, westeurope, uksouth, australiaeast, japaneast, southeastasia] }
+    class: infeasible
+    defaultOutcome: blocked
+    waivable: false
+    resolutions: [unsupported-environment]
+    claims:
+      - ref:azure-government-avd#usgov-regions
+      - ref:avd-data-locations#usgov-metadata-regions
+    summary: Azure US Government AVD host-pool metadata storage is supported only in usgovvirginia, usgovarizona, and usgovtexas.
+    positiveFixture: { cloud: usgov, metadataLocation: eastus2 }
+    negativeFixture: { cloud: usgov, metadataLocation: usgovvirginia }
+
+  - id: azure-hdd-os-disk-retirement
+    scope: hp
+    when:
+      - { field: diskSku, op: eq, value: Standard_LRS }
+    class: tension
+    defaultOutcome: conditional
+    waivable: true
+    resolutions: [enable-alternate-control, attest-waiver]
+    claims:
+      - ref:azure-hdd-os-disk-retirement#retirement-date
+      - ref:azure-hdd-os-disk-retirement#recommended-target
+    summary: Standard HDD OS disks (Standard_LRS) retire on September 8, 2028 and auto-convert to equivalent-size Standard SSD, increasing recurring monthly OS disk spend; use StandardSSD_LRS (E10_LRS) or Premium_LRS (P10_LRS).
+    positiveFixture: { diskSku: Standard_LRS }
+    negativeFixture: { diskSku: StandardSSD_LRS }
