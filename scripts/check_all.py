@@ -43,6 +43,7 @@ CHECKS = [
     ["tests/check_wording.py"],
     ["tests/check_security_review.py"],
     ["tests/check_threat_register.py"],
+    ["tests/check_threat_radar.py"],
     ["tests/check_deploy_config.py"],
     ["tests/check_routing.py"],
     ["tests/check_bundle.py"],

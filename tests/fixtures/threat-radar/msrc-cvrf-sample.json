@@ -1,0 +1,67 @@
+{
+  "DocumentTitle": {"Value": "Sample Security Updates"},
+  "ProductTree": {
+    "FullProductName": [
+      {"ProductID": "P1", "Value": "Windows 11 for x64-based Systems"},
+      {"ProductID": "P2", "Value": "Microsoft Edge (Chromium-based)"},
+      {"ProductID": "P3", "Value": "Windows App"},
+      {"ProductID": "P4", "Value": "FSLogix"},
+      {"ProductID": "P5", "Value": "Windows 11 Enterprise multi-session"}
+    ],
+    "Branch": [
+      {
+        "Items": [
+          {
+            "FullProductName": [
+              {"ProductID": "P6", "Value": "Azure Monitor Agent"}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "Vulnerability": [
+    {
+      "CVE": "CVE-2026-9001",
+      "Title": {"Value": "Windows Common Log File System Driver Elevation of Privilege Vulnerability"},
+      "Notes": [{"Type": 1, "Value": "Local CLFS driver bug on multi-session hosts."}],
+      "ProductStatuses": [{"ProductID": ["P5"]}],
+      "CWE": [{"Value": "CWE-269"}]
+    },
+    {
+      "CVE": "CVE-2026-9002",
+      "Title": {"Value": "Microsoft Edge Use After Free Vulnerability"},
+      "Notes": [{"Type": 1, "Value": "Affects hardcoded cards and thirdparty guards inside browser."}],
+      "ProductStatuses": [{"ProductID": ["P2"]}],
+      "CWE": [{"Value": "CWE-416"}]
+    },
+    {
+      "CVE": "CVE-2026-9003",
+      "Title": {"Value": "Windows App Remote Code Execution Vulnerability"},
+      "Notes": [{"Type": 1, "Value": "RDP redirection flaw affecting Windows App clients."}],
+      "ProductStatuses": [{"ProductID": ["P3"]}],
+      "CWE": [{"Value": "CWE-787"}]
+    },
+    {
+      "CVE": "CVE-2026-9004",
+      "Title": {"Value": "FSLogix Profile Service Elevation of Privilege Vulnerability"},
+      "Notes": [{"Type": 1, "Value": "ACL bypass during container mount."}],
+      "ProductStatuses": [{"ProductID": ["P4"]}],
+      "CWE": [{"Value": "CWE-269"}]
+    },
+    {
+      "CVE": "CVE-2026-9005",
+      "Title": {"Value": "Windows Generic Component Information Disclosure"},
+      "Notes": [{"Type": 1, "Value": "Generic local parser issue with hardcoded cards metadata."}],
+      "ProductStatuses": [{"ProductID": ["P1"]}],
+      "CWE": [{"Value": "CWE-200"}]
+    },
+    {
+      "CVE": "CVE-2026-9006",
+      "Title": {"Value": "Telemetry Extension Elevation of Privilege"},
+      "Notes": [{"Type": 1, "Value": "Local elevation inside collector process."}],
+      "ProductStatuses": [{"ProductID": ["P6"]}],
+      "CWE": [{"Value": "CWE-269"}]
+    }
+  ]
+}

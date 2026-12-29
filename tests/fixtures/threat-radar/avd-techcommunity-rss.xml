@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Azure Virtual Desktop Blog</title>
+    <link>https://techcommunity.microsoft.com/category/azure-virtual-desktop/blog/azurevirtualdesktopblog</link>
+    <item>
+      <title>Zero Trust hardening updates for Windows 365 and AVD multi-session hosts</title>
+      <link>https://techcommunity.microsoft.com/t5/azure-virtual-desktop-blog/zero-trust-avd/ba-p/12345</link>
+      <guid>https://techcommunity.microsoft.com/t5/azure-virtual-desktop-blog/zero-trust-avd/ba-p/12345</guid>
+      <pubDate>Mon, 23 Nov 2026 17:00:00 GMT</pubDate>
+      <description>Unparsed body.</description>
+    </item>
+    <item>
+      <title>Quarterly webinar recap for desktop admins</title>
+      <link>https://techcommunity.microsoft.com/t5/azure-virtual-desktop-blog/webinar/ba-p/12346</link>
+      <guid>https://techcommunity.microsoft.com/t5/azure-virtual-desktop-blog/webinar/ba-p/12346</guid>
+      <pubDate>Tue, 10 Nov 2026 17:00:00 GMT</pubDate>
+      <description>No security keyword.</description>
+    </item>
+  </channel>
+</rss>
