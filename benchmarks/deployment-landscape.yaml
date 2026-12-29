@@ -4,7 +4,7 @@
 # Pure ASCII only. Neutral technical identification per avd-ops Decision 0036.
 schema: avd-deployment-landscape/v1
 version: 1
-lastReviewed: "2026-12-21"
+lastReviewed: "2026-12-29"
 disclaimer: "Community research project. Not affiliated with, endorsed by, or supported by the author's employer or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied."
 
 solutions:
@@ -156,15 +156,15 @@ solutions:
   - id: avd-ops-landing-zone
     name: "avd-ops/avd-landing-zone"
     category: open-source-accelerator
-    devStatus: maintenance
-    devStatusDetail: "Maintenance (core Bicep) / Active (planes overlays)"
-    lastReviewed: "2026-12-21"
+    devStatus: active
+    devStatusDetail: "Active (AI-assisted front door per ADR 0078; legacy root Bicep frozen)"
+    lastReviewed: "2026-12-29"
     controlPlane: native-avd-arm
     benchmarkEligibility: eligible-v1-native
     benchmarkStatus: adapter-ready
     targetAdapter: avd-sandbox-batch
     sourceUrl: "https://github.com/avd-ops/avd-landing-zone"
-    notes: "Cloud-native Bicep in maintenance mode; portal and non-Azure control-plane overlays remain active."
+    notes: "AI-assisted AVD and Windows 365 landing-zone front door composing pinned Azure/missionlz, Azure/FederalAVD, and planes/ overlays via contracts (legacy root Bicep frozen; sandbox orchestration superseded by avd-benchmark per ADR 0066)."
 
   - id: avd-ops-hcl
     name: "avd-ops/avd-hcl"
@@ -507,17 +507,17 @@ solutions:
     notes: "Turnkey managed DaaS and AVD deployment and operations platform built on Azure."
 
   - id: dincloud-atsg
-    name: "dinCloud (ATSG)"
+    name: "dinCloud (XTIUM, formerly ATSG)"
     category: managed-daas
     devStatus: active
     devStatusDetail: "Active"
-    lastReviewed: "2026-12-21"
+    lastReviewed: "2026-12-29"
     controlPlane: vendor-control-plane
     benchmarkEligibility: eligible-phase5-byo-adapter
     benchmarkStatus: untested
     targetAdapter: byo-external-attach
     sourceUrl: "https://www.dincloud.com/"
-    notes: "Managed cloud desktop and workspace delivery integrated into ATSG's portfolio."
+    notes: "Managed cloud desktop and workspace delivery integrated into XTIUM's (formerly ATSG) portfolio."
 
   - id: v2-cloud
     name: "V2 Cloud"
