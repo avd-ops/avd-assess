@@ -1,0 +1,196 @@
+{
+  "$schema": "https://assess.avd-ops.dev/schemas/avd-threat-register/v1.json",
+  "schema": "avd-threat-register/v1",
+  "version": "1.0.0",
+  "updated": "2026-12-29",
+  "threats": [
+    {
+      "id": "AVD-T01",
+      "status": "active",
+      "title": "AiTM session token theft and Conditional Access bypass",
+      "layer": "identity-broker",
+      "lasrLayers": [
+        "identity-and-session",
+        "network-and-service"
+      ],
+      "mitreAttack": [
+        "T1078.004",
+        "T1550.001"
+      ],
+      "aztIds": [
+        "AZT104"
+      ],
+      "appliesTo": [
+        "avd-pooled",
+        "avd-personal",
+        "win365"
+      ],
+      "cloudParity": {
+        "commercial": "Documented",
+        "azure-usgov": "Documented",
+        "m365-gcch": "Documented",
+        "dod": "Documented",
+        "secretTopSecretNote": "not publicly documented -- verify with Microsoft account team"
+      },
+      "evidenceLinks": [
+        {
+          "type": "learn",
+          "id": "avd-security-guide-ca",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/security-guide",
+          "addedUtc": "2026-12-29T00:00:00Z",
+          "summary": "AVD security guide guidance for Conditional Access, MFA, and phishing-resistant authentication."
+        }
+      ],
+      "controls": [
+        {
+          "controlId": "ca-avd-phishing-resistant-report-only",
+          "applicability": "all",
+          "waivable": true,
+          "enforcementPath": "planes-overlay",
+          "enforcementState": "report-only",
+          "defaultEnabled": false,
+          "targetRef": "planes/entra/conditional-access-avd-report-only.json"
+        }
+      ],
+      "assess": {
+        "c11Paths": [
+          "/entra/conditionalAccess/avdPolicyCount"
+        ],
+        "c34CheckIds": [
+          "sec-entra-ca-avd"
+        ],
+        "maesterIds": [
+          "MT.1007"
+        ],
+        "psruleIds": []
+      },
+      "detect": {
+        "sources": [
+          "EntraSigninLogs",
+          "EntraRiskDetections"
+        ],
+        "kqlRefs": [
+          "Azure/Azure-Sentinel:Hunting Queries/SigninLogs/AiTM-Session-Hijack"
+        ],
+        "canaryTier": "none"
+      },
+      "contain": {
+        "l1": null,
+        "l2Playbook": null,
+        "l3Checklist": "p4-ca-and-token-revocation-checklist",
+        "localCheck": null
+      },
+      "proofByCloud": {
+        "commercial": {
+          "status": "not_assessed"
+        },
+        "azure-usgov": {
+          "status": "not_assessed"
+        },
+        "m365-gcch": {
+          "status": "not_assessed"
+        },
+        "dod": {
+          "status": "not_assessed"
+        }
+      }
+    },
+    {
+      "id": "AVD-T17",
+      "status": "active",
+      "title": "Cloud control-plane persistence and Tier 0 commingling",
+      "layer": "control-plane-ai",
+      "lasrLayers": [
+        "management-and-control",
+        "data"
+      ],
+      "mitreAttack": [
+        "T1098.001",
+        "T1485"
+      ],
+      "appliesTo": [
+        "avd-pooled",
+        "avd-personal",
+        "win365",
+        "hybrid"
+      ],
+      "cloudParity": {
+        "commercial": "Documented",
+        "azure-usgov": "Documented",
+        "m365-gcch": "N/A",
+        "dod": "Documented",
+        "secretTopSecretNote": "not publicly documented -- verify with Microsoft account team"
+      },
+      "evidenceLinks": [
+        {
+          "type": "learn",
+          "id": "dart-control-plane-persistence",
+          "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-azure-resource-manager",
+          "addedUtc": "2026-12-29T00:00:00Z",
+          "summary": "Microsoft DART guidance on Azure control-plane persistence and Tier 0 separation."
+        }
+      ],
+      "controls": [
+        {
+          "controlId": "tier0-rg-separation",
+          "applicability": "all",
+          "waivable": false,
+          "enforcementPath": "block",
+          "enforcementState": "enforced",
+          "defaultEnabled": true,
+          "targetRef": "deploy-config/v2#resourceGroupOverrides"
+        },
+        {
+          "controlId": "rsv-immutable-backups",
+          "applicability": "prod-only",
+          "waivable": false,
+          "enforcementPath": "block",
+          "enforcementState": "enforced",
+          "defaultEnabled": true,
+          "targetRef": "upstream-param#recoveryServicesVaultImmutability"
+        }
+      ],
+      "assess": {
+        "c11Paths": [
+          "/subscriptions/*/roleAssignments"
+        ],
+        "c34CheckIds": [
+          "sec-ctrl-tier0-separation"
+        ],
+        "maesterIds": [],
+        "psruleIds": [
+          "Azure.RSV.ImmutableVault"
+        ]
+      },
+      "detect": {
+        "sources": [
+          "AzureActivity"
+        ],
+        "kqlRefs": [
+          "Azure/Azure-Sentinel:Hunting Queries/AzureActivity/ControlPlane-Persistence"
+        ],
+        "canaryTier": "none"
+      },
+      "contain": {
+        "l1": null,
+        "l2Playbook": null,
+        "l3Checklist": "p4-control-plane-persistence-audit",
+        "localCheck": null
+      },
+      "proofByCloud": {
+        "commercial": {
+          "status": "not_assessed"
+        },
+        "azure-usgov": {
+          "status": "not_assessed"
+        },
+        "m365-gcch": {
+          "status": "not_assessed"
+        },
+        "dod": {
+          "status": "not_assessed"
+        }
+      }
+    }
+  ]
+}

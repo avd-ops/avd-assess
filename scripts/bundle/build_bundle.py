@@ -34,7 +34,7 @@ PROFILE = "avd-assess-bundle/v1"
 # What goes in the bundle (section 4.1), as patterns over the commit's tracked paths. '*' stays within
 # a folder; '**' crosses folders.
 INCLUDE = [
-    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json", "endpoints-usgov.json", "routing.json",
+    "index.json", "method.json", "map.json", "predicates.json", "security-review.json", "endpoints.json", "endpoints-usgov.json", "routing.json", "threat-register.json",
     "benchmarks/deployment-landscape.json", "benchmarks/deployment-landscape.md",
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
@@ -53,7 +53,7 @@ INCLUDE = [
 ]
 # Files that must be there; the rest of INCLUDE is taken when present (security-review.json and
 # endpoints.json join when their pull requests merge).
-REQUIRED = ["index.json", "method.json", "map.json", "predicates.json", "contracts/fact-register.json", "LICENSE", "NOTICE",
+REQUIRED = ["index.json", "method.json", "map.json", "predicates.json", "threat-register.json", "contracts/fact-register.json", "LICENSE", "NOTICE",
             "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py"]
 # The documents: resource name and the JSON pointers to their IDs ('*' = every array item). A test
 # (tests/check_bundle.py) fails when a document holds an 'id' at a path not listed here.
@@ -73,6 +73,7 @@ DOCUMENTS = {
     "endpoints.json": ("endpoints", ["/lists/*/id", "/endpoints/*/id"]),
     "endpoints-usgov.json": ("endpoints-usgov", ["/lists/*/id", "/endpoints/*/id"]),
     "routing.json": ("routing", ["/routes/*/id"]),
+    "threat-register.json": ("threat-register", ["/threats/*/id", "/threats/*/evidenceLinks/*/id"]),
     "contracts/fact-register.json": ("fact-register", ["/facts/*/id", "/decisions/*/id"]),
     "contracts/run-use-cases.json": ("run-use-cases", ["/useCases/*/id"]),
     "contracts/cloud-environments.json": ("cloud-environments", ["/environments/*/id"]),

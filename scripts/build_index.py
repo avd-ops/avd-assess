@@ -3,9 +3,9 @@
 map.json (avd-assess-map/v1) from pillars.yaml, dimensions.yaml, baselines.yaml, use-cases.yaml and
 gold-standards.yaml, predicates.json (avd-assess-predicates/v1) from structured predicates blocks in
 baselines.yaml and gold-standards.yaml, endpoints.json (avd-assess-endpoints/v1) from endpoints.yaml,
-and security-review.json (avd-assess-security-review/v1) from security-review.yaml, and routing.json
-(avd-assess-routing/v1) from routing.yaml, so readers need no
-YAML parser. --check fails when any of them is stale.
+and security-review.json (avd-assess-security-review/v1) from security-review.yaml, routing.json
+(avd-assess-routing/v1) from routing.yaml, and threat-register.json (avd-threat-register/v1) from
+threat-register.yaml, so readers need no YAML parser. --check fails when any of them is stale.
 
 Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
@@ -24,6 +24,7 @@ SECURITY = ROOT / "security-review.json"
 ENDPOINTS = ROOT / "endpoints.json"
 ENDPOINTS_USGOV = ROOT / "endpoints-usgov.json"
 ROUTING = ROOT / "routing.json"
+THREAT_REGISTER = ROOT / "threat-register.json"
 # Where a probe can run, and the lists each vantage judges, in the order views are written.
 VANTAGES = {"browser": ["client"], "device": ["client"], "host": ["host", "platform"]}
 REF_KEYS = ["id", "title", "url", "pin", "archive", "read", "license", "areas", "pillars", "clouds", "notes", "deprecated", "claims"]
@@ -192,6 +193,12 @@ def build_routing():
     return json.dumps(out, indent=2, ensure_ascii=True, default=str) + "\n"
 
 
+def build_threat_register():
+    """Compiles threat-register.yaml into threat-register.json (C38, avd-threat-register/v1)."""
+    doc = yaml.safe_load((ROOT / "threat-register.yaml").read_text(encoding="utf-8")) or {}
+    return json.dumps(doc, indent=2, ensure_ascii=True, default=str) + "\n"
+
+
 def main():
     wanted = {
         OUT: build(),
@@ -201,13 +208,14 @@ def main():
         ENDPOINTS_USGOV: build_endpoints("endpoints-usgov.yaml"),
         SECURITY: build_security(),
         ROUTING: build_routing(),
+        THREAT_REGISTER: build_threat_register(),
     }
     if "--check" in sys.argv:
         stale = [p.name for p, text in wanted.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         if stale:
             print(f"RESULT FAIL {', '.join(stale)} stale; run python3 scripts/build_index.py")
             return 1
-        print("RESULT PASS index.json, map.json, predicates.json, endpoints.json, endpoints-usgov.json, security-review.json and routing.json are current")
+        print("RESULT PASS index.json, map.json, predicates.json, endpoints.json, endpoints-usgov.json, security-review.json, routing.json and threat-register.json are current")
         return 0
     for p, text in wanted.items():
         p.write_text(text, encoding="utf-8", newline="\n")
