@@ -54,6 +54,11 @@ EXAMPLES = {
     "examples/assess/federalavd-handoff-local.example.json": "federalavd-handoff.schema.json",
     "examples/assess/federalavd-handoff-public.example.json": "federalavd-handoff.schema.json",
     "examples/assess/migration-scenarios.example.json": "migration-scenarios.schema.json",
+    "examples/assess/pricing-catalog.example.json": "pricing-catalog.schema.json",
+    "examples/assess/pricing-catalog-lock.example.json": "pricing-catalog-lock.schema.json",
+    "examples/assess/pricing-overrides.example.json": "pricing-overrides.schema.json",
+    "examples/assess/win365-handoff.example.json": "win365-handoff.schema.json",
+    "examples/assess/workload-plan.example.json": "workload-plan.schema.json",
     "examples/estate-rag/estate-index.example.json": "estate-index.schema.json",
     "examples/estate-rag/estate-index-response.example.json": "estate-index-response.schema.json",
     "examples/estate-rag/estate-card.example.json": "estate-card.schema.json",
@@ -1115,6 +1120,182 @@ if c25_schema is not None:
             pkg_probs = build_bundle.validate_packaged_evidence({f"evidence/{epath.name}": ebytes})
             if not any("quarantined" in p for p in pkg_probs):
                 err(ROOT / "scripts/bundle/build_bundle.py", f"expected validate_packaged_evidence quarantine rejection, got {pkg_probs!r}")
+
+# ADR 0074 Wave 1: vm-skus.json <-> gpu-skus.json cross-check, additive C11/C27 checks, and pricing/plan negative tests.
+vm_path = CONTRACTS / "vm-skus.json"
+vm_doc = load(vm_path)
+gpu_doc = load(CONTRACTS / "gpu-skus.json")
+if vm_doc is not None and "vm-skus.schema.json" in schemas:
+    report(vm_path, Draft202012Validator(schemas["vm-skus.schema.json"]), vm_doc)
+    vm_names = [s.get("vmSize") for s in vm_doc.get("skus", [])]
+    if len(vm_names) != len(set(vm_names)):
+        err(vm_path, "duplicate vmSize in vm-skus.json")
+    if gpu_doc is not None:
+        gpu_by_name = {g["vmSize"]: g for g in gpu_doc.get("supported", []) if isinstance(g, dict) and g.get("vmSize")}
+        for sku_entry in vm_doc.get("skus", []):
+            sname = sku_entry.get("vmSize")
+            if (sku_entry.get("gpuCount") or 0) > 0:
+                if sname not in gpu_by_name:
+                    err(vm_path, f"GPU SKU {sname!r} missing from contracts/gpu-skus.json")
+                else:
+                    expected_grid = gpu_by_name[sname].get("gridLicenseMaxUsers") or 0
+                    if sku_entry.get("gridIncludedMaxUsers") != expected_grid:
+                        err(vm_path, f"{sname}: gridIncludedMaxUsers {sku_entry.get('gridIncludedMaxUsers')!r} != gpu-skus.json {expected_grid!r}")
+            elif sku_entry.get("gridIncludedMaxUsers", 0) != 0:
+                err(vm_path, f"non-GPU SKU {sname!r} must have gridIncludedMaxUsers=0")
+
+if "current-state-facts.schema.json" in schemas:
+    c11v_w1 = Draft202012Validator(schemas["current-state-facts.schema.json"])
+    c11_w1_base = {
+        "schema": "avd-current-state-facts/v1",
+        "estate": "est-0a1b2c3d",
+        "generatedUtc": "2026-12-29T00:00:00Z",
+        "producer": {"name": "avd_current_state_facts.ps1", "version": "1.4.0"},
+        "sources": [{"kind": "collector", "generatedUtc": "2026-12-29T00:00:00Z", "manifestSha256": "a" * 64}],
+        "subscriptions": [{
+            "id": "sub-1a2b3c4d",
+            "collectedUtc": "2026-12-29T00:00:00Z",
+            "regions": ["eastus2"],
+            "counts": {"hostPools": 1},
+            "hostPools": [{
+                "id": "hp-00000001",
+                "region": "eastus2",
+                "type": "Pooled",
+                "loadBalancer": "BreadthFirst",
+                "maxSessionLimit": 12,
+                "sizing": {
+                    "vmSize": "Standard_D8as_v6",
+                    "osDiskSku": "Premium_LRS",
+                    "osDiskGiB": 128,
+                    "maxSessionLimit": 12,
+                    "currentHostCount": 4,
+                    "deallocatedHostCount": 1,
+                    "sessionHostConfigEnabled": False,
+                },
+                "regionalCapacityStatus": "available",
+                "sessionHosts": {"total": 4, "status": {"Available": 3, "Unavailable": 1}},
+            }],
+            "virtualMachines": {"total": 4},
+            "storageAccounts": [],
+            "network": {},
+            "keyVaults": {},
+            "logAnalytics": {},
+            "policy": {},
+            "roleAssignments": {},
+        }],
+        "validations": [],
+        "redactedValues": 0,
+    }
+    report(SCHEMAS / "current-state-facts.schema.json", c11v_w1, c11_w1_base, "c11-sizing ")
+    for cap_status in ("available", "constrained", "quota-exceeded", "unknown"):
+        ok_cap = copy.deepcopy(c11_w1_base)
+        ok_cap["subscriptions"][0]["hostPools"][0]["regionalCapacityStatus"] = cap_status
+        report(SCHEMAS / "current-state-facts.schema.json", c11v_w1, ok_cap, f"c11-cap-{cap_status} ")
+    for bad_label, mutate in (
+        ("bad sizing vmSize", lambda d: d["subscriptions"][0]["hostPools"][0]["sizing"].__setitem__("vmSize", "invalid-vm")),
+        ("sizing osDiskGiB zero", lambda d: d["subscriptions"][0]["hostPools"][0]["sizing"].__setitem__("osDiskGiB", 0)),
+        ("sizing extra key", lambda d: d["subscriptions"][0]["hostPools"][0]["sizing"].__setitem__("hostNames", ["vm1"])),
+        ("bad regionalCapacityStatus", lambda d: d["subscriptions"][0]["hostPools"][0].__setitem__("regionalCapacityStatus", "full")),
+    ):
+        bad_doc = copy.deepcopy(c11_w1_base)
+        mutate(bad_doc)
+        if c11v_w1.is_valid(bad_doc):
+            err(SCHEMAS / "current-state-facts.schema.json", f"C11 schema accepted invalid sizing/capacity ({bad_label})")
+
+if "measured-usage.schema.json" in schemas:
+    c27v = Draft202012Validator(schemas["measured-usage.schema.json"])
+    c27_ex = load(CONTRACTS / "examples/assess/measured-usage.example.json")
+    if c27_ex is not None:
+        c27_legacy = copy.deepcopy(c27_ex)
+        c27_legacy.pop("hasSuppressedSmallCohorts", None)
+        for k in ("n", "quantileMethod", "windowDays", "windowStartUtc", "windowEndUtc"):
+            c27_legacy["measurementGate"].pop(k, None)
+        for k in ("n", "quantileMethod"):
+            c27_legacy["groups"][0]["cpuPerUserCores"].pop(k, None)
+            c27_legacy["groups"][0]["memoryPerUserGiB"].pop(k, None)
+        c27_legacy["groups"][0]["memoryPerUserGiB"].pop("p99", None)
+        report(SCHEMAS / "measured-usage.schema.json", c27v, c27_legacy, "c27-legacy-compat ")
+        for bad_label, mutate in (
+            ("integer hasSuppressedSmallCohorts", lambda d: d.__setitem__("hasSuppressedSmallCohorts", 1)),
+            ("suppressedSmallCohortCount forbidden", lambda d: d.__setitem__("suppressedSmallCohortCount", 1)),
+            ("bad quantileMethod", lambda d: d["measurementGate"].__setitem__("quantileMethod", "median")),
+            ("percentiles n zero", lambda d: d["groups"][0]["cpuPerUserCores"].__setitem__("n", 0)),
+            ("userCount under 10", lambda d: d["groups"][0].__setitem__("userCount", 9)),
+        ):
+            bad_doc = copy.deepcopy(c27_ex)
+            mutate(bad_doc)
+            if c27v.is_valid(bad_doc):
+                err(SCHEMAS / "measured-usage.schema.json", f"C27 schema accepted invalid doc ({bad_label})")
+
+if "pricing-catalog.schema.json" in schemas:
+    pcv = Draft202012Validator(schemas["pricing-catalog.schema.json"])
+    pc_ex = load(CONTRACTS / "examples/assess/pricing-catalog.example.json")
+    if pc_ex is not None:
+        for bad_label, mutate in (
+            ("embedded rawLfSha256", lambda d: d.__setitem__("rawLfSha256", "sha256:" + ("a" * 64))),
+            ("mixed value and status in meterOneOf", lambda d: d["regions"]["commercial:centralus"]["vms"]["Standard_D8as_v6"].__setitem__("ahbHourly", {"value": 0, "billingUnit": "perHour", "priceSemantics": "hourly", "status": "unavailable"})),
+            ("invalid region prefix", lambda d: d["regions"].__setitem__("gov:eastus", {})),
+            ("unknown top-level key", lambda d: d.__setitem__("extraKey", True)),
+        ):
+            bad_doc = copy.deepcopy(pc_ex)
+            mutate(bad_doc)
+            if pcv.is_valid(bad_doc):
+                err(SCHEMAS / "pricing-catalog.schema.json", f"pricing-catalog schema accepted invalid doc ({bad_label})")
+
+if "pricing-catalog-lock.schema.json" in schemas:
+    pclv = Draft202012Validator(schemas["pricing-catalog-lock.schema.json"])
+    pcl_ex = load(CONTRACTS / "examples/assess/pricing-catalog-lock.example.json")
+    if pcl_ex is not None:
+        for bad_label, mutate in (
+            ("non-sha256 rawLfSha256", lambda d: d.__setitem__("rawLfSha256", "md5:1234")),
+            ("zero bytes", lambda d: d.__setitem__("bytes", 0)),
+        ):
+            bad_doc = copy.deepcopy(pcl_ex)
+            mutate(bad_doc)
+            if pclv.is_valid(bad_doc):
+                err(SCHEMAS / "pricing-catalog-lock.schema.json", f"pricing-catalog-lock schema accepted invalid doc ({bad_label})")
+
+if "pricing-overrides.schema.json" in schemas:
+    pov = Draft202012Validator(schemas["pricing-overrides.schema.json"])
+    po_ex = load(CONTRACTS / "examples/assess/pricing-overrides.example.json")
+    if po_ex is not None:
+        for bad_label, mutate in (
+            ("exportable true", lambda d: d.__setitem__("exportable", True)),
+            ("missing exportable", lambda d: d.pop("exportable", None)),
+        ):
+            bad_doc = copy.deepcopy(po_ex)
+            mutate(bad_doc)
+            if pov.is_valid(bad_doc):
+                err(SCHEMAS / "pricing-overrides.schema.json", f"pricing-overrides schema accepted invalid doc ({bad_label})")
+
+if "win365-handoff.schema.json" in schemas:
+    whv = Draft202012Validator(schemas["win365-handoff.schema.json"])
+    wh_ex = load(CONTRACTS / "examples/assess/win365-handoff.example.json")
+    if wh_ex is not None:
+        for bad_label, mutate in (
+            ("non-learn guidanceLink", lambda d: d.__setitem__("guidanceLinks", ["https://example.org/installer.exe"])),
+            ("extra policyStarter property", lambda d: d["policyStarter"].__setitem__("tenantId", "-".join(["a" * 8, "b" * 4, "c" * 4, "d" * 4, "e" * 12]))),
+        ):
+            bad_doc = copy.deepcopy(wh_ex)
+            mutate(bad_doc)
+            if whv.is_valid(bad_doc):
+                err(SCHEMAS / "win365-handoff.schema.json", f"win365-handoff schema accepted invalid doc ({bad_label})")
+
+if "workload-plan.schema.json" in schemas:
+    wpv = Draft202012Validator(schemas["workload-plan.schema.json"])
+    wp_ex = load(CONTRACTS / "examples/assess/workload-plan.example.json")
+    if wp_ex is not None:
+        for bad_label, mutate in (
+            ("customOverridesApplied with exportable true", lambda d: (d.__setitem__("customOverridesApplied", True), d.__setitem__("exportable", True))),
+            ("excluded dev-box candidate", lambda d: d["cohorts"][0]["candidates"][0].__setitem__("target", "dev-box")),
+            ("excluded avd-classic candidate", lambda d: d["cohorts"][0]["candidates"][0].__setitem__("target", "avd-classic")),
+            ("integer suppressedSmallCohortCount", lambda d: d.__setitem__("suppressedSmallCohortCount", 1)),
+            ("extra subscriptionId in handoff", lambda d: d["cohorts"][0]["handoff"].__setitem__("subscriptionId", "-".join(["1" * 8, "2" * 4, "3" * 4, "4" * 4, "5" * 12]))),
+        ):
+            bad_doc = copy.deepcopy(wp_ex)
+            mutate(bad_doc)
+            if wpv.is_valid(bad_doc):
+                err(SCHEMAS / "workload-plan.schema.json", f"workload-plan schema accepted invalid doc ({bad_label})")
 
 if errors:
     print("\n".join(errors))

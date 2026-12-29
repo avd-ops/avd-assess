@@ -39,7 +39,7 @@ INCLUDE = [
     "benchmarks/corpus.json",
     "contracts/fact-register.json", "contracts/run-use-cases.json", "contracts/cloud-environments.json",
     "contracts/c26-bindings.json",
-    "contracts/gpu-skus.json", "contracts/estate-views.json",
+    "contracts/gpu-skus.json", "contracts/vm-skus.json", "contracts/estate-views.json",
     "contracts/schemas/*.json", "evidence/schema.json", "evidence/bm-*.json", "contracts/examples/**",
     "methods/*.md", "gaps/*.md", "recipes/*.md", "docs/math-spec.md", "contracts/README.md", "README.md", "llms.txt", "LICENSE", "NOTICE",
     "tools/avd_assess_bundle.py", "tools/AvdAssessBundle.psm1", "tools/diff_bundle.py",
@@ -79,6 +79,7 @@ DOCUMENTS = {
     "contracts/c26-bindings.json": ("c26-bindings", []),
     "benchmarks/deployment-landscape.json": ("deployment-landscape", ["/solutions/*/id"]),
     "contracts/gpu-skus.json": ("gpu-skus", []),
+    "contracts/vm-skus.json": ("vm-skus", []),
     "contracts/estate-views.json": ("estate-views", ["/views/*/id"]),
     "benchmarks/corpus.json": ("benchmark-corpus", ["/profiles/*/id", "/records/*/id", "/records/*/profile/id"]),
 }

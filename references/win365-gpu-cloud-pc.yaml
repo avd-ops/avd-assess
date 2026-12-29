@@ -1,0 +1,14 @@
+id: win365-gpu-cloud-pc
+title: GPU Cloud PCs in Windows 365
+url: https://learn.microsoft.com/windows-365/enterprise/gpu-cloud-pc
+pin: "Learn git_commit_id 8665458bca69674dd16d02615ca343ebf33b99c5, updated_at 2026-12-10"
+read: 2026-12-29
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [capacity, intune]
+clouds: [commercial, usgov]
+claims:
+  - id: gpu-regions-exclude-usgov
+    clouds: [commercial, usgov]
+    says: Windows 365 GPU Cloud PC offerings (Select, Standard, Super, Max) list supported provisioning regions exclusively in Commercial clouds (including Enterprise FedRAMP) and exclude US Government (GCC and GCC High) regions.
+    kind: published

@@ -1,0 +1,40 @@
+{
+  "schema": "avd-pricing-overrides/v1",
+  "exportable": false,
+  "effectiveDate": "2026-12-28",
+  "vmRates": {
+    "usgov:usgovvirginia:Standard_D8as_v6": {
+      "ahbHourly": {
+        "value": 0.34,
+        "billingUnit": "perHour",
+        "priceSemantics": "hourly"
+      }
+    }
+  },
+  "windows365Monthly": {
+    "gcch:enterprise:4vcpu_16gb_128gb": {
+      "value": 52.0,
+      "billingUnit": "perMonth",
+      "priceSemantics": "monthly"
+    }
+  },
+  "hybridAndLocal": {
+    "azureLocalPhysicalCoreMonthly": {
+      "value": 10.0,
+      "billingUnit": "perMonth",
+      "priceSemantics": "monthly"
+    },
+    "azureLocalActiveVcpuMonthly": {
+      "value": 24.0,
+      "billingUnit": "perMonth",
+      "priceSemantics": "monthly"
+    }
+  },
+  "licensingDeltaMonthly": {},
+  "physicalPcBaseline": {
+    "deviceCostUsd": 1400.0,
+    "accessoriesUsd": 200.0,
+    "refreshMonths": 48,
+    "supportMonthlyUsd": 18.0
+  }
+}

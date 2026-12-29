@@ -1,0 +1,14 @@
+id: avd-classic-retirement
+title: Migrate manually from Azure Virtual Desktop (classic)
+url: https://learn.microsoft.com/azure/virtual-desktop/manual-migration
+pin: "Learn git_commit_id 87ceba2db60d405d1c325de2b4b41ca0ac857904, updated_at 2026-11-17"
+read: 2026-12-29
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [capacity, migration]
+clouds: [commercial, usgov]
+claims:
+  - id: avd-classic-retiring-2026-09-30
+    clouds: [commercial, usgov]
+    says: Azure Virtual Desktop (classic) retires on September 30, 2026, with client connections to classic resources blocked after retirement unless migrated to ARM-based host pools.
+    kind: published

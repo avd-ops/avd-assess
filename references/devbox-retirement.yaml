@@ -1,0 +1,14 @@
+id: devbox-retirement
+title: Microsoft Dev Box retirement guide
+url: https://learn.microsoft.com/azure/dev-box/dev-box-retirement-guide
+pin: "Learn git_commit_id ec994f7ae9cfb0bf8854d17bee3c9d182d75525e, updated_at 2026-12-22"
+read: 2026-12-29
+license: Microsoft Learn content (link only)
+areas: [assessment]
+pillars: [capacity, migration]
+clouds: [commercial, usgov]
+claims:
+  - id: devbox-retiring-2028-09-18
+    clouds: [commercial, usgov]
+    says: Microsoft Dev Box retires at 17:00 UTC on September 18, 2028 (closing-down begins September 14, 2026), with Windows 365 named as the recommended transition path.
+    kind: published
