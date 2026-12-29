@@ -25,6 +25,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.parse
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -283,7 +284,7 @@ class TestThreatRadarUrlAndRedirectPolicy(unittest.TestCase):
         # 1. Cross-host in-allowlist redirect strips Authorization.
         def cross_host_handler(req, _timeout):
             seen_headers.append({k.lower(): v for k, v in req.header_items()})
-            if "www.cisa.gov" in req.full_url:
+            if (urllib.parse.urlsplit(req.full_url).hostname or "").lower() == "www.cisa.gov":
                 hdrs = _FakeHeaders({
                     "Location": "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
                 })
