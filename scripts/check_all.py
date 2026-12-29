@@ -50,6 +50,7 @@ CHECKS = [
     ["tests/check_sot_verifier.py"],
     ["tests/check_math.py"],
     ["tests/check_assess_query.py"],
+    ["tests/check_preflight_evidence_learn.py"],
 ]
 
 failed = []
