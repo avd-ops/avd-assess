@@ -756,6 +756,43 @@ def run_self_test(vectors_path=DEFAULT_VECTORS):
     return 0
 
 
+def canonical_metrics_digest(doc):
+    """Return a stable SHA-256 hex digest of doc['metrics'], or None if absent."""
+    metrics = doc.get("metrics") if isinstance(doc, dict) else None
+    if metrics is None:
+        return None
+    canonical = json.dumps(metrics, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def find_duplicate_metrics(records):
+    """Return neutral review flags for records with identical metrics under different provenance."""
+    seen_metrics = {}
+    flags = []
+    for r in sorted(records, key=lambda rec: rec.get("id", "")):
+        rid = r.get("id", "<unknown>")
+        exp = r.get("experiment") or {}
+        ref = exp.get("runRecordRef")
+        rhash = exp.get("rawArtifactSha256")
+        mdigest = canonical_metrics_digest(r)
+        if mdigest is None:
+            continue
+        pid = (r.get("profile") or {}).get("id") if isinstance(r.get("profile"), dict) else None
+        mkey = (r.get("schema"), pid, mdigest)
+        if mkey in seen_metrics:
+            prior_id, prior_ref, prior_hash = seen_metrics[mkey]
+            same_ref = bool(ref and prior_ref and ref == prior_ref)
+            same_hash = bool(rhash and prior_hash and rhash == prior_hash)
+            if not (same_ref or same_hash):
+                flags.append(
+                    f"{rid}: identical metrics block matches {prior_id} under different provenance "
+                    "(needs review; coarse or rounded metrics can match legitimately)"
+                )
+        else:
+            seen_metrics[mkey] = (rid, ref, rhash)
+    return flags
+
+
 def verify_corpus(corpus_path, evidence_dir, predicates_path=None):
     """Independently recompute corpus summaries, invariants, predicates, pairing, and maturity."""
     print("Scope: internal verification and recomputation over packaged run summaries; raw guest/KQL telemetry not bundled.")
@@ -836,6 +873,30 @@ def verify_corpus(corpus_path, evidence_dir, predicates_path=None):
                         errors.append(f"{rid}: claim {claim!r} verdict {verdict!r} != computed {expected_v!r}")
 
     records.sort(key=lambda r: r["id"])
+    declared_count = sum(
+        1
+        for r in records
+        if (r.get("experiment") or {}).get("runRecordRef") or (r.get("experiment") or {}).get("rawArtifactSha256")
+    )
+    print(
+        f"Provenance: {declared_count} declared, 0 verified "
+        "(offline recomputation checks format and distinctness only; declared is not proof)."
+    )
+    seen_refs, seen_hashes = {}, {}
+    for r in records:
+        exp = r.get("experiment") or {}
+        ref = exp.get("runRecordRef")
+        rhash = exp.get("rawArtifactSha256")
+        if ref and ref in seen_refs:
+            errors.append(f"{r['id']}: duplicate experiment.runRecordRef {ref!r} (already in {seen_refs[ref]})")
+        elif ref:
+            seen_refs[ref] = r["id"]
+        if rhash and rhash in seen_hashes:
+            errors.append(f"{r['id']}: duplicate experiment.rawArtifactSha256 {rhash[:12]}... (already in {seen_hashes[rhash]})")
+        elif rhash:
+            seen_hashes[rhash] = r["id"]
+    for flag in find_duplicate_metrics(records):
+        print(f"REVIEW {flag}")
     by_id = {r["id"]: r for r in records}
     seen_baselines = {}
     for r in records:

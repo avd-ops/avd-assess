@@ -40,6 +40,22 @@ Layer 2 quantifies benchmark observations in `benchmarks/corpus.json` and enforc
 - **Cliff's `delta`:** Non-parametric probability measure in `[-1, 1]` showing how often a randomly drawn run from one group beats a randomly drawn run from the other, independent of outliers or units.
 - **Popperian falsification:** Empirical claims stay falsifiable. In `tests/check_method.py`, a single non-deprecated evidenced `disagrees` observation blocks `gold` standing on that claim until the claim is refined or retired.
 
+## Evidence Integrity and Provenance Controls
+
+These deterministic controls reduce accidental duplication, unverified provenance claims, and skipped human review. All outputs use neutral terminology (`duplicate`, `declared`, `unverified`, `needs review`) and never assign intent or delegate verdicts to a model.
+
+| Control | Mechanism | What It Proves | What It Cannot Prove |
+|---|---|---|---|
+| **A. Corpus-wide duplicate and matching-metrics check** (`scripts/check_evidence.py`, `tools/verify_math.py`) | Checks every validated submission against the full corpus (regardless of CLI args or `replicated` maturity) for reused `experiment.runRecordRef`, `experiment.rawArtifactSha256`, or `experiment.pairedBaselineId` (blocking error). Flags identical canonical `metrics` blocks under different provenance as non-blocking `REVIEW` output. | No two records in the checked corpus reuse the same declared run reference, raw artifact hash, or paired baseline. Exact metric repeats under distinct provenance are surfaced for human review. | Cannot detect slightly altered metrics, rounded collisions explained by independent runs, or distinct hashes generated from non-independent runs. |
+| **B. Declared vs. verified provenance** (`scripts/build_benchmarks.py`, `scripts/verify_evidence_provenance.py`, `.github/workflows/verify-evidence-provenance.yml`) | Offline tools (`check_evidence.py`, `build_benchmarks.py`, `verify_math.py`) always label provenance as `declared` (never `verified`) and set `records[].provenanceStatus: "declared"` in `benchmarks/corpus.json`. The fork-safe two-job PR workflow runs `HEAD` checks via `scripts/http_policy.py` against allowlisted public `avd-ops` repositories (`verified` with scope `public-commit-only`, or `unverified`). | Separates offline format checks (`declared`) from live public commit resolution (`verified`, `public-commit-only`). Unlisted repos, 404 commits, and network errors surface as `unverified` for human review. | Cannot verify the `#fragment` run record inside a commit, confirm `rawArtifactSha256` matches raw telemetry bytes, or resolve private/non-allowlisted repositories. |
+| **C. Human evidence review checklist** (`scripts/evidence_issue.py`) | Appends a 5-item unchecked human-only checklist, `Provenance status: declared`, and any neutral `REVIEW` flags to every generated evidence PR body. | Ensures reviewers see explicit verification items (raw artifact hash, run reference, placeholder/generated values ruled out, duplicates/matching metrics explained, conflicts of interest). | Does not automate checking those items; a person completes the checklist before merge, and no model ticks items or decides a verdict. |
+
+### Deferred Proposals (Not Shipped)
+
+- **Require verified provenance for `replicated` maturity:** Deferred because tightening `replicated` eligibility changes the meaning of a published contract (`docs/distribution-spec.md` section 6 `BREAKING`). Candidate for the coordinated `avd-benchmark-result/v3` / `v6.0.0` bump (ADR 0059 Stage 2.5), paired with an offline-verifiable attested provenance snapshot so deterministic offline recomputation stays intact.
+- **Advisory LLM citation-support review:** Proposal only, never CI-gating. Requires measuring precision and false-positive rate on a human-labeled sample before any offline advisory use.
+- **Raw-data digit and PRNG fingerprinting:** Out of scope for `avd-assess`, which stores rounded summaries from small run counts. Belongs in `avd-benchmark` where raw sample series exist.
+
 ## Release Cost-Verification Checklist
 
 Reconfirm before cutting a minor/major release or whenever repository visibility or GitHub pricing changes:

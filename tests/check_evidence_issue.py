@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import evidence_issue  # noqa: E402
 
 GOOD = json.loads((ROOT / "tests" / "fixtures" / "evidence" / "good" / "2026-10-21-sandbox-light-example.json").read_text(encoding="utf-8"))
+GOOD_C25 = json.loads((ROOT / "evidence" / "bm-20261226-storage-fslogix-io-d2asv6.json").read_text(encoding="utf-8"))
 BAD = json.loads((ROOT / "tests" / "fixtures" / "evidence" / "bad" / "2026-10-21-domain-in-note.json").read_text(encoding="utf-8"))
 errors = []
 
@@ -92,8 +93,66 @@ with tempfile.TemporaryDirectory() as tmp:
     if evidence_issue.evidence_from_issue(form(GOOD, fence="```"))[0] != GOOD:
         errors.append("a fence without a language should still parse")
 
+    # Control C: human review checklist, neutral wording, provenance honesty
+    cwd = os.getcwd()
+    os.chdir(tmp)
+    try:
+        code, pr, _ = run(form(GOOD), evidence_dir, number=12)
+        pr_text = pr.read_text(encoding="utf-8") if code == 0 else ""
+    finally:
+        os.chdir(cwd)
+    if code != 0:
+        errors.append("Control C: good submission should succeed")
+    else:
+        for required in (
+            "## Reviewer checklist (human only)",
+            "Provenance status: declared",
+            "rawArtifactSha256",
+            "runRecordRef",
+            "Placeholder, fixture, or unintended generated values",
+            "duplicate or matching-metric flags",
+            "Conflicts of interest",
+            "A model never ticks these items or decides a verdict",
+        ):
+            if required not in pr_text:
+                errors.append(f"Control C: PR body missing {required!r}")
+        if pr_text.count("- [ ]") != 5:
+            errors.append(f"Control C: expected 5 unchecked human checklist items, got {pr_text.count('- [ ]')}")
+        for bad_word in ("fraud", "fake"):
+            if bad_word in pr_text.lower():
+                errors.append(f"Control C: PR body must use neutral wording (found {bad_word!r})")
+    (evidence_dir / f"{GOOD['id']}.json").unlink(missing_ok=True)
+
+    # Control C + A integration: C25 duplicate runRecordRef/rawArtifactSha256 refused cleanly;
+    # distinct provenance with identical metrics accepted AND surfaced under Automated review flags.
+    c25_existing = json.loads(json.dumps(GOOD_C25))
+    c25_existing["id"] = "bm-20261229-existing-c25"
+    c25_existing["experiment"]["runRecordRef"] = "avd-benchmark@" + ("a" * 40) + "#existing-1"
+    c25_existing["experiment"]["rawArtifactSha256"] = "a" * 64
+    (evidence_dir / f"{c25_existing['id']}.json").write_text(json.dumps(c25_existing, indent=2) + "\n", encoding="utf-8")
+
+    c25_dup = json.loads(json.dumps(c25_existing))
+    c25_dup["id"] = "bm-20261229-dup-c25"
+    expect_refused("c25 duplicate provenance", form(c25_dup, source=c25_dup["source"]), evidence_dir, "duplicate experiment.runRecordRef")
+
+    c25_same_metrics = json.loads(json.dumps(c25_existing))
+    c25_same_metrics["id"] = "bm-20261229-same-metrics-c25"
+    c25_same_metrics["experiment"]["runRecordRef"] = "avd-benchmark@" + ("b" * 40) + "#new-1"
+    c25_same_metrics["experiment"]["rawArtifactSha256"] = "b" * 64
+    cwd = os.getcwd()
+    os.chdir(tmp)
+    try:
+        code, pr, _ = run(form(c25_same_metrics, source=c25_same_metrics["source"]), evidence_dir, number=13)
+        pr_text = pr.read_text(encoding="utf-8") if code == 0 else ""
+    finally:
+        os.chdir(cwd)
+    if code != 0:
+        errors.append("Control C+A: C25 with distinct provenance and identical metrics should be accepted for review")
+    elif "## Automated review flags" not in pr_text or "needs review" not in pr_text:
+        errors.append(f"Control C+A: PR body should surface neutral identical-metrics review flag: {pr_text!r}")
+
 if errors:
     print("\n".join(errors))
     print(f"RESULT FAIL ({len(errors)} errors)")
     sys.exit(1)
-print("RESULT PASS (evidence intake: 1 written, 8 refused)")
+print("RESULT PASS (evidence intake: 1 written, 9 refused, human checklist + review flags)")

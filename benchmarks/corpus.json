@@ -690,6 +690,7 @@
       "source": "sandbox",
       "tier": "observational",
       "runRecordRef": "runs@a3c4ddb43757b815217431ee5fedfc81de6fb630#run-20261222-1836-cueh",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "insights-observational",
@@ -802,6 +803,7 @@
       "source": "sandbox",
       "tier": "observational",
       "runRecordRef": "avd-current-state@8102cb1ebf359127fdbc94644c780f85049fb5f9#observational-20261223",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "insights-observational",
@@ -910,6 +912,7 @@
       "source": "sandbox",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@e6b42d0de55474137256093aa52ccd4a6fb2d6fd#item63-storage",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "storage-fslogix-io",
@@ -1015,6 +1018,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-autoscale",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "control-plane-autoscale",
@@ -1098,6 +1102,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@26c0d42551da0c42d3a43cd9b27406d5620d9496#item70-autoscale",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "control-plane-autoscale",
@@ -1181,6 +1186,7 @@
       "source": "sandbox",
       "tier": "observational",
       "runRecordRef": "avd-current-state@416d04797c5876cf4fed313335e9ba0dd4cb3805#item69-insights",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "insights-observational",
@@ -1289,6 +1295,7 @@
       "source": "sandbox",
       "tier": "observational",
       "runRecordRef": "avd-current-state@79e17c5e04eeacfb431df43adb9d69b5058ad866#item70-insights",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "insights-observational",
@@ -1397,6 +1404,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@ef2f6af8a8492306d3ffca343c2fd7cf7aa1a0cc#item69-storage",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "storage-fslogix-io",
@@ -1502,6 +1510,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@26c0d42551da0c42d3a43cd9b27406d5620d9496#item70-storage",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "storage-fslogix-io",
@@ -1607,6 +1616,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@237aac7c9389fb7b7a76ca14f223fc85c056d14c#storage-stdv2-smb",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "storage-fslogix-io",
@@ -1712,6 +1722,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@bc3d30f56064109dbce8963742cd52e02d49db98#storage-v2-smb",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "storage-fslogix-io",
@@ -1817,6 +1828,7 @@
       "source": "lab",
       "tier": "synthetic",
       "runRecordRef": "avd-benchmark@898207ba55045ddb48d27ff43e1a0787e81a3f82#item77-user-twin-2a",
+      "provenanceStatus": "declared",
       "hasStatisticalDispersion": false,
       "profile": {
         "id": "multisession-density",

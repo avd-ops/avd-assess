@@ -399,6 +399,7 @@ def build_corpus(evidence_dir=EVIDENCE_DIR, profiles_path=PROFILES_PATH, predica
                 "source": r["source"],
                 "tier": r["tier"],
                 "runRecordRef": _run_ref(r),
+                "provenanceStatus": "declared",
                 "hasStatisticalDispersion": _has_stats(r),
                 "profile": r["profile"],
                 "environment": r["environment"],

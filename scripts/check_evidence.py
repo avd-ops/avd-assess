@@ -9,6 +9,7 @@ runs the same check on their own file before submitting, and CI runs it on every
 
 Personal project, not for production, as is; not affiliated with the author's employer or Microsoft.
 """
+import hashlib
 import json
 import re
 import sys
@@ -280,36 +281,165 @@ def check(path, known=None, metrics=None, observations=None, profiles=None):
     return problems
 
 
+def canonical_metrics_digest(doc):
+    """Returns a stable SHA-256 hex digest of doc['metrics'], or None if absent."""
+    metrics = doc.get("metrics") if isinstance(doc, dict) else None
+    if metrics is None:
+        return None
+    canonical = json.dumps(metrics, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def provenance_status(doc):
+    """Offline checks can never verify external provenance: returns 'declared' or 'none'."""
+    if isinstance(doc, dict) and doc.get("schema") == "avd-benchmark-result/v2":
+        exp = doc.get("experiment") or {}
+        if exp.get("runRecordRef") or exp.get("rawArtifactSha256"):
+            return "declared"
+    return "none"
+
+
+def check_corpus(paths, baseline_dir=EVIDENCE):
+    """Checks corpus-wide duplicate provenance (errors) and identical metrics (non-blocking review flags).
+
+    Loads existing records from baseline_dir (skipping schema.json and any path already in paths),
+    then checks every path in paths against both baseline_dir and earlier items in paths.
+    Returns (errors_by_path, review_flags).
+    """
+    seen_refs, seen_hashes, seen_paired, seen_metrics = {}, {}, {}, {}
+    input_resolved = {Path(p).resolve() for p in paths}
+
+    def _register_baseline(doc, label):
+        if not isinstance(doc, dict):
+            return
+        if doc.get("schema") == "avd-benchmark-result/v2":
+            exp = doc.get("experiment") or {}
+            ref = exp.get("runRecordRef")
+            rhash = exp.get("rawArtifactSha256")
+            pbid = exp.get("pairedBaselineId")
+            if ref and ref not in seen_refs:
+                seen_refs[ref] = label
+            if rhash and rhash not in seen_hashes:
+                seen_hashes[rhash] = label
+            if pbid and pbid not in seen_paired:
+                seen_paired[pbid] = label
+        mdigest = canonical_metrics_digest(doc)
+        if mdigest is not None:
+            pid = (doc.get("profile") or {}).get("id") if isinstance(doc.get("profile"), dict) else None
+            mkey = (doc.get("schema"), pid, mdigest)
+            if mkey not in seen_metrics:
+                seen_metrics[mkey] = label
+
+    if baseline_dir is not None:
+        bdir = Path(baseline_dir)
+        if bdir.exists():
+            for bp in sorted(bdir.rglob("*.json")):
+                if bp.name == "schema.json" or bp.resolve() in input_resolved:
+                    continue
+                try:
+                    bdoc = json.loads(bp.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                _register_baseline(bdoc, bp.name)
+
+    errors_by_path = {}
+    review_flags = []
+    for path in paths:
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(doc, dict):
+            continue
+        errs = []
+        dup_sources = set()
+        if doc.get("schema") == "avd-benchmark-result/v2":
+            exp = doc.get("experiment") or {}
+            ref = exp.get("runRecordRef")
+            rhash = exp.get("rawArtifactSha256")
+            pbid = exp.get("pairedBaselineId")
+            if ref and ref in seen_refs:
+                errs.append(f"duplicate experiment.runRecordRef {ref!r} (already in {seen_refs[ref]})")
+                dup_sources.add(seen_refs[ref])
+            elif ref:
+                seen_refs[ref] = path.name
+            if rhash and rhash in seen_hashes:
+                errs.append(f"duplicate experiment.rawArtifactSha256 {rhash[:12]}... (already in {seen_hashes[rhash]})")
+                dup_sources.add(seen_hashes[rhash])
+            elif rhash:
+                seen_hashes[rhash] = path.name
+            if pbid and pbid in seen_paired:
+                errs.append(f"duplicate experiment.pairedBaselineId {pbid!r} (already paired in {seen_paired[pbid]})")
+            elif pbid:
+                seen_paired[pbid] = path.name
+        if errs:
+            errors_by_path[path] = errs
+        mdigest = canonical_metrics_digest(doc)
+        if mdigest is not None:
+            pid = (doc.get("profile") or {}).get("id") if isinstance(doc.get("profile"), dict) else None
+            mkey = (doc.get("schema"), pid, mdigest)
+            if mkey in seen_metrics:
+                prior = seen_metrics[mkey]
+                if prior not in dup_sources:
+                    review_flags.append(
+                        f"REVIEW {path.name}: identical metrics block matches {prior} under different provenance "
+                        "(needs review; coarse or rounded metrics can match legitimately)"
+                    )
+            else:
+                seen_metrics[mkey] = path.name
+    return errors_by_path, review_flags
+
+
 def main(argv):
-    paths = [Path(a) for a in argv] or sorted(p for p in EVIDENCE.rglob("*.json") if p.name != "schema.json")
+    corpus_dir = EVIDENCE
+    file_args = []
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--corpus-dir":
+            if i + 1 >= len(argv):
+                print("RESULT FAIL --corpus-dir requires a path argument (or empty string to disable)")
+                return 1
+            raw_dir = argv[i + 1]
+            corpus_dir = Path(raw_dir) if raw_dir else None
+            i += 2
+        else:
+            file_args.append(arg)
+            i += 1
+    paths = [Path(a) for a in file_args] or sorted(p for p in EVIDENCE.rglob("*.json") if p.name != "schema.json")
     known, metrics = known_claims(), {**EXTRA_METRICS, **registry()}
     observations, profiles = known_observations(), known_profiles()
     failed = 0
-    seen_refs, seen_hashes, seen_paired = {}, {}, {}
+    problems_by_path = {}
+    valid_paths = []
+    declared_count = 0
     for path in paths:
         problems = check(path, known, metrics, observations, profiles)
-        if not argv and not problems:
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            if doc.get("schema") == "avd-benchmark-result/v2":
-                exp = doc.get("experiment") or {}
-                ref = exp.get("runRecordRef")
-                rhash = exp.get("rawArtifactSha256")
-                pbid = exp.get("pairedBaselineId")
-                if ref and ref in seen_refs:
-                    problems.append(f"duplicate experiment.runRecordRef {ref!r} (already in {seen_refs[ref]})")
-                elif ref:
-                    seen_refs[ref] = path.name
-                if rhash and rhash in seen_hashes:
-                    problems.append(f"duplicate experiment.rawArtifactSha256 {rhash[:12]}... (already in {seen_hashes[rhash]})")
-                elif rhash:
-                    seen_hashes[rhash] = path.name
-                if pbid and pbid in seen_paired:
-                    problems.append(f"duplicate experiment.pairedBaselineId {pbid!r} (already paired in {seen_paired[pbid]})")
-                elif pbid:
-                    seen_paired[pbid] = path.name
-        for p in problems:
+        if problems:
+            problems_by_path[path] = problems
+        else:
+            valid_paths.append(path)
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                if provenance_status(doc) == "declared":
+                    declared_count += 1
+            except (OSError, json.JSONDecodeError):
+                pass
+    dup_errors, review_flags = check_corpus(valid_paths, baseline_dir=corpus_dir)
+    for path, errs in dup_errors.items():
+        problems_by_path.setdefault(path, []).extend(errs)
+    for path in paths:
+        errs = problems_by_path.get(path) or []
+        for p in errs:
             print(f"{path.name}: {p}")
-        failed += bool(problems)
+        failed += bool(errs)
+    for flag in review_flags:
+        print(flag)
+    if declared_count:
+        print(
+            f"Provenance: {declared_count} declared, 0 verified "
+            "(offline check verifies format and distinctness only; declared is not proof)"
+        )
     if failed:
         print(f"RESULT FAIL ({failed} of {len(paths)} submissions)")
         return 1
