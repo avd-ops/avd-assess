@@ -7,13 +7,19 @@
     "name": "Export-AvdInsightsUsage.ps1",
     "version": "1.0.0"
   },
+  "hasSuppressedSmallCohorts": false,
   "measurementGate": {
     "windowStart": "2026-10-01",
     "windowEnd": "2026-10-21",
     "daysObserved": 21,
     "coveragePercent": 96.5,
     "peakIncluded": true,
-    "passed": true
+    "passed": true,
+    "n": 150,
+    "quantileMethod": "linear-r7-inclusive",
+    "windowDays": 21,
+    "windowStartUtc": "2026-10-01T00:00:00Z",
+    "windowEndUtc": "2026-10-21T23:59:59Z"
   },
   "groups": [
     {
@@ -26,8 +32,8 @@
         0.82, 0.95, 1.0, 0.96, 0.85, 0.94, 0.98, 0.92,
         0.75, 0.4, 0.18, 0.08, 0.05, 0.03, 0.02, 0.02
       ],
-      "cpuPerUserCores": { "p50": 0.35, "p95": 0.85 },
-      "memoryPerUserGiB": { "p50": 2.4, "p95": 4.2 },
+      "cpuPerUserCores": { "p50": 0.35, "p95": 0.85, "n": 150, "quantileMethod": "linear-r7-inclusive" },
+      "memoryPerUserGiB": { "p50": 2.4, "p95": 4.2, "p99": 5.1, "n": 150, "quantileMethod": "linear-r7-inclusive" },
       "steadyStateIopsPerUser": { "p50": 8.0, "p95": 18.0 },
       "logonStormIopsPerUser": { "p50": 35.0, "p95": 65.0 },
       "profileSizeGiB": { "p50": 6.6, "p95": 12.0 },

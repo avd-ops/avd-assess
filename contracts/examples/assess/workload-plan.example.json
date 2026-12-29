@@ -1,0 +1,78 @@
+{
+  "schema": "avd-workload-plan/v1",
+  "exportMode": "public-redacted",
+  "exportable": true,
+  "planFingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+  "pricingCatalogSha256": "sha256:9adfce2750a8c02d5037deb46a3418627573ee6ce9c3c119b9e87c078ee818b8",
+  "pricedAtUtc": "2026-12-28T00:00:00Z",
+  "stalePriceSnapshot": false,
+  "pricingBasis": "retail-list",
+  "customOverridesApplied": false,
+  "hasSuppressedSmallCohorts": false,
+  "cloudEnvironment": "commercial",
+  "region": "eastus2",
+  "inputConfidence": "observed",
+  "tcoDisclosure": {
+    "includedForPreset": "ent_std_q4_e5",
+    "includedLicensingLayer": false,
+    "includedDualRunLayer": false,
+    "includedPhysicalPcBaseline": false,
+    "excludedMeters": [],
+    "unknownMeters": [],
+    "ceilingGateSeparate": true,
+    "survivingCohortsOnly": true,
+    "forStandingScope": "landing-zone-estate"
+  },
+  "cohorts": [
+    {
+      "cohortId": "c1a2b3c4",
+      "personaId": "knowledge-worker",
+      "inputConfidence": "observed",
+      "regionalCapacityStatus": "available",
+      "eliminatedTargets": [],
+      "candidates": [
+        {
+          "candidateId": "avd-pooled:Standard_D8as_v6",
+          "target": "avd-pooled",
+          "status": "priced",
+          "isParetoOptimal": true,
+          "opsOverheadTier": "azure-iaas-managed",
+          "costBreakdown": {
+            "compute": 721.6,
+            "computeMeterName": "windowsPaygHourly",
+            "osDisk": 78.84,
+            "profileStorage": 325.8,
+            "profileStorageFloor": 0.0,
+            "backup": 0.0,
+            "licensingDelta": 0.0,
+            "externalUserAccess": 0.0,
+            "dualRunOneTime": 0.0,
+            "physicalPcBaseline": 0.0
+          },
+          "costPerGoodUserHour": 0.0928
+        }
+      ],
+      "recommendation": {
+        "primaryCandidateId": "avd-pooled:Standard_D8as_v6",
+        "primaryStatus": "priced",
+        "rationale": "lowest-recurring-tco-matching-posture",
+        "runnerUpCandidateIds": [],
+        "runnerUpSimplicityCallouts": []
+      },
+      "handoff": {
+        "type": "deploy-config-seed",
+        "seedRef": "seeds/c1a2b3c4.json"
+      }
+    }
+  ],
+  "estateSummary": {
+    "pricedCompleteTotalUsd": 1126.24,
+    "partialSubtotalUsd": 0.0,
+    "unpricedCohortCount": 0,
+    "forStandingLandingZoneMonthlyUsd": 1281.04,
+    "hasQuoteRequiredTargets": false,
+    "hasUnknownMeters": false,
+    "dualRunPeakMonthUsd": 0.0,
+    "writtenCostEstimateCeiling744Ref": "ceilings/written-cost-estimate-v2.json"
+  }
+}

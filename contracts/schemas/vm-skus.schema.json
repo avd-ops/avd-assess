@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assess.avd-ops.dev/schemas/avd-vm-skus/v1.json",
+  "title": "avd-vm-skus/v1: canonical Azure VM SKU sizing and capability metadata",
+  "description": "Shared VM SKU capability catalog (vCPU, RAM, temp/cache disk, quotaFamily, Ephemeral OS eligibility, GPU/GRID metadata) aligned with avd-gpu-skus/v1 and avd-pricing-catalog/v1.",
+  "type": "object",
+  "required": ["schema", "version", "skus"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": "avd-vm-skus/v1" },
+    "version": { "type": "integer", "minimum": 1 },
+    "skus": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "vmSize",
+          "family",
+          "seriesGeneration",
+          "vcpu",
+          "memoryGiB",
+          "tempDiskGiB",
+          "cacheDiskGiB",
+          "quotaFamily",
+          "ephemeralOsEligible",
+          "ephemeralOsSupportedInUsGov",
+          "gpuCount",
+          "gpuVramGiB",
+          "gridIncludedMaxUsers",
+          "cpuVendor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "vmSize": { "type": "string", "pattern": "^Standard_[A-Za-z0-9_]{2,40}$" },
+          "family": { "type": "string", "minLength": 1 },
+          "seriesGeneration": { "enum": ["v2", "v5", "v6"] },
+          "vcpu": { "type": "integer", "minimum": 1 },
+          "memoryGiB": { "type": "number", "exclusiveMinimum": 0 },
+          "tempDiskGiB": { "type": "number", "minimum": 0 },
+          "cacheDiskGiB": { "type": "number", "minimum": 0 },
+          "quotaFamily": { "type": "string", "minLength": 1 },
+          "ephemeralOsEligible": { "type": "boolean" },
+          "ephemeralOsSupportedInUsGov": { "const": false },
+          "gpuCount": { "type": "integer", "minimum": 0 },
+          "gpuVramGiB": { "type": "number", "minimum": 0 },
+          "gridIncludedMaxUsers": { "type": "integer", "minimum": 0 },
+          "cpuVendor": { "enum": ["amd", "intel"] }
+        }
+      }
+    }
+  }
+}

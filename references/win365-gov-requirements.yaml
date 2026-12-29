@@ -21,3 +21,7 @@ claims:
     clouds: [commercial]
     says: Windows 365 Flex in Shared mode requires selecting one Azure region rather than multi-region selection and is not listed in the Windows 365 Government GCC or GCC High region table.
     kind: published
+  - id: no-entra-ds
+    clouds: [commercial, usgov]
+    says: Microsoft Entra Domain Services is not supported for Windows 365 Cloud PCs because it does not support Microsoft Entra hybrid join.
+    kind: published

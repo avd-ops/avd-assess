@@ -1,0 +1,129 @@
+{
+  "schema": "avd-pricing-catalog/v1",
+  "catalogVersion": "1.0.0",
+  "pricedAtUtc": "2026-12-28T00:00:00Z",
+  "snapshotWarnDays": 30,
+  "livePriceTtlMinutes": 60,
+  "currencyCode": "USD",
+  "hoursPerMonthAnnualized": 730,
+  "hoursPerMonthCeiling": 744,
+  "priceSources": {
+    "retailPricesApiVersion": "2023-01-01-preview",
+    "endpoint": "https://prices.azure.com/api/retail/prices",
+    "windows365FixtureDate": "2026-12-26",
+    "notes": "Synthetic example catalog showing Commercial and US Gov fail-closed oneOf meter wrappers."
+  },
+  "regions": {
+    "commercial:centralus": {
+      "vms": {
+        "Standard_D8as_v6": {
+          "vcpu": 8,
+          "memoryGiB": 32,
+          "tempDiskGiB": 0,
+          "cacheDiskGiB": 0,
+          "quotaFamily": "standardDASv6Family",
+          "ephemeralOsEligible": false,
+          "gpuCount": 0,
+          "gpuVramGiB": 0,
+          "gridIncludedMaxUsers": 0,
+          "ahbHourly": { "value": 0.41, "billingUnit": "perHour", "priceSemantics": "hourly" },
+          "windowsPaygHourly": { "value": 0.778, "billingUnit": "perHour", "priceSemantics": "hourly" },
+          "sp1yHourly": { "value": 0.24928, "billingUnit": "perHour", "priceSemantics": "hourly" },
+          "sp3yHourly": { "value": 0.16605, "billingUnit": "perHour", "priceSemantics": "hourly" },
+          "ri1yTotal": { "value": 1877.0, "billingUnit": "perTermUpfront", "priceSemantics": "upfront-total" },
+          "ri3yTotal": { "value": 3627.0, "billingUnit": "perTermUpfront", "priceSemantics": "upfront-total" }
+        }
+      },
+      "osDisksMonthly": {
+        "P10_LRS": { "value": 19.71, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+        "S10_LRS": {
+          "meter": { "status": "unavailable", "reason": "not-pinned-in-example" },
+          "deprecatedOn": "2028-09-08",
+          "autoConvertTo": "StandardSSD_LRS"
+        }
+      },
+      "profileStorage": {
+        "filesPremiumV1Lrs": {
+          "gibMonthUsd": { "value": 0.181, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+          "minGiB": 100,
+          "maxPoolGiB": 102400,
+          "maxShareIops": 100000
+        }
+      },
+      "networkAndStanding": {
+        "firewallStandardHourly": { "value": 1.25, "billingUnit": "perHour", "priceSemantics": "hourly" },
+        "privateEndpointHourly": { "value": 0.01, "billingUnit": "perHour", "priceSemantics": "hourly" },
+        "privateDnsZoneMonthly": { "value": 0.5, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+        "bastionStandardHourly": { "value": 0.29, "billingUnit": "perHour", "priceSemantics": "hourly" },
+        "logAnalyticsIngestionPerGb": { "value": 2.76, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+        "sentinelIngestionPerGb": { "value": 5.22, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+        "defenderForServersHourly": { "value": 0.02, "billingUnit": "perHour", "priceSemantics": "hourly" }
+      },
+      "windows365Monthly": {
+        "enterprise": {
+          "4vcpu_16gb_128gb": { "value": 66.0, "billingUnit": "perMonth", "priceSemantics": "monthly" }
+        },
+        "flexDedicated": {
+          "maxUsersPerLicense": 3,
+          "4vcpu_16gb_128gb": { "value": 99.0, "billingUnit": "perMonth", "priceSemantics": "monthly" }
+        }
+      },
+      "externalUserAccessMonthly": {
+        "appsOnly": { "value": 5.5, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+        "desktopsAndApps": { "value": 10.0, "billingUnit": "perMonth", "priceSemantics": "monthly" }
+      },
+      "hybridAndLocal": {
+        "azureLocalPhysicalCoreMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "azureLocalActiveVcpuMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "avdHybridUserFeeMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "arcWsPaygHourly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "ws2016EsuMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" }
+      }
+    },
+    "usgov:usgovvirginia": {
+      "vms": {
+        "Standard_D4ads_v5": {
+          "vcpu": 4,
+          "memoryGiB": 16,
+          "tempDiskGiB": 150,
+          "cacheDiskGiB": 0,
+          "quotaFamily": "standardDADSv5Family",
+          "ephemeralOsEligible": false,
+          "gpuCount": 0,
+          "gpuVramGiB": 0,
+          "gridIncludedMaxUsers": 0,
+          "ahbHourly": { "value": 0.262, "billingUnit": "perHour", "priceSemantics": "hourly" },
+          "windowsPaygHourly": { "status": "unavailable", "reason": "not-pinned-in-example" },
+          "sp1yHourly": { "status": "unavailable", "reason": "usgov-savings-plan-not-published" },
+          "sp3yHourly": { "status": "unavailable", "reason": "usgov-savings-plan-not-published" },
+          "ri1yTotal": { "value": 1354.0, "billingUnit": "perTermUpfront", "priceSemantics": "upfront-total" },
+          "ri3yTotal": { "value": 2616.0, "billingUnit": "perTermUpfront", "priceSemantics": "upfront-total" }
+        }
+      },
+      "osDisksMonthly": {
+        "P10_LRS": { "value": 23.66, "billingUnit": "perMonth", "priceSemantics": "monthly" }
+      },
+      "profileStorage": {
+        "filesPremiumV1Lrs": {
+          "gibMonthUsd": { "value": 0.192, "billingUnit": "perMonth", "priceSemantics": "monthly" },
+          "minGiB": 100,
+          "maxPoolGiB": 102400,
+          "maxShareIops": 100000
+        }
+      },
+      "networkAndStanding": {
+        "firewallStandardHourly": { "value": 1.5625, "billingUnit": "perHour", "priceSemantics": "hourly" },
+        "bastionStandardHourly": { "status": "unavailable", "reason": "usgov-rate-not-pinned" }
+      },
+      "windows365Monthly": { "status": "quote-required", "reason": "usgov-win365-requires-quote" },
+      "externalUserAccessMonthly": { "status": "unavailable", "reason": "commercial-client-os-only" },
+      "hybridAndLocal": {
+        "azureLocalPhysicalCoreMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "azureLocalActiveVcpuMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "avdHybridUserFeeMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "arcWsPaygHourly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" },
+        "ws2016EsuMonthly": { "status": "quote-required", "reason": "ea-or-csp-quote-required" }
+      }
+    }
+  }
+}
