@@ -15,6 +15,49 @@
       "maxLength": 512,
       "pattern": "^/[sS][uU][bB][sS][cC][rR][iI][pP][tT][iI][oO][nN][sS]/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[rR][eE][sS][oO][uU][rR][cC][eE][gG][rR][oO][uU][pP][sS]/[A-Za-z0-9._()-]{1,90}(?:/[pP][rR][oO][vV][iI][dD][eE][rR][sS]/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._()-]+)+)?$"
     },
+    "ipv4": {
+      "type": "string",
+      "maxLength": 15,
+      "pattern": "^(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}$"
+    },
+    "privateDnsZoneArmResourceId": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^/[sS][uU][bB][sS][cC][rR][iI][pP][tT][iI][oO][nN][sS]/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[rR][eE][sS][oO][uU][rR][cC][eE][gG][rR][oO][uU][pP][sS]/[A-Za-z0-9._()-]{1,90}/[pP][rR][oO][vV][iI][dD][eE][rR][sS]/[mM][iI][cC][rR][oO][sS][oO][fF][tT]\\.[nN][eE][tT][wW][oO][rR][kK]/[pP][rR][iI][vV][aA][tT][eE][dD][nN][sS][zZ][oO][nN][eE][sS]/[A-Za-z0-9.-]+$"
+    },
+    "firewallPolicyArmResourceId": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^/[sS][uU][bB][sS][cC][rR][iI][pP][tT][iI][oO][nN][sS]/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[rR][eE][sS][oO][uU][rR][cC][eE][gG][rR][oO][uU][pP][sS]/[A-Za-z0-9._()-]{1,90}/[pP][rR][oO][vV][iI][dD][eE][rR][sS]/[mM][iI][cC][rR][oO][sS][oO][fF][tT]\\.[nN][eE][tT][wW][oO][rR][kK]/[fF][iI][rR][eE][wW][aA][lL][lL][pP][oO][lL][iI][cC][iI][eE][sS]/[A-Za-z0-9._()-]+$"
+    },
+    "privateLinkScopeArmResourceId": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^/[sS][uU][bB][sS][cC][rR][iI][pP][tT][iI][oO][nN][sS]/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[rR][eE][sS][oO][uU][rR][cC][eE][gG][rR][oO][uU][pP][sS]/[A-Za-z0-9._()-]{1,90}/[pP][rR][oO][vV][iI][dD][eE][rR][sS]/[mM][iI][cC][rR][oO][sS][oO][fF][tT]\\.[iI][nN][sS][iI][gG][hH][tT][sS]/[pP][rR][iI][vV][aA][tT][eE][lL][iI][nN][kK][sS][cC][oO][pP][eE][sS]/[A-Za-z0-9._()-]+$"
+    },
+    "privateDnsZoneMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 16,
+      "properties": {
+        "agentSvc": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "azureAutomation": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "websites": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "websitesScm": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "avdFeed": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "avdGlobalFeed": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "file": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "queue": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "table": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "blob": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "vault": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "monitor": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "ods": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "oms": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "sql": { "$ref": "#/$defs/privateDnsZoneArmResourceId" },
+        "backup": { "$ref": "#/$defs/privateDnsZoneArmResourceId" }
+      }
+    },
     "token": { "type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[a-z0-9][a-z0-9-]{0,15}$" },
     "tagKeyAscii": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^[\\x20-\\x24\\x27-\\x2e\\x30-\\x3b=\\x40-\\x5b\\x5d-\\x7e]{1,512}$" },
     "tagValueSafe": { "type": "string", "maxLength": 256, "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]{0,256}$" },
@@ -73,6 +116,8 @@
     "schema": { "const": "avd-caf-binding/v1" },
     "layer": { "enum": ["org", "stamp"] },
     "profileName": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$" },
+    "bindingOrigin": { "enum": ["missionlz", "alz", "corporate", "custom"] },
+    "isLab": { "type": "boolean" },
     "tenantId": { "$ref": "#/$defs/guid" },
     "approvedSubscriptions": { "type": "array", "minItems": 1, "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/guid" } },
     "targetSubscriptionId": { "$ref": "#/$defs/guid" },
@@ -132,6 +177,12 @@
         "hubVnetResourceId": { "$ref": "#/$defs/armResourceId" },
         "existingLogAnalyticsWorkspaceResourceId": { "$ref": "#/$defs/armResourceId" },
         "existingKeyVaultResourceId": { "$ref": "#/$defs/armResourceId" },
+        "nvaIpAddress": { "$ref": "#/$defs/ipv4" },
+        "hubDnsServers": { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "$ref": "#/$defs/ipv4" } },
+        "virtualNetworkGatewayOnHub": { "type": "boolean" },
+        "firewallPolicyResourceId": { "$ref": "#/$defs/firewallPolicyArmResourceId" },
+        "privateLinkScopeResourceId": { "$ref": "#/$defs/privateLinkScopeArmResourceId" },
+        "privateDnsZoneResourceIds": { "$ref": "#/$defs/privateDnsZoneMap" },
         "managementGroupScopeNote": { "type": "string", "maxLength": 240, "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]{1,240}$" }
       }
     },
