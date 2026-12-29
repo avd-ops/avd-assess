@@ -953,6 +953,65 @@ if "caf-binding.schema.json" in schemas:
         if not caf_v.is_valid(ok_vm_stamp):
             err(caf_schema_path, "C37 stamp with virtualMachineNameConvOverride='avd-SHNAME' failed validation")
 
+        # Additive hub/platform references, bindingOrigin, and isLab (backwards-compatible extension).
+        nva_ip = ".".join(["10", "10", "0", "4"])
+        dns_ip_2 = ".".join(["10", "10", "0", "5"])
+        bad_ip = ".".join(["999", "0", "0", "1"])
+        fw_pol_id = f"/subscriptions/{guid_b}/resourceGroups/rg-hub/providers/Microsoft.Network/firewallPolicies/fwpol-hub"
+        ampls_id = f"/subscriptions/{guid_b}/resourceGroups/rg-hub/providers/Microsoft.Insights/privateLinkScopes/ampls-hub"
+        wrong_provider_id = f"/subscriptions/{guid_b}/resourceGroups/rg-hub/providers/Microsoft.Compute/virtualMachines/vm-not-valid"
+        dns_zones = {
+            "agentSvc": "privatelink.agentsvc.azure-automation.us",
+            "azureAutomation": "privatelink.azure-automation.us",
+            "websites": "privatelink.azurewebsites.us",
+            "websitesScm": "scm.privatelink.azurewebsites.us",
+            "avdFeed": "privatelink.wvd.azure.us",
+            "avdGlobalFeed": "privatelink-global.wvd.azure.us",
+            "file": "privatelink.file.core.usgovcloudapi.net",
+            "queue": "privatelink.queue.core.usgovcloudapi.net",
+            "table": "privatelink.table.core.usgovcloudapi.net",
+            "blob": "privatelink.blob.core.usgovcloudapi.net",
+            "vault": "privatelink.vaultcore.usgovcloudapi.net",
+            "monitor": "privatelink.monitor.azure.us",
+            "ods": "privatelink.ods.opinsights.azure.us",
+            "oms": "privatelink.oms.opinsights.azure.us",
+            "sql": "privatelink.database.usgovcloudapi.net",
+            "backup": "privatelink.backup.windowsazure.us",
+        }
+        dns_zone_ids = {
+            key: f"/subscriptions/{guid_b}/resourceGroups/rg-dns/providers/Microsoft.Network/privateDnsZones/{zone}"
+            for key, zone in dns_zones.items()
+        }
+        hub_org = copy.deepcopy(caf_org)
+        hub_org["bindingOrigin"] = "missionlz"
+        hub_org["isLab"] = True
+        hub_org["platformReferences"] = {
+            "nvaIpAddress": nva_ip,
+            "hubDnsServers": [nva_ip, dns_ip_2],
+            "virtualNetworkGatewayOnHub": False,
+            "firewallPolicyResourceId": fw_pol_id,
+            "privateLinkScopeResourceId": ampls_id,
+            "privateDnsZoneResourceIds": dns_zone_ids,
+        }
+        report(caf_schema_path, caf_v, hub_org, "caf-hub-platform ")
+
+        for bad_label, mutate in (
+            ("invalid nvaIpAddress", lambda d: d["platformReferences"].__setitem__("nvaIpAddress", bad_ip)),
+            ("invalid hubDnsServers ip", lambda d: d["platformReferences"].__setitem__("hubDnsServers", [bad_ip])),
+            ("empty hubDnsServers", lambda d: d["platformReferences"].__setitem__("hubDnsServers", [])),
+            ("duplicate hubDnsServers", lambda d: d["platformReferences"].__setitem__("hubDnsServers", [nva_ip, nva_ip])),
+            ("wrong provider on firewallPolicyResourceId", lambda d: d["platformReferences"].__setitem__("firewallPolicyResourceId", wrong_provider_id)),
+            ("wrong provider on privateLinkScopeResourceId", lambda d: d["platformReferences"].__setitem__("privateLinkScopeResourceId", wrong_provider_id)),
+            ("wrong provider on privateDnsZoneResourceIds", lambda d: d["platformReferences"]["privateDnsZoneResourceIds"].__setitem__("file", wrong_provider_id)),
+            ("unknown DNS zone key", lambda d: d["platformReferences"]["privateDnsZoneResourceIds"].__setitem__("unknownZone", dns_zone_ids["file"])),
+            ("invalid bindingOrigin", lambda d: d.__setitem__("bindingOrigin", "invalid-origin")),
+            ("non-boolean isLab", lambda d: d.__setitem__("isLab", "true")),
+        ):
+            bad_doc = copy.deepcopy(hub_org)
+            mutate(bad_doc)
+            if caf_v.is_valid(bad_doc):
+                err(caf_schema_path, f"C37 schema accepted invalid hub/platform doc ({bad_label})")
+
 if "interrogation-bundle-v2.schema.json" in schemas:
     ibv2 = Draft202012Validator(schemas["interrogation-bundle-v2.schema.json"])
     base_ib2 = {
