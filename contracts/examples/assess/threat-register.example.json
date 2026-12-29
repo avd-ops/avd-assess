@@ -43,7 +43,7 @@
       ],
       "controls": [
         {
-          "controlId": "ca-avd-phishing-resistant-report-only",
+          "controlId": "t01-ca-avd-report-only",
           "applicability": "all",
           "waivable": true,
           "enforcementPath": "planes-overlay",
@@ -132,7 +132,7 @@
       ],
       "controls": [
         {
-          "controlId": "tier0-rg-separation",
+          "controlId": "t17-tier0-rg-isolation",
           "applicability": "all",
           "waivable": false,
           "enforcementPath": "block",
@@ -141,7 +141,7 @@
           "targetRef": "deploy-config/v2#resourceGroupOverrides"
         },
         {
-          "controlId": "rsv-immutable-backups",
+          "controlId": "t17-immutable-rsv-backups",
           "applicability": "prod-only",
           "waivable": false,
           "enforcementPath": "block",

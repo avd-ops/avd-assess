@@ -192,6 +192,15 @@ def main():
         errors.append(f"deploy-config.example.json failed schema validation: {ex_errs[0].message}")
 
     now_utc = fixture["nowUtc"]
+    ex_waiver_errs = validate_deploy_config_waivers(
+        example_doc,
+        threat_register,
+        now_utc=now_utc,
+        deploy_schema=deploy_schema,
+    )
+    if ex_waiver_errs:
+        errors.append(f"deploy-config.example.json failed validate_deploy_config_waivers: {ex_waiver_errs}")
+
     base_cfg = fixture["baseConfig"]
     cases = fixture.get("cases") or []
     for case in cases:

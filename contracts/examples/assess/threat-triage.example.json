@@ -19,7 +19,7 @@
     {
       "findingId": "triage-avd-t01-ca-report-only",
       "threatId": "AVD-T01",
-      "controlId": "ca-avd-phishing-resistant-report-only",
+      "controlId": "t01-ca-avd-report-only",
       "status": "affected",
       "evidenceFreshness": "none",
       "waiverStatus": "none",
@@ -28,7 +28,7 @@
     {
       "findingId": "triage-avd-t17-tier0-rg-separation",
       "threatId": "AVD-T17",
-      "controlId": "tier0-rg-separation",
+      "controlId": "t17-tier0-rg-isolation",
       "status": "mitigated",
       "evidenceFreshness": "none",
       "waiverStatus": "none",
@@ -37,7 +37,7 @@
     {
       "findingId": "triage-avd-t06-rdp-redirection",
       "threatId": "AVD-T06",
-      "controlId": "rdp-pooled-restrict-redirection",
+      "controlId": "t06-pooled-restrict-rdp-redirection",
       "status": "blocked",
       "evidenceFreshness": "none",
       "waiverStatus": "none",

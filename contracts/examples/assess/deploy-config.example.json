@@ -24,11 +24,11 @@
   },
   "securityWaivers": [
     {
-      "controlId": "rdp-shortpath-private-link",
+      "controlId": "t05-avd-private-link-hub-peered",
       "threatId": "AVD-T05",
       "reason": "Ephemeral sandbox validation without ExpressRoute or hub peering.",
-      "issuedUtc": "2026-12-29T18:00:00Z",
-      "expiresUtc": "2027-01-12T18:00:00Z",
+      "issuedUtc": "2026-12-29T00:00:00Z",
+      "expiresUtc": "2027-03-29T00:00:00Z",
       "approvedBy": "security-lead"
     }
   ]

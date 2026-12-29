@@ -152,6 +152,10 @@ def validate_threat_register(doc, root=ROOT, now_utc=None, c38_schema=None):
         l2 = contain.get("l2Playbook")
         if l2 not in (None, "P1", "P2", "P3"):
             errs.append(f"{tid}: contain.l2Playbook {l2!r} invalid (P4 must map to l3Checklist)")
+        if tid == "AVD-T18":
+            local_chk = contain.get("localCheck")
+            if l2 is not None or not isinstance(local_chk, str) or not local_chk.strip():
+                errs.append("AVD-T18: contain.l2Playbook must be null and contain.localCheck must be non-empty")
 
         proof_by_cloud = entry.get("proofByCloud") or {}
         for cloud in CLOUDS:
@@ -260,10 +264,28 @@ def check_live_register(c38_schema):
                 errs.append(f"{tid}/{cloud}: Wave 1A seed proofByCloud must be {{'status': 'not_assessed'}}, got {pbc.get(cloud)!r}")
             if parity.get(cloud) == "Verified":
                 errs.append(f"{tid}/{cloud}: Wave 1A seed cloudParity must not be 'Verified'")
-        if tid == "AVD-T18":
-            contain = t.get("contain") or {}
-            if contain.get("l2Playbook") is not None or not contain.get("localCheck"):
-                errs.append("AVD-T18: contain.l2Playbook must be null and contain.localCheck must be non-empty")
+
+    live_controls = {
+        (t.get("id"), c.get("controlId"))
+        for t in threats
+        for c in (t.get("controls") or [])
+    }
+    tr_ex_path = ROOT / "contracts" / "examples" / "assess" / "threat-register.example.json"
+    tr_ex = json.loads(tr_ex_path.read_text(encoding="utf-8"))
+    for ex_t in tr_ex.get("threats") or []:
+        ex_tid = ex_t.get("id")
+        for ex_c in ex_t.get("controls") or []:
+            ex_cid = ex_c.get("controlId")
+            if (ex_tid, ex_cid) not in live_controls:
+                errs.append(f"threat-register.example.json: ({ex_tid}, {ex_cid}) does not resolve in threat-register.json")
+
+    tt_ex_path = ROOT / "contracts" / "examples" / "assess" / "threat-triage.example.json"
+    tt_ex = json.loads(tt_ex_path.read_text(encoding="utf-8"))
+    for f_entry in tt_ex.get("findings") or []:
+        f_tid = f_entry.get("threatId")
+        f_cid = f_entry.get("controlId")
+        if (f_tid, f_cid) not in live_controls:
+            errs.append(f"threat-triage.example.json: ({f_tid}, {f_cid}) does not resolve in threat-register.json")
 
     return errs, json_doc
 
@@ -419,6 +441,11 @@ def run_unit_tests(c38_schema, c39_schema, base_doc):
         d_p4 = copy.deepcopy(base_doc)
         d_p4["threats"][0]["contain"]["l2Playbook"] = "P4"
         expect_fail("P4 in l2Playbook", d_p4, tmp_root, "l2Playbook")
+
+        d_t18_p3 = copy.deepcopy(base_doc)
+        t18 = next(t for t in d_t18_p3["threats"] if t.get("id") == "AVD-T18")
+        t18["contain"]["l2Playbook"] = "P3"
+        expect_fail("AVD-T18 with l2Playbook=P3", d_t18_p3, tmp_root, "AVD-T18: contain.l2Playbook must be null")
 
         d_userinfo = copy.deepcopy(base_doc)
         d_userinfo["threats"][0]["evidenceLinks"][0]["url"] = "https://" + "user" + "@" + "example.org/doc"
