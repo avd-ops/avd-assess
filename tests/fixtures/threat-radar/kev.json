@@ -1,0 +1,97 @@
+{
+  "title": "CISA Catalog of Known Exploited Vulnerabilities (pinned test fixture)",
+  "catalogVersion": "2026.12.29",
+  "count": 10,
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2023-28252",
+      "vendorProject": "Microsoft",
+      "product": "Windows Common Log File System (CLFS) Driver",
+      "vulnerabilityName": "Microsoft Windows CLFS Driver Privilege Escalation Vulnerability",
+      "dateAdded": "2023-04-11",
+      "shortDescription": "Microsoft Windows Common Log File System Driver contains a privilege escalation vulnerability allowing local attackers to gain SYSTEM privileges.",
+      "cwes": ["CWE-269"]
+    },
+    {
+      "cveID": "CVE-2023-29336",
+      "vendorProject": "Microsoft",
+      "product": "Windows Win32k",
+      "vulnerabilityName": "Microsoft Win32k Privilege Escalation Vulnerability",
+      "dateAdded": "2023-05-09",
+      "shortDescription": "Microsoft Win32k contains a privilege escalation vulnerability enabling SYSTEM compromise on multi-session hosts.",
+      "cwes": ["CWE-416"]
+    },
+    {
+      "cveID": "CVE-2019-0708",
+      "vendorProject": "Microsoft",
+      "product": "Remote Desktop Services",
+      "vulnerabilityName": "Microsoft Remote Desktop Services (BlueKeep) Remote Code Execution Vulnerability",
+      "dateAdded": "2021-11-03",
+      "shortDescription": "Remote code execution vulnerability in Remote Desktop Services (RDS) reachable over RDP.",
+      "cwes": ["CWE-416"]
+    },
+    {
+      "cveID": "CVE-2025-0001",
+      "vendorProject": "Microsoft",
+      "product": "Microsoft Edge",
+      "vulnerabilityName": "Microsoft Edge Chromium Type Confusion Vulnerability",
+      "dateAdded": "2025-01-14",
+      "shortDescription": "Type confusion in Microsoft Edge allows remote attackers to exploit cards and guards rendering paths.",
+      "cwes": ["CWE-843"]
+    },
+    {
+      "cveID": "CVE-2025-0002",
+      "vendorProject": "Microsoft",
+      "product": "Windows",
+      "vulnerabilityName": "Microsoft Windows Hardcoded Metadata Parsing Issue",
+      "dateAdded": "2025-02-11",
+      "shortDescription": "Issue in generic Windows wordprocessing helper with thirdparty standards cards and rewards parser.",
+      "cwes": ["CWE-20"]
+    },
+    {
+      "cveID": "CVE-2025-0003",
+      "vendorProject": "Microsoft",
+      "product": "Azure Virtual Desktop",
+      "vulnerabilityName": "Azure Virtual Desktop FSLogix Container ACL Bypass",
+      "dateAdded": "2025-03-11",
+      "shortDescription": "FSLogix profile container handling flaw impacting Windows 365 and AVD multi-session hosts.",
+      "cwes": ["CWE-732"]
+    },
+    {
+      "cveID": "CVE-2025-0004",
+      "vendorProject": "Microsoft",
+      "product": "Microsoft Entra ID",
+      "vulnerabilityName": "Microsoft Entra Kerberos Token Validation Vulnerability",
+      "dateAdded": "2025-04-08",
+      "shortDescription": "Kerberos ticket handling flaw in Entra ID hybrid authentication.",
+      "cwes": ["CWE-287"]
+    },
+    {
+      "cveID": "CVE-2025-0005",
+      "vendorProject": "Microsoft",
+      "product": "Microsoft Intune",
+      "vulnerabilityName": "Microsoft Intune PowerShell Script Execution Issue",
+      "dateAdded": "2025-05-13",
+      "shortDescription": "Flaw affecting WinRM and PowerShell management channel.",
+      "cwes": ["CWE-78"]
+    },
+    {
+      "cveID": "CVE-2025-0006",
+      "vendorProject": "Microsoft",
+      "product": "Azure Monitor Agent",
+      "vulnerabilityName": "Azure Monitor Agent Elevation of Privilege Vulnerability",
+      "dateAdded": "2025-06-10",
+      "shortDescription": "Local privilege escalation inside Azure Monitor Agent.",
+      "cwes": ["CWE-269"]
+    },
+    {
+      "cveID": "CVE-2025-9999",
+      "vendorProject": "ExampleVendor",
+      "product": "Remote Desktop Helper",
+      "vulnerabilityName": "Non-Microsoft RDP Appliance Flaw",
+      "dateAdded": "2025-06-12",
+      "shortDescription": "Not Microsoft vendorProject, must be excluded.",
+      "cwes": ["CWE-20"]
+    }
+  ]
+}

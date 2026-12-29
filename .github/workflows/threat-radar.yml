@@ -1,0 +1,234 @@
+name: threat-radar
+
+# Zero-token AVD & Windows 365 Threat Radar (ADR 0079 Wave 2).
+# Three-job privilege-separated pipeline:
+#   1) read-state (contents: read): reads prior state.json from orphan branch threat-radar-state,
+#      validates schema + <= 512 KB cap, and uploads it as a short-lived artifact.
+#   2) fetch-and-filter (permissions: {}): zero GITHUB_TOKEN, zero write scopes; enforces Mon/Wed
+#      Patch-Tuesday+1d Python guard, polls allowlisted feeds via tools/threat_radar.py, filters and
+#      sanitizes deltas, and uploads validated output artifact.
+#   3) publish-and-checkpoint (issues: write, contents: write): zero external feed fetching; updates
+#      the single rolling "threat-radar" issue (<= 60,000 chars), manages "radar-unhealthy" alerts,
+#      and checkpoints state.json to orphan branch threat-radar-state only when state changes.
+#
+# Schedule note (POSIX OR avoidance): two separate weekly crons (Monday + Wednesday 13:00 UTC,
+# max 104 runs/yr). On scheduled Wednesday runs, tools/threat_radar.py --schedule-guard exits as a
+# no-op unless UTC date equals Patch Tuesday + 1 day.
+# Keepalive note: GitHub Actions automatically disables scheduled workflows after 60 days without
+# repository commits; re-enable manually or verify during monthly org cadence if quiet.
+
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+    - cron: '0 13 * * 3'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: avd-threat-radar
+  cancel-in-progress: false
+
+jobs:
+  read-state:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Read prior radar state from orphan branch or initialize cold-start state
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if git ls-remote --exit-code --heads origin threat-radar-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin threat-radar-state
+            if git show FETCH_HEAD:state.json > out/prior-state.json 2>/dev/null; then
+              echo "Loaded prior state.json from threat-radar-state."
+            else
+              echo "Orphan branch exists without state.json; initializing cold-start state."
+              rm -f out/prior-state.json
+            fi
+          fi
+          if [ ! -f out/prior-state.json ]; then
+            python3 - <<'PY'
+          import json
+          from datetime import UTC, datetime
+          from pathlib import Path
+          state = {
+              "schema": "avd-threat-radar-state/v1",
+              "seeded": False,
+              "updatedUtc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "seenIds": [],
+              "feedEtags": {},
+              "repoHeads": {},
+          }
+          Path("out/prior-state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+          PY
+          fi
+          python3 tools/threat_radar.py --validate-state out/prior-state.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: threat-radar-prior-state
+          path: out/prior-state.json
+          if-no-files-found: error
+          retention-days: 1
+
+  fetch-and-filter:
+    needs: [read-state]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: threat-radar-prior-state
+          path: in
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Run zero-token AVD Threat Radar (allowlisted feeds only)
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 tools/threat_radar.py --validate-state in/prior-state.json
+          extra_args=()
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            extra_args+=(--schedule-guard)
+          fi
+          python3 tools/threat_radar.py \
+            --state in/prior-state.json \
+            --references-dir references \
+            --write-state out/next-state.json \
+            --write-result out/result.json \
+            --write-digest out/digest.md \
+            --write-unhealthy out/unhealthy.md \
+            "${extra_args[@]}"
+          python3 tools/threat_radar.py --validate-state out/next-state.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: threat-radar-output
+          path: |
+            out/next-state.json
+            out/result.json
+            out/digest.md
+            out/unhealthy.md
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-and-checkpoint:
+    needs: [fetch-and-filter]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: write
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: true  # hygiene: allow-persist-credentials
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: threat-radar-output
+          path: ${{ runner.temp }}/threat-radar-output
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate sanitized artifact bounds before publishing
+        run: |
+          set -euo pipefail
+          ART="$RUNNER_TEMP/threat-radar-output"
+          python3 tools/threat_radar.py --validate-state "$ART/next-state.json"
+          python3 - "$ART" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          art = Path(sys.argv[1])
+          res = json.loads((art / "result.json").read_text(encoding="utf-8"))
+          if res.get("schema") != "avd-threat-radar-result/v1":
+              raise SystemExit("invalid result schema")
+          digest = (art / "digest.md").read_text(encoding="utf-8")
+          if len(digest) > 60000:
+              raise SystemExit(f"digest exceeds 60000 chars ({len(digest)})")
+          unhealthy = (art / "unhealthy.md").read_text(encoding="utf-8")
+          if len(unhealthy) > 60000:
+              raise SystemExit(f"unhealthy report exceeds 60000 chars ({len(unhealthy)})")
+          print("Artifact bounds validated:", res.get("status"))
+          PY
+      - name: Update rolling threat-radar and radar-unhealthy issues
+        run: |
+          set -euo pipefail
+          ART="$RUNNER_TEMP/threat-radar-output"
+          status="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$ART/result.json")"
+          if [ "$status" = "skipped_schedule_guard" ]; then
+            echo "Schedule guard skipped non-Patch-Tuesday+1d Wednesday run."
+            exit 0
+          fi
+          has_changes="$(python3 -c 'import json,sys; print("true" if json.load(open(sys.argv[1]))["hasChanges"] else "false")' "$ART/result.json")"
+          err_count="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["feedErrors"]))' "$ART/result.json")"
+
+          if [ "$has_changes" = "true" ]; then
+            gh label create "threat-radar" --color "0E8A16" --description "Automated AVD Threat Radar rolling digest" --repo "$GH_REPO" 2>/dev/null || true
+            existing="$(gh issue list --repo "$GH_REPO" --label "threat-radar" --state open --limit 1 --json number --jq '.[0].number // ""')"
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --repo "$GH_REPO" --title "AVD Threat Radar (rolling digest)" --body-file "$ART/digest.md"
+            else
+              gh issue create --repo "$GH_REPO" --label "threat-radar" --title "AVD Threat Radar (rolling digest)" --body-file "$ART/digest.md"
+            fi
+          fi
+
+          existing_unhealthy="$(gh issue list --repo "$GH_REPO" --label "radar-unhealthy" --state open --limit 1 --json number --jq '.[0].number // ""')"
+          if [ "$err_count" -gt 0 ]; then
+            gh label create "radar-unhealthy" --color "B60205" --description "AVD Threat Radar feed health alert" --repo "$GH_REPO" 2>/dev/null || true
+            if [ -n "$existing_unhealthy" ]; then
+              gh issue edit "$existing_unhealthy" --repo "$GH_REPO" --title "AVD Threat Radar unhealthy" --body-file "$ART/unhealthy.md"
+            else
+              gh issue create --repo "$GH_REPO" --label "radar-unhealthy" --title "AVD Threat Radar unhealthy" --body-file "$ART/unhealthy.md"
+            fi
+          elif [ -n "$existing_unhealthy" ]; then
+            gh issue close "$existing_unhealthy" --repo "$GH_REPO" --comment "All AVD Threat Radar feeds returned healthy status."
+          fi
+      - name: Checkpoint state.json to orphan branch threat-radar-state when changed
+        run: |
+          set -euo pipefail
+          ART="$RUNNER_TEMP/threat-radar-output"
+          should_cp="$(python3 -c 'import json,sys; print("true" if json.load(open(sys.argv[1]))["shouldCheckpoint"] else "false")' "$ART/result.json")"
+          if [ "$should_cp" != "true" ]; then
+            echo "No state checkpoint needed (healthy_no_change or skipped)."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin threat-radar-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin threat-radar-state
+            git checkout -B threat-radar-state FETCH_HEAD
+          else
+            git checkout --orphan threat-radar-state
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp "$ART/next-state.json" state.json
+          git add state.json
+          if git diff --cached --quiet; then
+            echo "state.json unchanged; skipping push."
+            exit 0
+          fi
+          git commit -m "chore(radar): checkpoint threat-radar state"
+          git push origin threat-radar-state
