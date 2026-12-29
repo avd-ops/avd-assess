@@ -59,6 +59,9 @@ EXAMPLES = {
     "examples/assess/pricing-overrides.example.json": "pricing-overrides.schema.json",
     "examples/assess/win365-handoff.example.json": "win365-handoff.schema.json",
     "examples/assess/workload-plan.example.json": "workload-plan.schema.json",
+    "examples/assess/threat-register.example.json": "threat-register.schema.json",
+    "examples/assess/threat-triage.example.json": "threat-triage.schema.json",
+    "examples/assess/deploy-config.example.json": "deploy-config.schema.json",
     "examples/estate-rag/estate-index.example.json": "estate-index.schema.json",
     "examples/estate-rag/estate-index-response.example.json": "estate-index-response.schema.json",
     "examples/estate-rag/estate-card.example.json": "estate-card.schema.json",
@@ -855,34 +858,45 @@ if "caf-binding.schema.json" in schemas:
         "$schema", "$id", "title", "description", "default", "$comment",
     }
 
-    def _walk_schema_keywords(node, node_path="#"):
+    def _walk_schema_keywords(node, node_path="#", target_path=caf_schema_path):
         if not isinstance(node, dict):
             return
         for k in node:
             if k not in supported_schema_keywords:
-                err(caf_schema_path, f"unsupported schema keyword {k!r} at {node_path} (must stay in SupportedSchemaKeywords)")
+                err(target_path, f"unsupported schema keyword {k!r} at {node_path} (must stay in SupportedSchemaKeywords)")
             if k in ("contains", "anyOf"):
-                err(caf_schema_path, f"forbidden schema keyword {k!r} at {node_path}")
+                err(target_path, f"forbidden schema keyword {k!r} at {node_path}")
         if "$ref" in node:
             ref_val = node["$ref"]
             if not isinstance(ref_val, str) or not ref_val.startswith("#/$defs/"):
-                err(caf_schema_path, f"$ref {ref_val!r} at {node_path} must start with '#/$defs/'")
+                err(target_path, f"$ref {ref_val!r} at {node_path} must start with '#/$defs/'")
         if isinstance(node.get("$defs"), dict):
             for d_name, d_sub in node["$defs"].items():
-                _walk_schema_keywords(d_sub, f"{node_path}/$defs/{d_name}")
+                _walk_schema_keywords(d_sub, f"{node_path}/$defs/{d_name}", target_path)
         if isinstance(node.get("properties"), dict):
             for p_name, p_sub in node["properties"].items():
-                _walk_schema_keywords(p_sub, f"{node_path}/properties/{p_name}")
+                _walk_schema_keywords(p_sub, f"{node_path}/properties/{p_name}", target_path)
         for sub_key in ("items", "propertyNames", "not", "if", "then", "else"):
             if isinstance(node.get(sub_key), dict):
-                _walk_schema_keywords(node[sub_key], f"{node_path}/{sub_key}")
+                _walk_schema_keywords(node[sub_key], f"{node_path}/{sub_key}", target_path)
         if isinstance(node.get("additionalProperties"), dict):
-            _walk_schema_keywords(node["additionalProperties"], f"{node_path}/additionalProperties")
+            _walk_schema_keywords(node["additionalProperties"], f"{node_path}/additionalProperties", target_path)
         if isinstance(node.get("allOf"), list):
             for idx, branch in enumerate(node["allOf"]):
-                _walk_schema_keywords(branch, f"{node_path}/allOf[{idx}]")
+                _walk_schema_keywords(branch, f"{node_path}/allOf[{idx}]", target_path)
 
-    _walk_schema_keywords(caf_schema)
+    _walk_schema_keywords(caf_schema, "#", caf_schema_path)
+    if "deploy-config.schema.json" in schemas:
+        dc_schema_path = SCHEMAS / "deploy-config.schema.json"
+        dc_schema = schemas["deploy-config.schema.json"]
+        _walk_schema_keywords(dc_schema, "#", dc_schema_path)
+        if dc_schema.get("maxProperties") != 80:
+            err(dc_schema_path, f"expected maxProperties=80, got {dc_schema.get('maxProperties')!r}")
+        dc_props = dc_schema.get("properties") or {}
+        if len(dc_props) != 76:
+            err(dc_schema_path, f"expected exact 76 top-level properties (75 reference + securityWaivers), got {len(dc_props)}")
+        if "securityWaivers" not in dc_props:
+            err(dc_schema_path, "missing required top-level property 'securityWaivers'")
 
     caf_org = load(CONTRACTS / "examples/assess/caf-binding-org.example.json")
     caf_stamp = load(CONTRACTS / "examples/assess/caf-binding-stamp.example.json")
@@ -1355,6 +1369,11 @@ if "workload-plan.schema.json" in schemas:
             mutate(bad_doc)
             if wpv.is_valid(bad_doc):
                 err(SCHEMAS / "workload-plan.schema.json", f"workload-plan schema accepted invalid doc ({bad_label})")
+
+tr_path = ROOT / "threat-register.json"
+tr_doc = load(tr_path)
+if tr_doc is not None and "threat-register.schema.json" in schemas:
+    report(tr_path, Draft202012Validator(schemas["threat-register.schema.json"]), tr_doc)
 
 if errors:
     print("\n".join(errors))
