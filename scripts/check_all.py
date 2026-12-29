@@ -34,6 +34,7 @@ CHECKS = [
     ["tests/check_landscape.py"],
     ["tests/check_evidence_fixtures.py"],
     ["tests/check_evidence_issue.py"],
+    ["tests/check_evidence_integrity.py"],
     ["tests/check_pin_check.py"],
     ["scripts/check_pin_health_allowlist.py"],
     ["tests/check_http_policy.py"],
