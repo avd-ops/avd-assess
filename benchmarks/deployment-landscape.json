@@ -2,7 +2,7 @@
   "$schema": "../contracts/schemas/deployment-landscape.schema.json",
   "schema": "avd-deployment-landscape/v1",
   "version": 1,
-  "lastReviewed": "2026-12-21",
+  "lastReviewed": "2026-12-29",
   "disclaimer": "Community research project. Not affiliated with, endorsed by, or supported by the author's employer or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.",
   "summary": {
     "total": 61,
@@ -24,10 +24,10 @@
     },
     "byDevStatus": {
       "acquired-active": 1,
-      "active": 34,
+      "active": 35,
       "active-ga": 9,
       "dormant": 1,
-      "maintenance": 3,
+      "maintenance": 2,
       "preview": 1,
       "retired": 6,
       "retiring": 4,
@@ -207,15 +207,15 @@
       "id": "avd-ops-landing-zone",
       "name": "avd-ops/avd-landing-zone",
       "category": "open-source-accelerator",
-      "devStatus": "maintenance",
-      "devStatusDetail": "Maintenance (core Bicep) / Active (planes overlays)",
-      "lastReviewed": "2026-12-21",
+      "devStatus": "active",
+      "devStatusDetail": "Active (AI-assisted front door per ADR 0078; legacy root Bicep frozen)",
+      "lastReviewed": "2026-12-29",
       "controlPlane": "native-avd-arm",
       "benchmarkEligibility": "eligible-v1-native",
       "benchmarkStatus": "adapter-ready",
       "targetAdapter": "avd-sandbox-batch",
       "sourceUrl": "https://github.com/avd-ops/avd-landing-zone",
-      "notes": "Cloud-native Bicep in maintenance mode; portal and non-Azure control-plane overlays remain active."
+      "notes": "AI-assisted AVD and Windows 365 landing-zone front door composing pinned Azure/missionlz, Azure/FederalAVD, and planes/ overlays via contracts (legacy root Bicep frozen; sandbox orchestration superseded by avd-benchmark per ADR 0066)."
     },
     {
       "id": "avd-ops-hcl",
@@ -583,17 +583,17 @@
     },
     {
       "id": "dincloud-atsg",
-      "name": "dinCloud (ATSG)",
+      "name": "dinCloud (XTIUM, formerly ATSG)",
       "category": "managed-daas",
       "devStatus": "active",
       "devStatusDetail": "Active",
-      "lastReviewed": "2026-12-21",
+      "lastReviewed": "2026-12-29",
       "controlPlane": "vendor-control-plane",
       "benchmarkEligibility": "eligible-phase5-byo-adapter",
       "benchmarkStatus": "untested",
       "targetAdapter": "byo-external-attach",
       "sourceUrl": "https://www.dincloud.com/",
-      "notes": "Managed cloud desktop and workspace delivery integrated into ATSG's portfolio."
+      "notes": "Managed cloud desktop and workspace delivery integrated into XTIUM's (formerly ATSG) portfolio."
     },
     {
       "id": "v2-cloud",

@@ -2,7 +2,7 @@
 
 # AVD Deployment Landscape and Benchmark Coverage Matrix
 
-> **Last reviewed:** 2026-12-21 | **Schema:** `avd-deployment-landscape/v1` (v1) | **Total entries:** 61
+> **Last reviewed:** 2026-12-29 | **Schema:** `avd-deployment-landscape/v1` (v1) | **Total entries:** 61
 >
 > Community research project. Not affiliated with, endorsed by, or supported by the author's employer or Microsoft. Third-party product names and trademarks belong to their respective owners and appear for neutral technical identification only, with no endorsement, affiliation, support, or SLA implied.
 
@@ -36,7 +36,7 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 | [Azure/FederalAVD (planned AVD Accelerator v2 engine)](https://github.com/Azure/FederalAVD) | Open-source accelerator | Active (MIT; active daily/weekly commits) | Eligible (v2 ExternalAttach) | Pilot | `avd-external-attach` | Modular Commercial/Gov/Secret/Top Secret engine; planned migration into Azure/avdaccelerator per issue #877. |
 | [Azure/avdaccelerator (AVD Landing Zone Accelerator v1)](https://github.com/Azure/avdaccelerator/issues/877) | Open-source accelerator | Transitioning (freezing v1 to legacy per issue #877) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Legacy monolithic release being preserved as next-gen imports FederalAVD. |
 | [Azure/RDS-Templates](https://github.com/Azure/RDS-Templates) | Open-source accelerator | Maintenance / Legacy | Out of scope (retired/dormant) | N/A | `none` | Servicing PRs only; superseded by AVM and Accelerator for new builds. |
-| [avd-ops/avd-landing-zone](https://github.com/avd-ops/avd-landing-zone) | Open-source accelerator | Maintenance (core Bicep) / Active (planes overlays) | Eligible (v1 native) | Adapter ready | `avd-sandbox-batch` | Cloud-native Bicep in maintenance mode; portal and non-Azure control-plane overlays remain active. |
+| [avd-ops/avd-landing-zone](https://github.com/avd-ops/avd-landing-zone) | Open-source accelerator | Active (AI-assisted front door per ADR 0078; legacy root Bicep frozen) | Eligible (v1 native) | Adapter ready | `avd-sandbox-batch` | AI-assisted AVD and Windows 365 landing-zone front door composing pinned Azure/missionlz, Azure/FederalAVD, and planes/ overlays via contracts (legacy root Bicep frozen; sandbox orchestration superseded by avd-benchmark per ADR 0066). |
 | [avd-ops/avd-hcl](https://github.com/avd-ops/avd-hcl) | Open-source accelerator | Retired (read-only) | Out of scope (retired/dormant) | N/A | `none` | History preserved; no OpenTofu port planned. Use AVM or FederalAVD. |
 | [WVDAdmin (Marcel Meurer / ITProCloud)](https://www.itprocloud.com/) | Community tool | Active | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Native Windows GUI utility for direct AVD provisioning and golden image workflows. |
 | [Az.Avd (srozemuller/AzAvd)](https://github.com/srozemuller/AzAvd) | Community tool | Maintained (low-cadence; last commit Dec 2025) | Eligible (v2 ExternalAttach) | Untested | `avd-external-attach` | Community PowerShell automation module wrapping AVD workflows. |
@@ -63,7 +63,7 @@ This catalog tracks active, transitioning, retired, and adjacent Azure Virtual D
 | [Accops (HyWorks / HySecure)](https://www.accops.com/) | Enterprise VDI / DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Digital workspace and ZTNA gateway suite supporting Azure-hosted apps and desktops. |
 | [Inuvika (OVD Enterprise)](https://www.inuvika.com/) | Enterprise VDI / DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Lighter-weight virtual app and desktop delivery platform supporting Azure workloads. |
 | [Anunta (DesktopReady / EuVantage)](https://www.anunta.com/platforms/desktopready/) | Managed DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Turnkey managed DaaS and AVD deployment and operations platform built on Azure. |
-| [dinCloud (ATSG)](https://www.dincloud.com/) | Managed DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Managed cloud desktop and workspace delivery integrated into ATSG's portfolio. |
+| [dinCloud (XTIUM, formerly ATSG)](https://www.dincloud.com/) | Managed DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Managed cloud desktop and workspace delivery integrated into XTIUM's (formerly ATSG) portfolio. |
 | [V2 Cloud](https://v2cloud.com/) | Managed DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Turnkey SMB/MSP cloud desktops (Windows and Ubuntu Linux) with automated VM management. |
 | [Apporto](https://www.apporto.com/) | Browser-first DaaS | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Fully managed, zero-client HTML5 cloud workspaces and virtual labs. |
 | [Cameyo (by Google)](https://www.cameyo.com/) | App streaming | Active | Eligible (Phase 5 BYO) | Untested | `byo-external-attach` | Cloud-native Windows app publishing directly to HTML5 browsers and ChromeOS from Azure. |
