@@ -1204,6 +1204,24 @@ def _format_capture_preview(result: dict[str, Any]) -> str:
     return strip_ansi("\n".join(lines))
 
 
+def _is_interactive_tty(stdin_is_tty: bool | None = None) -> bool:
+    if stdin_is_tty is not None:
+        return bool(stdin_is_tty)
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            import msvcrt
+
+            handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+            mode = ctypes.c_uint()
+            return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)) != 0)
+        except (OSError, ValueError, AttributeError):
+            return False
+    return True
+
+
 def run_preflight(
     *,
     root: Path | None = None,
@@ -1893,7 +1911,7 @@ def run_preflight(
         h.update(b"\n")
     preview_sha256 = h.hexdigest()
 
-    is_tty = stdin_is_tty if stdin_is_tty is not None else sys.stdin.isatty()
+    is_tty = _is_interactive_tty(stdin_is_tty)
     if apply:
         if not is_tty:
             errors.append("--apply requires an interactive TTY")

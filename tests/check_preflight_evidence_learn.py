@@ -209,6 +209,34 @@ class TestPreflightEvidenceLearn(unittest.TestCase):
             self.assertEqual(code_ok, 0, res_ok["errors"])
             self.assertEqual(res_ok["applyStatus"], "authorized")
 
+            # Subprocess DEVNULL (--apply with stdin=DEVNULL) must fail non-TTY check even on Windows
+            devnull_proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "preflight_evidence_learn.py"),
+                    "--root",
+                    str(tmp),
+                    "--input-kind",
+                    "c25-artifact",
+                    "--artifact",
+                    str(raw_art),
+                    "--stage",
+                    ev_rel,
+                    "--confirm-sha256",
+                    nonce,
+                    "--apply",
+                    "--json",
+                ],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(devnull_proc.returncode, 1)
+            payload = json.loads(devnull_proc.stdout)
+            self.assertEqual(payload["applyStatus"], "rejected")
+            self.assertIn("TTY", " ".join(payload["errors"]))
+
     def test_raw_artifact_sha256_mismatch_and_missing_artifact(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tmp = _setup_mini_repo(Path(td))
