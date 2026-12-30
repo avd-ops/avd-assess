@@ -18,6 +18,10 @@
         "ref:avd-multimedia-redirection#mmr-browser-video",
         "ref:multimedia-redirection#video-playback"
       ],
+      "powerPlatformVnetInjectionRegions": [
+        "ref:power-platform-vnet#vnet-supported-regions",
+        "ref:power-platform-vnet-setup#paired-region-vnets"
+      ],
       "screenCaptureProtection": [
         "ref:screen-capture-protection#host-policy"
       ],
@@ -63,6 +67,10 @@
       ],
       "multimediaRedirection": [
         "ref:multimedia-redirection#not-in-government"
+      ],
+      "powerPlatformVnetInjectionRegions": [
+        "ref:power-platform-vnet#vnet-supported-regions",
+        "ref:power-platform-vnet-setup#paired-region-vnets"
       ],
       "screenCaptureProtection": [
         "ref:screen-capture-protection#host-policy"

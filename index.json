@@ -8714,11 +8714,11 @@
       ]
     },
     {
-      "id": "power-platform-vnet",
-      "title": "Virtual Network support overview for Power Platform",
-      "url": "https://learn.microsoft.com/power-platform/admin/vnet-support-overview",
-      "pin": "Learn git_commit_id 11a1f364a3132b0dfaaf47f068d2dcde1e8f2d45, updated_at 2026-11-18",
-      "read": "2026-12-22",
+      "id": "power-platform-vnet-setup",
+      "title": "Set up virtual network support for Power Platform",
+      "url": "https://learn.microsoft.com/power-platform/admin/vnet-support-setup-configure",
+      "pin": "Learn git_commit_id 904b8f779f3a21b6ce63faed1a339c0c33e591c3, updated_at 2026-08-14",
+      "read": "2026-12-30",
       "license": "Microsoft Learn content (link only)",
       "areas": [
         "collection",
@@ -8727,6 +8727,42 @@
       "pillars": [
         "networking-azure",
         "governance"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
+      ],
+      "claims": [
+        {
+          "id": "paired-region-vnets",
+          "says": "When a Power Platform geography has two or more supported Azure regions (such as eastus and westus, or usgovtexas and usgovvirginia), creating an enterprise policy requires two delegated virtual networks in different supported regions with equal available IP counts.",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ],
+          "anchor": "#clarifications"
+        }
+      ]
+    },
+    {
+      "id": "power-platform-vnet",
+      "title": "Virtual Network support overview for Power Platform",
+      "url": "https://learn.microsoft.com/power-platform/admin/vnet-support-overview",
+      "pin": "Learn git_commit_id 11a1f364a3132b0dfaaf47f068d2dcde1e8f2d45, updated_at 2026-11-18",
+      "read": "2026-12-30",
+      "license": "Microsoft Learn content (link only)",
+      "areas": [
+        "collection",
+        "assessment"
+      ],
+      "pillars": [
+        "networking-azure",
+        "governance"
+      ],
+      "clouds": [
+        "commercial",
+        "usgov"
       ],
       "claims": [
         {
@@ -8738,6 +8774,16 @@
           "id": "delegated-subnet-egress",
           "says": "Subnets used for Power Platform Virtual Network injection are delegated to Microsoft.PowerPlatform/enterprisePolicies in the environment's supported regions.",
           "kind": "published"
+        },
+        {
+          "id": "vnet-supported-regions",
+          "says": "Power Platform VNet subnet injection supports 34 commercial Azure regions across 19 geographies and usgovtexas/usgovvirginia for GCC High (GCC environments and usgovarizona are not supported).",
+          "kind": "published",
+          "clouds": [
+            "commercial",
+            "usgov"
+          ],
+          "anchor": "#supported-regions"
         }
       ]
     },
