@@ -113,6 +113,8 @@ Pins: a GitHub source is pinned to a commit. A Learn page is pinned by its own `
 
 Contributions and forks are welcome and encouraged. Fork it and make it your own, or send back what you learn: open an issue or a pull request with a new source, a better pin, or an observation from a real run that agrees or disagrees with a source. Measured results go through the [evidence intake](evidence/README.md): one checked file per submission, aggregates only. We use the same path for our own runs. Small pull requests are easiest to review.
 
+Independent AVD practitioners can also help validate the public methodology in 30-45 minutes with `$0` Azure spend via the [SME scoring replication packet](evals/sme-replication/packet/README.md), and submit results or volunteer through the [SME scoring replication issue form](https://github.com/avd-ops/avd-assess/issues/new?template=sme-replication.yml).
+
 Before you open one, run `python3 scripts/build_index.py`, `python3 tests/check_method.py`, `python3 tests/check_contracts.py`, `python3 tests/check_dimensions.py`, `python3 tests/check_baselines.py`, `python3 tests/check_use_cases.py` and `python3 tests/check_wording.py` as the [check workflow](.github/workflows/check.yml) does. Keep tenant data, IDs and secrets out of the repo, issues and pull requests. By contributing, you agree your contributions are licensed under the repo's [MIT License](LICENSE).
 
 ## License

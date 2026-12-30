@@ -59,4 +59,4 @@ Short reason for any `doc_ambiguity`, missing fact, or `practitioner_agreement` 
 
 ## When you are done
 
-Return your completed CSV copy to the study organizer. They will run `scripts/compare_sme_replication.py` to produce an agreement summary and mismatch table without any model deciding a verdict.
+Return your completed CSV copy to the study organizer, or open a GitHub issue using the [SME scoring replication template](https://github.com/avd-ops/avd-assess/issues/new?template=sme-replication.yml) to paste or attach your completed `scoring-sheet.csv` (or to volunteer for a future round). The organizer will run `scripts/compare_sme_replication.py` to produce an agreement summary and mismatch table without any model deciding a verdict.
