@@ -49,7 +49,11 @@
       "properties": {
         "bapEndpoint": { "type": "string", "pattern": "^https://[a-z0-9.-]+$" },
         "flowEndpoint": { "type": "string", "pattern": "^https://[a-z0-9.-]+$" },
-        "powerPlatformSuffix": { "type": "string", "pattern": "^[A-Za-z0-9.-]+$" },
+        "powerPlatformSuffix": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]+$",
+          "description": "Power Platform DNS suffix. Note GCC High prefix convention: API hosts use api.<suffix> (e.g., api.high.powerplatform.microsoft.us) while the admin center host is high.admin.powerplatform.microsoft.us (not admin.<suffix>)."
+        },
         "pacCloud": { "enum": ["Public", "UsGovHigh"] },
         "dataverseSuffixes": {
           "type": "array",
@@ -101,11 +105,13 @@
         "mission": {
           "type": "array",
           "uniqueItems": true,
+          "description": "Official Azure Policy built-in definition displayNames for Mission Platform scopes only (names only, never GUIDs).",
           "items": { "$ref": "#/$defs/policyBuiltInName" }
         },
         "initiatives": {
           "type": "array",
           "uniqueItems": true,
+          "description": "Official Azure Policy built-in initiative displayNames for AVD resource logging (allLogs, commercial) and Mission Platform scopes (names only, never GUIDs).",
           "items": { "$ref": "#/$defs/policyBuiltInName" }
         }
       }
@@ -131,7 +137,14 @@
         "win365MicrosoftHostedNetwork": { "type": ["boolean", "string"] },
         "win365AzureNetworkConnection": { "type": ["boolean", "string"] },
         "win365CrossCloudAnc": { "type": ["boolean", "string"] },
-        "win365Frontline": { "type": ["boolean", "string"] },
+        "win365Frontline": {
+          "type": ["boolean", "string"],
+          "description": "Windows 365 Flex / Frontline Dedicated mode support."
+        },
+        "win365FrontlineShared": {
+          "$ref": "#/$defs/triStateCapability",
+          "description": "Windows 365 Flex / Frontline Shared mode support (fail-closed 3-state; unknown fails closed)."
+        },
         "bastionDeveloperSku": { "type": ["boolean", "string"] },
         "entraKerberosAzureFiles": { "type": ["boolean", "string"] },
         "screenCaptureProtection": { "type": ["boolean", "string"] },

@@ -318,11 +318,17 @@ if ce_doc is not None and "cloud-environments.schema.json" in schemas:
         env_dns = (env_by_id.get(cloud_id) or {}).get("privateDnsZones", {})
         if cloud_dns != env_dns:
             err(ce_path, f"{cloud_id}: environments[].privateDnsZones differs from clouds.{cloud_id}.privateDnsZones")
+        cloud_pp = (ce_doc.get("clouds", {}).get(cloud_id) or {}).get("powerPlatform", {})
+        env_pp = (env_by_id.get(cloud_id) or {}).get("powerPlatform", {})
+        if cloud_pp != env_pp:
+            err(ce_path, f"{cloud_id}: environments[].powerPlatform differs from clouds.{cloud_id}.powerPlatform")
         if cloud_id == "usgov":
             for key in ("avdConnection", "avdDiscovery"):
                 if cloud_dns.get(key) != "privatelink.wvd.azure.us":
                     err(ce_path, f"usgov.privateDnsZones.{key}: expected 'privatelink.wvd.azure.us', got {cloud_dns.get(key)!r}")
-        for req_cap in ("win365Supported", "win365RequiresAnc"):
+            if cloud_pp.get("powerPlatformSuffix") != "high.powerplatform.microsoft.us":
+                err(ce_path, f"usgov.powerPlatform.powerPlatformSuffix: expected 'high.powerplatform.microsoft.us', got {cloud_pp.get('powerPlatformSuffix')!r}")
+        for req_cap in ("win365Supported", "win365RequiresAnc", "win365FrontlineShared"):
             if req_cap not in cloud_caps:
                 err(ce_path, f"{cloud_id}: missing additive capability {req_cap!r}")
         for cap_name, cap_val in cloud_caps.items():

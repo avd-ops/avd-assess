@@ -1,0 +1,15 @@
+id: win365-flex-overview
+title: What is Windows 365 Flex
+url: https://learn.microsoft.com/windows-365/enterprise/introduction-windows-365-flex
+pin: "Learn git_commit_id b9d20e0a5b1589cb95aec76d6a836ff46ccccac0, updated_at 2026-12-15"
+read: 2026-12-29
+license: Microsoft Learn content (link only)
+areas: [collection, assessment]
+pillars: [intune, networking-azure, capacity]
+clouds: [commercial, usgov]
+notes: Overview of Windows 365 Flex Dedicated mode and Shared mode, including cloud availability limitations.
+claims:
+  - id: flex-shared-global-cloud-only
+    clouds: [commercial, usgov]
+    says: Windows 365 Flex in Shared mode is currently only available for Azure Global Cloud and is not available in US Government clouds.
+    kind: published

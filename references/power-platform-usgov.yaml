@@ -2,13 +2,13 @@ id: power-platform-usgov
 title: Power Platform US Government (GCC, GCC High and DoD) service description
 url: https://learn.microsoft.com/power-platform/admin/powerapps-us-government
 pin: "Learn git_commit_id df994913ec797a352533b816f660dffe1f04210c, updated_at 2026-12-10"
-read: 2026-12-22
+read: 2026-12-29
 license: Microsoft Learn content (link only)
 areas: [collection, assessment]
 pillars: [governance, networking-azure]
 clouds: [usgov]
-notes: Sovereign BAP and Dataverse endpoints (gov.api.bap.microsoft.us, high.api.bap.microsoft.us, *.crm9.dynamics.com) and connector availability in US Government clouds.
+notes: US Government Dataverse suffixes (*.crm9.dynamics.com for GCC, *.crm.microsoftdynamics.us for GCC High), GCC High Power Platform admin center (high.admin.powerplatform.microsoft.us), and content host (*.high.powerplatformusercontent.microsoft.us).
 claims:
   - id: usgov-bap-dataverse-endpoints
-    says: Power Platform US Government uses sovereign Business Application Platform endpoints (high.api.bap.microsoft.us for GCC High) and Dataverse instances (*.crm9.dynamics.com) with a restricted set of government-approved connectors.
+    says: Power Platform US Government documents *.crm9.dynamics.com for GCC Dataverse, *.crm.microsoftdynamics.us for GCC High Dataverse, high.admin.powerplatform.microsoft.us for the GCC High admin center, and *.high.powerplatformusercontent.microsoft.us for GCC High content, with a restricted set of government-approved connectors.
     kind: published
