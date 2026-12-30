@@ -16,8 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts" / "bundle"))
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 import build_bundle
 import check_evidence
+import check_threat_register
 import clouds_scope
 import interrogate as ig
 
@@ -1380,6 +1382,30 @@ tr_path = ROOT / "threat-register.json"
 tr_doc = load(tr_path)
 if tr_doc is not None and "threat-register.schema.json" in schemas:
     report(tr_path, Draft202012Validator(schemas["threat-register.schema.json"]), tr_doc)
+
+if "threat-observation.schema.json" in schemas:
+    obs_schema = schemas["threat-observation.schema.json"]
+    obs_template_path = ROOT / "observations" / "templates" / "class-b-observation.template.yaml"
+    if not obs_template_path.is_file():
+        err(obs_template_path, "missing Class B observation template")
+    else:
+        obs_tpl = yaml.safe_load(obs_template_path.read_text(encoding="utf-8"))
+        for msg in check_threat_register.validate_class_b_observation(
+            obs_tpl,
+            expected_threat_id=obs_tpl.get("threatId") if isinstance(obs_tpl, dict) else None,
+            expected_cloud=obs_tpl.get("cloud") if isinstance(obs_tpl, dict) else None,
+            now_utc="2026-12-30T00:00:00Z",
+            obs_schema=obs_schema,
+            require_lab_verified=True,
+        ):
+            err(obs_template_path, msg)
+    if tr_doc is not None and "threat-register.schema.json" in schemas:
+        for msg in check_threat_register.run_class_b_conformance_tests(
+            schemas["threat-register.schema.json"],
+            obs_schema,
+            tr_doc,
+        ):
+            err(ROOT / "tests" / "fixtures" / "threat-register" / "class-b-conformance.json", msg)
 
 if errors:
     print("\n".join(errors))

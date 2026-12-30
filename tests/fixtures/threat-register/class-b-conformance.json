@@ -1,0 +1,345 @@
+{
+  "nowUtc": "2026-12-30T00:00:00Z",
+  "baseObservation": {
+    "schema": "avd-threat-observation/v1",
+    "id": "obs-avd-t11-commercial-01",
+    "claim": "ref:avd-security-guide#shared-responsibility",
+    "verdict": "agrees",
+    "evidenceKind": "measured",
+    "replication": "replicated",
+    "clouds": [
+      "commercial"
+    ],
+    "observed": "Class B sandbox drill N=5 with negative control passed, zero unexpected leftovers, and LA quota headroom intact.",
+    "evidence": [
+      "https://github.com/avd-ops/avd-assess/blob/0000000000000000000000000000000000000000/evidence/bm-20261230-t11-comm.json"
+    ],
+    "date": "2026-12-20",
+    "threatId": "AVD-T11",
+    "cloud": "commercial",
+    "drillTool": "atomic-red-team",
+    "costEstimateRef": "queue/pricing/batch-20261220-t11.json",
+    "costEstimateSchema": "written-cost-estimate/v2",
+    "goBatchApproval": {
+      "batchId": "batch-20261220-t11",
+      "approvedMaximumUsd": 4.5,
+      "estimateSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "costComponents": {
+      "runtimeCharges": 1.5,
+      "boundedConsumptionCharges": 0.75,
+      "fixedCharges": 0.5,
+      "residualRetentionCharges": 0.25,
+      "replacementCapacityCharges": 0.5,
+      "teardownReserve": 1.0
+    },
+    "teardownResources": [
+      {
+        "resourceType": "Microsoft.Compute/virtualMachines",
+        "outcome": "deleted"
+      },
+      {
+        "resourceType": "Microsoft.KeyVault/vaults",
+        "outcome": "soft-deleted"
+      },
+      {
+        "resourceType": "Microsoft.Network/networkSecurityGroups",
+        "outcome": "retained-by-policy"
+      },
+      {
+        "resourceType": "Microsoft.OperationalInsights/workspaces",
+        "outcome": "residual-billable",
+        "trackedLedgerRef": "standing-cost-ledger.json#la-sandbox-01"
+      }
+    ],
+    "laDailyQuotaGb": 0.023,
+    "laCapHit": false,
+    "detectionOutcome": "detected",
+    "sampleCount": 5,
+    "sampleCoverageUnit": "distinct-session-host-drill-runs",
+    "negativeControlPassed": true,
+    "federalAvdSha": "1111111111111111111111111111111111111111",
+    "missionLzSha": "2222222222222222222222222222222222222222",
+    "landingZoneSha": "3333333333333333333333333333333333333333",
+    "osImageRef": "MicrosoftWindowsDesktop/windows-11/win11-24h2-avd/latest",
+    "proofManifestRef": "evidence/bm-20261230-t11-comm.json",
+    "verifiedUtc": "2026-12-20T00:00:00Z",
+    "reverifyAfterDays": 30
+  },
+  "cases": [
+    {
+      "id": "valid-commercial-class-b",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": true,
+      "mutations": []
+    },
+    {
+      "id": "valid-usgov-atomic-class-b",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": true,
+      "expectedCloud": "azure-usgov",
+      "mutations": [
+        { "op": "set", "path": ["cloud"], "value": "azure-usgov" },
+        { "op": "set", "path": ["clouds"], "value": ["usgov"] },
+        { "op": "set", "path": ["drillTool"], "value": "atomic-red-team" }
+      ]
+    },
+    {
+      "id": "falsifier-cost-sum-mismatch",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "cost_ceiling_mismatch",
+      "mutations": [
+        { "op": "set", "path": ["costComponents", "runtimeCharges"], "value": 2.0 }
+      ]
+    },
+    {
+      "id": "falsifier-cost-negative-component",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "set", "path": ["costComponents", "teardownReserve"], "value": -0.5 }
+      ]
+    },
+    {
+      "id": "falsifier-cost-missing-estimate-sha256",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "del", "path": ["goBatchApproval", "estimateSha256"] }
+      ]
+    },
+    {
+      "id": "falsifier-cost-wrong-estimate-schema",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "set", "path": ["costEstimateSchema"], "value": "written-cost-estimate/v1" }
+      ]
+    },
+    {
+      "id": "falsifier-teardown-unexpected-leftover",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "teardown_failed",
+      "mutations": [
+        { "op": "set", "path": ["teardownResources", 0, "outcome"], "value": "unexpected-leftover" }
+      ]
+    },
+    {
+      "id": "falsifier-teardown-untracked-residual-billable",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "untracked_residual_billable",
+      "mutations": [
+        { "op": "del", "path": ["teardownResources", 3, "trackedLedgerRef"] }
+      ]
+    },
+    {
+      "id": "falsifier-teardown-verification-unavailable",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "teardown_failed",
+      "mutations": [
+        { "op": "set", "path": ["teardownResources", 0, "outcome"], "value": "verification-unavailable" }
+      ]
+    },
+    {
+      "id": "falsifier-la-caphit-undetected-rejected",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "la_cap_hit_invalid_outcome",
+      "mutations": [
+        { "op": "set", "path": ["laCapHit"], "value": true },
+        { "op": "set", "path": ["detectionOutcome"], "value": "undetected" }
+      ]
+    },
+    {
+      "id": "falsifier-la-caphit-detected-rejected",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "la_cap_hit_invalid_outcome",
+      "mutations": [
+        { "op": "set", "path": ["laCapHit"], "value": true },
+        { "op": "set", "path": ["detectionOutcome"], "value": "detected" }
+      ]
+    },
+    {
+      "id": "falsifier-la-caphit-inconclusive-blocks-lab-verified",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "la_cap_hit_blocks_lab_verified",
+      "mutations": [
+        { "op": "set", "path": ["laCapHit"], "value": true },
+        { "op": "set", "path": ["detectionOutcome"], "value": "inconclusive" }
+      ]
+    },
+    {
+      "id": "falsifier-sample-count-below-5",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "sample_count_below_5",
+      "mutations": [
+        { "op": "set", "path": ["sampleCount"], "value": 4 }
+      ]
+    },
+    {
+      "id": "falsifier-missing-sample-coverage-unit",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "del", "path": ["sampleCoverageUnit"] }
+      ]
+    },
+    {
+      "id": "falsifier-negative-control-failed",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "negative_control_failed",
+      "mutations": [
+        { "op": "set", "path": ["negativeControlPassed"], "value": false }
+      ]
+    },
+    {
+      "id": "falsifier-missing-federal-avd-sha",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "del", "path": ["federalAvdSha"] }
+      ]
+    },
+    {
+      "id": "falsifier-missing-mission-lz-sha",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "del", "path": ["missionLzSha"] }
+      ]
+    },
+    {
+      "id": "falsifier-missing-landing-zone-sha",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "del", "path": ["landingZoneSha"] }
+      ]
+    },
+    {
+      "id": "falsifier-missing-os-image-ref",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "schema",
+      "mutations": [
+        { "op": "del", "path": ["osImageRef"] }
+      ]
+    },
+    {
+      "id": "falsifier-commercial-obs-on-azure-usgov",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectedCloud": "azure-usgov",
+      "expectErrorTag": "cloud_mismatch",
+      "mutations": []
+    },
+    {
+      "id": "falsifier-commercial-obs-on-m365-gcch",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectedCloud": "m365-gcch",
+      "expectErrorTag": "cloud_mismatch",
+      "mutations": []
+    },
+    {
+      "id": "falsifier-commercial-obs-on-dod",
+      "kind": "observation",
+      "expectSchemaValid": true,
+      "expectLabVerifiedValid": false,
+      "expectedCloud": "dod",
+      "expectErrorTag": "cloud_mismatch",
+      "mutations": []
+    },
+    {
+      "id": "falsifier-stratus-on-usgov",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectedCloud": "azure-usgov",
+      "expectErrorTag": "unsupported_drill_tool",
+      "mutations": [
+        { "op": "set", "path": ["cloud"], "value": "azure-usgov" },
+        { "op": "set", "path": ["clouds"], "value": ["usgov"] },
+        { "op": "set", "path": ["drillTool"], "value": "stratus-red-team" }
+      ]
+    },
+    {
+      "id": "falsifier-clouds-commercial-on-usgov-obs",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectedCloud": "azure-usgov",
+      "expectErrorTag": "cloud_isolation",
+      "mutations": [
+        { "op": "set", "path": ["cloud"], "value": "azure-usgov" },
+        { "op": "set", "path": ["clouds"], "value": ["commercial"] }
+      ]
+    },
+    {
+      "id": "falsifier-reverify-below-1",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "reverify_bounds",
+      "mutations": [
+        { "op": "set", "path": ["reverifyAfterDays"], "value": 0 }
+      ]
+    },
+    {
+      "id": "falsifier-reverify-over-365",
+      "kind": "observation",
+      "expectSchemaValid": false,
+      "expectLabVerifiedValid": false,
+      "expectErrorTag": "reverify_bounds",
+      "mutations": [
+        { "op": "set", "path": ["reverifyAfterDays"], "value": 366 }
+      ]
+    },
+    {
+      "id": "falsifier-expired-verified-parity-boundary",
+      "kind": "register",
+      "expectValid": false,
+      "expectErrorTag": "freshness='expired'",
+      "mutations": [
+        { "op": "set", "path": ["verifiedUtc"], "value": "2026-11-30T00:00:00Z" },
+        { "op": "set", "path": ["reverifyAfterDays"], "value": 30 }
+      ]
+    }
+  ]
+}
