@@ -152,7 +152,14 @@
         "udpShortpathPublicStun": { "type": ["boolean", "string"] },
         "confidentialVms": { "type": ["boolean", "string"] },
         "win365Supported": { "$ref": "#/$defs/triStateCapability" },
-        "win365RequiresAnc": { "$ref": "#/$defs/triStateCapability" }
+        "win365RequiresAnc": { "$ref": "#/$defs/triStateCapability" },
+        "powerPlatformVnetInjectionRegions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/region" },
+          "description": "Azure regions supporting Power Platform Virtual Network subnet injection (Microsoft.PowerPlatform/enterprisePolicies) for this cloud."
+        }
       }
     },
     "cloudProfileBody": {

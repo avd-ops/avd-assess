@@ -5,6 +5,7 @@ Personal project, not for production, as is; not affiliated with the author's em
 """
 import copy
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -330,12 +331,44 @@ if ce_doc is not None and "cloud-environments.schema.json" in schemas:
                     err(ce_path, f"usgov.privateDnsZones.{key}: expected 'privatelink.wvd.azure.us', got {cloud_dns.get(key)!r}")
             if cloud_pp.get("powerPlatformSuffix") != "high.powerplatform.microsoft.us":
                 err(ce_path, f"usgov.powerPlatform.powerPlatformSuffix: expected 'high.powerplatform.microsoft.us', got {cloud_pp.get('powerPlatformSuffix')!r}")
-        for req_cap in ("win365Supported", "win365RequiresAnc", "win365FrontlineShared"):
+        for req_cap in ("win365Supported", "win365RequiresAnc", "win365FrontlineShared", "powerPlatformVnetInjectionRegions"):
             if req_cap not in cloud_caps:
                 err(ce_path, f"{cloud_id}: missing additive capability {req_cap!r}")
         for cap_name, cap_val in cloud_caps.items():
-            if not isinstance(cap_val, bool) and cap_val != "unknown":
+            if cap_name == "powerPlatformVnetInjectionRegions":
+                if (
+                    not isinstance(cap_val, list)
+                    or len(cap_val) == 0
+                    or len(set(cap_val)) != len(cap_val)
+                    or not all(isinstance(r, str) and re.fullmatch(r"[a-z0-9]{2,40}", r) for r in cap_val)
+                ):
+                    err(ce_path, f"{cloud_id}.capabilities.{cap_name}: must be a non-empty unique list of region slugs, got {cap_val!r}")
+                elif cloud_id == "usgov":
+                    if cap_val != ["usgovtexas", "usgovvirginia"] or "usgovarizona" in cap_val:
+                        err(ce_path, f"usgov.capabilities.{cap_name}: expected ['usgovtexas', 'usgovvirginia'] without 'usgovarizona', got {cap_val!r}")
+                elif cloud_id == "commercial":
+                    if "eastus" not in cap_val or "westus" not in cap_val or "eastus2" in cap_val or "westus3" in cap_val:
+                        err(ce_path, f"commercial.capabilities.{cap_name}: must include 'eastus'/'westus' and exclude 'eastus2'/'westus3', got {cap_val!r}")
+            elif not isinstance(cap_val, bool) and cap_val != "unknown":
                 err(ce_path, f"{cloud_id}.capabilities.{cap_name}: must be bool or 'unknown', got {cap_val!r}")
+    ce_validator = Draft202012Validator(schemas["cloud-environments.schema.json"])
+    ce_without_pp_vnet = copy.deepcopy(ce_doc)
+    for cid in ("commercial", "usgov"):
+        ce_without_pp_vnet["clouds"][cid]["capabilities"].pop("powerPlatformVnetInjectionRegions", None)
+    for env_entry in ce_without_pp_vnet.get("environments", []):
+        if isinstance(env_entry, dict) and isinstance(env_entry.get("capabilities"), dict):
+            env_entry["capabilities"].pop("powerPlatformVnetInjectionRegions", None)
+    if not ce_validator.is_valid(ce_without_pp_vnet):
+        err(ce_path, "schema backward compatibility failed: removing powerPlatformVnetInjectionRegions must still validate")
+    for label, bad_regions in (
+        ("empty list", []),
+        ("duplicate slug", ["eastus", "eastus"]),
+        ("invalid region case/format", ["East US"]),
+    ):
+        ce_bad_pp_vnet = copy.deepcopy(ce_doc)
+        ce_bad_pp_vnet["clouds"]["commercial"]["capabilities"]["powerPlatformVnetInjectionRegions"] = bad_regions
+        if ce_validator.is_valid(ce_bad_pp_vnet):
+            err(ce_path, f"schema must reject {label} in powerPlatformVnetInjectionRegions")
 
 cb_path = CONTRACTS / "c26-bindings.json"
 cb_doc = load(cb_path)
